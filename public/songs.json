@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T09:57:17.114Z",
+  "updatedAt": "2026-11-30T16:17:57.049Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -732,7 +732,8 @@
         "southern hip hop",
         "hip hop",
         "urban"
-      ]
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/34/96/d33496cd-7a29-7515-7a0a-065ae8eecfb9/mzaf_2657539274373863577.plus.aac.p.m4a"
     },
     {
       "videoId": "6hd9z-J5FcI",
@@ -750,7 +751,8 @@
       ],
       "artistGenres": [
         "dance"
-      ]
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/ad/e6/baade6f8-3598-c133-4d44-be42ffde2e9c/mzaf_15809321158493809982.plus.aac.p.m4a"
     },
     {
       "videoId": "IdnBTJiUVDQ",
@@ -779,7 +781,8 @@
         "drumstep",
         "drum and bass",
         "breakbeat"
-      ]
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/75/c9/92/75c9929b-cf93-3be2-f851-d6a31cb95b33/mzaf_15127950941769624833.plus.aac.p.m4a"
     },
     {
       "videoId": "Y49iv2VZhCk",
@@ -810,7 +813,8 @@
         "house",
         "progressive house",
         "electro house"
-      ]
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/33/92/63/339263aa-47f1-370a-32a0-76ea4833917f/mzaf_8401201419464099414.plus.aac.p.m4a"
     },
     {
       "videoId": "o9ysAcGibno",
@@ -834,7 +838,8 @@
         "trap",
         "gangsta rap",
         "hardcore hip hop"
-      ]
+      ],
+      "previewTried": "2026-11-30T16:17:29.476Z"
     }
   ]
 }
