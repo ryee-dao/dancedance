@@ -5,6 +5,12 @@
 # Audio is downloaded to the runner's temp dir, decoded, analysed and deleted
 # straight away. It is never committed, cached or uploaded as an artifact.
 #
+# Each run also stores the link of Apple's 30-second iTunes preview for a few
+# songs that have none yet (previewUrl in songs.json / index.json, played on the
+# app's song menu; tools/beatmaps/previews.ts): all new songs on an add run, up to
+# 12 others on a regular run, a few seconds apart. Only the link is stored, never
+# the audio, and a failed lookup never fails the run.
+#
 # Note: GitHub disables scheduled workflows after 60 days without activity in
 # the repository. It emails you first; re-enable with the "Enable workflow"
 # button on this workflow's page under the Actions tab.

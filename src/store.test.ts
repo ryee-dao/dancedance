@@ -116,3 +116,65 @@ describe('genre lookups of played songs', () => {
     expect(store.genreSongs()).toEqual({ Y: { artist: 'A', title: 'B', t: 1 } });
   });
 });
+
+describe('camera scoring settings', () => {
+  it('is on by default', async () => {
+    const { store } = await freshStore();
+    expect(store.settings()).toMatchObject({ cameraScoring: true });
+    expect(store.updateSettings({ cameraScoring: false })).toMatchObject({ cameraScoring: false });
+  });
+
+  it('drops bad stored values', async () => {
+    const { store } = await freshStore({ 'dd.settings': JSON.stringify({ cameraScoring: 'no', intensity: 'chill' }) });
+    expect(store.settings()).toMatchObject({ cameraScoring: true, intensity: 'chill' });
+  });
+});
+
+describe('settings no longer kept', () => {
+  it('a stored song-previews switch (previews are always on now) is dropped, the other settings kept', async () => {
+    const { store, data } = await freshStore({ 'dd.settings': JSON.stringify({ songPreviews: false, showFps: true }) });
+    expect(store.settings()).toMatchObject({ showFps: true });
+    expect('songPreviews' in store.settings()).toBe(false);
+    store.updateSettings({ intensity: 'chill' });
+    expect(JSON.parse(data.get('dd.settings') ?? '{}')).not.toHaveProperty('songPreviews');
+  });
+
+  it('a stored camera shape-guide switch (the guide is gone) is dropped, the other settings kept', async () => {
+    const { store, data } = await freshStore({ 'dd.settings': JSON.stringify({ cameraGuide: true, cameraScoring: false }) });
+    expect(store.settings()).toMatchObject({ cameraScoring: false });
+    expect('cameraGuide' in store.settings()).toBe(false);
+    store.updateSettings({ intensity: 'chill' });
+    expect(JSON.parse(data.get('dd.settings') ?? '{}')).not.toHaveProperty('cameraGuide');
+  });
+});
+
+describe('best scores', () => {
+  it('keeps only a better score per song and persists it', async () => {
+    const { store, data } = await freshStore();
+    expect(store.bestScore('aaaaaaaaaaa')).toBe(0);
+    expect(store.noteScore('aaaaaaaaaaa', 1200)).toBe(true);
+    expect(store.noteScore('aaaaaaaaaaa', 900)).toBe(false);
+    expect(store.noteScore('aaaaaaaaaaa|2p', 300)).toBe(true);
+    const again = await freshStore(Object.fromEntries(data));
+    expect(again.store.bestScore('aaaaaaaaaaa')).toBe(1200);
+    expect(again.store.bestScore('aaaaaaaaaaa|2p')).toBe(300);
+  });
+
+  it('keeps a best per level (Cardio under the key scores had before levels judged differently)', async () => {
+    const { store, bestScoreKey } = await freshStore();
+    expect(bestScoreKey('aaaaaaaaaaa', false, 'cardio')).toBe('aaaaaaaaaaa');
+    expect(bestScoreKey('aaaaaaaaaaa', true, 'cardio')).toBe('aaaaaaaaaaa|2p');
+    expect(bestScoreKey('aaaaaaaaaaa', true, 'sweaty')).toBe('aaaaaaaaaaa|2p|sweaty');
+    expect(store.noteScore(bestScoreKey('aaaaaaaaaaa', false, 'chill'), 5000)).toBe(true);
+    // A Chill score neither beats nor hides a Sweaty one.
+    expect(store.bestScore(bestScoreKey('aaaaaaaaaaa', false, 'sweaty'))).toBe(0);
+    expect(store.noteScore(bestScoreKey('aaaaaaaaaaa', false, 'sweaty'), 1000)).toBe(true);
+    expect(store.bestScore(bestScoreKey('aaaaaaaaaaa', false, 'chill'))).toBe(5000);
+  });
+
+  it('ignores a broken stored value', async () => {
+    const { store } = await freshStore({ 'dd.bestScores': JSON.stringify({ a: 'lots', b: 50 }) });
+    expect(store.bestScore('a')).toBe(0);
+    expect(store.bestScore('b')).toBe(50);
+  });
+});

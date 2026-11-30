@@ -1278,10 +1278,11 @@ export class HumanPainter implements PieceArtist {
     ctx.save();
     ctx.translate(hx, hy);
     ctx.rotate(roll);
-    const fo = Math.max(-0.6, Math.min(0.6, fx * 1.6)) * rx; // face shift with turn
-    const lift = Math.max(-0.4, Math.min(0.4, -fy * 1.5)) * ry; // + = looking down
     // Facing (1) .. side-on (0) .. back to the viewer (< 0), from the 3D forward axis.
     const fz = p[J.HEAD_FWD * 3 + 2] - p[J.HEAD * 3 + 2];
+    // The face is drawn in the rolled head frame, so a side-on head takes the forward axis in it too (faceSide / faceDown).
+    const fo = Math.max(-0.6, Math.min(0.6, faceSide(roll, fx, fy, fz) * 1.6)) * rx; // face shift with turn
+    const lift = Math.max(-0.4, Math.min(0.4, faceDown(roll, fx, fy, fz) * 1.5)) * ry; // + = looking down
     if (fz < -0.25) {
       // Back view (turns): no face; the hair covers the head, the ponytail hangs in front of it.
       if (L.hairStyle !== 'ponytail') this.backHair(ctx, pass, rx, ry, g, s, mini);
@@ -2067,10 +2068,10 @@ export class HumanPainter implements PieceArtist {
     const fy = p[J.HEAD_FWD * 3 + 1] - p[J.HEAD * 3 + 1];
     const rx = L.headRx * s, ry = L.headRy * s;
     const g = pass === PASS_FILL ? 0 : this.grow * this.scale;
-    const phi = Math.max(-0.6, Math.min(0.6, fx * 1.6));
-    const fo = phi * rx;
-    const lift = Math.max(-0.4, Math.min(0.4, -fy * 1.5)) * ry;
     const fz = p[J.HEAD_FWD * 3 + 2] - p[J.HEAD * 3 + 2];
+    const phi = Math.max(-0.6, Math.min(0.6, faceSide(roll, fx, fy, fz) * 1.6));
+    const fo = phi * rx;
+    const lift = Math.max(-0.4, Math.min(0.4, faceDown(roll, fx, fy, fz) * 1.5)) * ry;
     const qs = this.qFig, k = s / scaleOf(qs);
     this.hfC = Math.cos(roll);
     this.hfS = Math.sin(roll);
@@ -2426,4 +2427,31 @@ export const MALE_LOOKS: Readonly<Record<'human' | 'sticker', HumanLook>> = {
 /** The human look of a style ('human' | 'sticker') in a build. */
 export function humanLook(style: 'human' | 'sticker', build: CoachBuild): HumanLook {
   return build === 'male' ? MALE_LOOKS[style] : LOOKS[style];
+}
+
+/**
+ * The head's forward axis (world fx, fy, fz; y up, z toward the viewer) in
+ * the head frame the face is drawn in, which is rotated by `roll` (canvas
+ * radians, from the up axis): how far the face turns toward the frame's right
+ * (faceSide) and down toward the chin (faceDown). A head seen side-on and
+ * rolled far over, as in a forward fold seen from the side, faces the floor:
+ * that is the frame's side, not the screen's down. Facing the viewer
+ * (fz >= FACE_FRONT) these are the screen's fx and -fy as ever, so the front
+ * view draws exactly as before; side-on (fz <= FACE_SIDE) fully in the frame.
+ */
+export function faceSide(roll: number, fx: number, fy: number, fz: number): number {
+  const w = sideOn(fz);
+  return w === 0 ? fx : fx + w * (fx * Math.cos(roll) - fy * Math.sin(roll) - fx);
+}
+export function faceDown(roll: number, fx: number, fy: number, fz: number): number {
+  const w = sideOn(fz);
+  return w === 0 ? -fy : -fy + w * (-fx * Math.sin(roll) - fy * Math.cos(roll) + fy);
+}
+const FACE_FRONT = 0.7;
+const FACE_SIDE = 0.3;
+function sideOn(fz: number): number {
+  if (fz >= FACE_FRONT) return 0;
+  if (fz <= FACE_SIDE) return 1;
+  const u = (FACE_FRONT - fz) / (FACE_FRONT - FACE_SIDE);
+  return u * u * (3 - 2 * u);
 }

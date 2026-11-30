@@ -661,6 +661,52 @@ body {
   z-index: 6;
 }
 
+/* Round icon-only button (the home header's full-screen toggle). */
+.btn-icon {
+  justify-content: center;
+  width: 2.9rem;
+  padding: 0;
+}
+
+/* Full-screen toggle on the dance screen (top right; the sync chip sits left of it). */
+.fs-corner {
+  position: absolute;
+  top: 1.6rem;
+  right: var(--gutter);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: rgba(23, 20, 36, 0.8);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.fs-corner:hover,
+.fs-corner:focus-visible {
+  opacity: 1;
+}
+.fs-corner:focus-visible {
+  box-shadow:
+    0 0 0 0.22rem var(--bg),
+    0 0 0 0.45rem var(--focus);
+  transform: scale(1.06);
+}
+.fs-corner .icon,
+.fs-corner svg {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.play:has(> .fs-corner) .sync-chip {
+  right: calc(var(--gutter) + 3.6rem);
+}
+
 /* Options → Graphics → frame rate on screen */
 .fps-readout {
   position: absolute;
@@ -1552,6 +1598,291 @@ body.dragging::after {
   }
 }
 
+/* --- Camera scoring (ui/camera/) -------------------------------------------- */
+/*
+ * The boxes come from the stage's layout (core/coach/cameraLayout.ts) as
+ * inline left / top / width / height percentages, so the panels sit exactly
+ * where the coach renderers left room for them.
+ *
+ * Far view: with camera scoring on, the player stands a couple of metres
+ * back, so the score, the pops and the get-ready words are large, and the
+ * song title (landscape) gives its room to the dancer.
+ */
+.cam-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+/* Over the get-ready card and the 3-2-1, so the player sees their shape. */
+.play.cam-front .cam-layer {
+  z-index: 6;
+}
+.cam-you {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #07060c;
+  outline: 0.25rem solid var(--warn);
+  outline-offset: -0.25rem;
+  /* Large while getting ready, then into its corner when the song plays. */
+  transition:
+    outline-color 0.25s,
+    left 0.45s ease,
+    top 0.45s ease,
+    width 0.45s ease,
+    height 0.45s ease;
+}
+.cam-you.ok {
+  outline-color: var(--accent-2);
+}
+.cam-you.playing {
+  outline-color: var(--line);
+}
+.cam-you-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cam-you-label {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.cam-layer.ready .cam-you-label {
+  font-size: 1.1rem;
+}
+/* "Can't see you" / "Out of view" while dancing: calm, but in the warning colour. */
+.cam-you.playing.note {
+  outline-color: var(--warn);
+}
+.cam-you.note .cam-you-label {
+  color: var(--warn);
+}
+/* One player: the tile stands beside the dancer, read from across the room. */
+.cam-layer:not(.two):not(.ready) .cam-you-label {
+  font-size: 1.05rem;
+}
+/* Getting ready: the large tile covers where the score card goes (nothing to show yet). */
+.cam-layer.ready .cam-score {
+  visibility: hidden;
+}
+.cam-score {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 1.2rem;
+  border-radius: 1.1rem;
+  background: rgba(23, 20, 36, 0.92);
+  border: 2px solid var(--focus);
+}
+.cam-prow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 0.8rem;
+}
+.cam-prow + .cam-prow {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+.cam-pts {
+  font-size: min(3.4rem, 7.6vh);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cam-layer.two .cam-pts {
+  font-size: min(2.4rem, 5.2vh);
+}
+.cam-mult {
+  font-size: min(2.6rem, 5.8vh);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--focus);
+  font-variant-numeric: tabular-nums;
+}
+.cam-layer.two .cam-mult {
+  font-size: min(2rem, 4.4vh);
+}
+.cam-bar {
+  grid-column: 1 / -1;
+  height: min(0.6rem, 1.3vh);
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cam-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--focus);
+  transition: width 0.15s;
+}
+/* Perfect / Good / OK / Miss over a dancer's head (left / top = the spot above the head). */
+.cam-pop {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -100%);
+  font-size: min(4.8rem, 10.5vh);
+  line-height: 1;
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+}
+/* A Miss for not being in the picture says so, smaller (a longer line). */
+.cam-pop[data-seen='no'] {
+  font-size: min(2.6rem, 6vh);
+}
+.cam-pop.go {
+  animation: cam-pop 0.75s ease-out forwards;
+}
+@keyframes cam-pop {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.2);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 2rem)) scale(1);
+  }
+}
+/* The get-ready card and its 3-2-1 sit over the dancer (left / top / width set from the layout), the You tile stays clear. */
+.overlay[data-kind='camera'] {
+  display: block;
+  background: rgba(10, 8, 16, 0.5);
+}
+.overlay .cam-placed {
+  position: absolute;
+}
+@media (min-aspect-ratio: 6/5) {
+  /* The song title shrinks into the top left corner: the room goes to the dancer (who stands taller seen from far back). */
+  .play:has(> .cam-layer:not([hidden])) .hud-top {
+    top: 1.2rem;
+    right: 74%;
+  }
+  .play:has(> .cam-layer:not([hidden])) .now-title {
+    font-size: 1.15rem;
+  }
+  .play:has(> .cam-layer:not([hidden])) .now-artist {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+  }
+  /* The "no beat sync" words cover NEXT, which starts under the big NOW card (cameraLayout.ts, the renderers' far strip). */
+  .play:has(> .cam-layer:not([hidden])) .sync-help {
+    top: calc(66% - 4px);
+    bottom: calc(10.6% - 4px);
+  }
+  .play:has(> .cam-layer.two:not([hidden])) .sync-help {
+    left: calc(71% - 4px);
+    right: calc(3% - 4px);
+    top: calc(67% - 4px);
+  }
+}
+.overlay-card.cam-gate {
+  position: absolute;
+  left: 25%;
+  top: 17%;
+  width: 50%;
+  max-width: none;
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.2rem;
+  background: rgba(15, 13, 23, 0.9);
+  border: 2px solid var(--line);
+}
+.cam-gate .overlay-title {
+  font-size: 2.6rem;
+}
+.cam-gate-line {
+  color: var(--text);
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+/* Room for the advice from the start (two lines per player): the card doesn't jump as it changes. */
+.cam-gate-lines {
+  min-height: calc(1rem + 2 * 1.3 * 1.8rem);
+}
+.cam-gate.two .cam-gate-lines {
+  min-height: calc(2 * (1rem + 2 * 1.3 * 1.8rem));
+}
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.countdown-caption {
+  margin: 0 0 1.2rem;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--accent-2);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.cam-result-rows {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 1.4rem;
+}
+.cam-result p {
+  margin: 0;
+}
+.cam-result-who {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+.cam-result[data-player='1'] .cam-result-who {
+  color: #ffb534;
+}
+.cam-result[data-player='2'] .cam-result-who {
+  color: #4fc3ff;
+}
+.cam-result-score {
+  font-size: 4.2rem;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.cam-result-streak {
+  color: var(--focus);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.cam-result-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem !important;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cam-result-counts [data-rating='perfect'] {
+  color: var(--accent-2);
+}
+.cam-result-counts [data-rating='good'] {
+  color: var(--focus);
+}
+.cam-result-counts [data-rating='ok'] {
+  color: var(--warn);
+}
+.cam-result-counts [data-rating='miss'] {
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1559,6 +1890,11 @@ body.dragging::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+  /* A rating stays up (it changes on the next beat) instead of flashing by. */
+  .cam-pop.go {
+    animation: none !important;
+    opacity: 1;
   }
 }
 

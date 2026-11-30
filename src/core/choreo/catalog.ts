@@ -150,6 +150,15 @@ export interface Move {
   bounce: number;
   /** Composite key index used for static thumbnails. */
   icon: number;
+  /**
+   * Show the move from the side: the coach turns by this many degrees (+ = the
+   * front toward screen right, negated on the mirrored side) for the middle of
+   * every instance, easing in over its first beat and back to face the front
+   * over its last (viewYaw in moves.ts). For moves whose shape lies in depth
+   * (a forward fold) and collapses head-on. Presentation only: the keys, and
+   * so turn costs, similarity and the pool, do not see it.
+   */
+  view?: number;
   /** Built from layer patterns (vs hand-authored full body). */
   layered: boolean;
   /** Layer pattern ids (layered moves). */
@@ -185,6 +194,8 @@ interface DefCommon {
   idle?: boolean;
   bounce?: number;
   icon?: number;
+  /** Side-on presentation, deg (Move.view). */
+  view?: number;
 }
 
 /** A move layered from patterns: footwork + arms (+ torso/head accent). */
@@ -326,6 +337,47 @@ function maxTurnRate(t: Track, beats: number): number {
   return max;
 }
 
+/** A body turn of at least this many degrees (turnReach) makes a move a turning move, danced on both sides. */
+export const TURN_REACH = 90;
+
+/**
+ * How far round (deg) the body track turns from its first key at most, following SPIN the short way round from key
+ * to key over one loop (as the animator interpolates it). Twists of the root (well under a quarter turn) stay below
+ * TURN_REACH; a spin, a half turn out and back, or a quarter turn each way reach it.
+ */
+export function turnReach(t: Track): number {
+  const k = t.keys;
+  let at = 0;
+  let max = 0;
+  for (let i = 1; i <= k.length; i++) {
+    let d = (k[i % k.length].pose[CH.SPIN] - k[i - 1].pose[CH.SPIN]) % 360;
+    if (d > 180) d -= 360;
+    else if (d < -180) d += 360;
+    at += d;
+    max = Math.max(max, Math.abs(at));
+  }
+  return max;
+}
+
+/**
+ * Which way a turning body track leads (+1: the front toward screen right first, SPIN +; -1: the other way; 0: it
+ * never turns TURN_REACH): the sign of its turn when the turn first gets half way to TURN_REACH, followed as turnReach.
+ * The mirrored side leads the other way.
+ */
+export function turnLead(t: Track): -1 | 0 | 1 {
+  if (turnReach(t) < TURN_REACH) return 0;
+  const k = t.keys;
+  let at = 0;
+  for (let i = 1; i <= k.length; i++) {
+    let d = (k[i % k.length].pose[CH.SPIN] - k[i - 1].pose[CH.SPIN]) % 360;
+    if (d > 180) d -= 360;
+    else if (d < -180) d += 360;
+    at += d;
+    if (Math.abs(at) >= TURN_REACH / 2) return at > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
 interface Extra {
   mirror: boolean;
   travel: number;
@@ -353,6 +405,8 @@ export interface FinishOpts {
   idle?: boolean;
   bounce?: number;
   icon?: number;
+  /** Side-on presentation, deg (Move.view). */
+  view?: number;
 }
 
 export function finish(c: FinishOpts, beats: 1 | 2 | 4, tracks: [Track, Track, Track], extra: Extra): Move {
@@ -372,7 +426,9 @@ export function finish(c: FinishOpts, beats: 1 | 2 | 4, tracks: [Track, Track, T
     level: c.level,
     difficulty: c.difficulty,
     parts: extra.parts,
-    mirror: extra.mirror,
+    // A move that turns has a distinct other side (the turn the other way round, SPIN negated): every turning move
+    // is danced on both sides, so the routine's turns go both ways (turnReach), whether or not its patterns are asymmetric.
+    mirror: extra.mirror || turnReach(tracks[0]) >= TURN_REACH,
     travel: extra.travel,
     jump: extra.jump,
     impact: extra.impact || extra.jump,
@@ -381,6 +437,7 @@ export function finish(c: FinishOpts, beats: 1 | 2 | 4, tracks: [Track, Track, T
     idle: !!c.idle,
     bounce: c.bounce ?? (extra.jump ? 0 : 1),
     icon: c.icon ?? autoIcon(keys),
+    ...(c.view ? { view: c.view } : {}),
     layered: extra.layered,
     foot: extra.foot,
     arms: extra.arms,
@@ -396,7 +453,7 @@ export function buildFull(d: FullDef, file: string): Move {
   const keys = d.keys.map(([at, k]) => ({ at, pose: k instanceof Float64Array ? k : pose(k) }));
   const t = track(keys);
   return finish(
-    { id: d.id, name: d.name, desc: d.desc, file, tags: parseTags(d.id, d.tags), level: d.level, difficulty: d.d, cooldown: d.cooldown, idle: d.idle, bounce: d.bounce, icon: d.icon },
+    { id: d.id, name: d.name, desc: d.desc, file, tags: parseTags(d.id, d.tags), level: d.level, difficulty: d.d, cooldown: d.cooldown, idle: d.idle, bounce: d.bounce, icon: d.icon, view: d.view },
     d.beats,
     [t, t, t],
     { mirror: !!d.mirror, travel: d.travel ?? 0, jump: !!d.jump, impact: !!d.impact, parts: d.parts, layered: false },
@@ -463,7 +520,7 @@ export function buildLayered(c: FinishOpts, l: LayerSpec): Move {
 export function buildMove(d: MoveDef, file: string): Move {
   if (d.kind === 'full') return buildFull(d, file);
   return buildLayered(
-    { id: d.id, name: d.name, desc: d.desc, file, tags: parseTags(d.id, d.tags), level: d.level, difficulty: d.d, cooldown: d.cooldown, idle: d.idle, bounce: d.bounce, icon: d.icon },
+    { id: d.id, name: d.name, desc: d.desc, file, tags: parseTags(d.id, d.tags), level: d.level, difficulty: d.d, cooldown: d.cooldown, idle: d.idle, bounce: d.bounce, icon: d.icon, view: d.view },
     { foot: d.foot, arms: d.arms, accent: d.accent, shift: d.shift },
   );
 }

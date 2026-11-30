@@ -22,7 +22,7 @@
 
 import type { BeatSource } from '../beat/beatSource';
 import type { Intensity } from '../core/choreo/generator';
-import { READY_POSE, type Move } from '../core/choreo/moves';
+import { READY_POSE, viewYaw, type Move } from '../core/choreo/moves';
 import { songStyleOf, styleKey, styleLabel, type SongStyle, type StyleOverride } from '../core/choreo/songStyle';
 import { PoseEvaluator } from '../core/coach/animator';
 import { Conductor, type Plan } from '../core/coach/conductor';
@@ -35,7 +35,10 @@ import { CH, createPose, createSkeleton, solveSkeleton } from '../core/coach/ske
 import { GraphicsMeter, graphicsPrefOf, urlSprites } from './graphics';
 import type { GraphicsPref, GraphicsStats, Tier } from '../core/coach/quality';
 import { DEFAULT_COACH_BUILD, DEFAULT_COACH_STYLE, parseCoachBuild, parseCoachStyle, type CoachBuild, type CoachStyle } from '../core/coach/styles';
-import type { FrameInfo, StageRenderer } from './play';
+import type { CameraView, FrameInfo, StageCamera, StageRenderer } from './play';
+import type { CameraLayout, CameraReserve } from '../core/coach/cameraLayout';
+import { beatsIn, moveStartAt, targetAt } from '../core/camera/target';
+import type { Skeleton } from '../core/coach/skeleton';
 import { createPlayersStage, hudTopFraction, urlPlayers } from './duoStage'; // two-player mode (duo agent)
 
 export interface CoachStageDeps {
@@ -108,6 +111,30 @@ export interface CoachStage extends StageRenderer {
   graphicsStats(): GraphicsStats;
   /** Sprite cache counters (sprite tiers; null otherwise). */
   spriteStats?(): SpriteStats | null;
+  /** Camera scoring hooks. */
+  camera: StageCamera;
+}
+
+/** Rating pops sit this far (× the dancer's scale) above the floor: just over the head. */
+const POP_HEIGHT = 1.12;
+
+/** A renderer's camera boxes as fractions of its canvas, with the pop spots for its dancers (canvas px). */
+export function cameraViewOf(cl: CameraLayout | null, w: number, h: number, pops: readonly { x: number; y: number }[]): CameraView | null {
+  if (!cl) return null;
+  const box = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x / w, y: b.y / h, w: b.w / w, h: b.h / h });
+  return {
+    landscape: cl.landscape,
+    dancers: { x0: cl.figX0 / w, x1: cl.figX1 / w },
+    you: box(cl.you),
+    ready: box(cl.ready),
+    card: box(cl.card),
+    score: box(cl.score),
+    pops: pops.map((p) => ({ x: p.x / w, y: Math.max(cl.popMinY, p.y) / h })),
+  };
+}
+
+export function sameReserve(a: CameraReserve | null, b: CameraReserve | null): boolean {
+  return a === b || (!!a && !!b && a.players === b.players && Math.abs(a.aspect - b.aspect) < 1e-3);
 }
 
 /** The sprite setting for a stage: the bench / URL override, else the tier's. */
@@ -180,6 +207,49 @@ class CoachStageImpl implements CoachStage {
   private warmSk = createSkeleton();
   private warmT = -Infinity;
   private warmPlan: Plan | null = null;
+
+  // Camera scoring.
+  private cam: CameraReserve | null = null;
+  private camEv = new PoseEvaluator();
+  private camPose = createPose();
+  private playingNow = false;
+  private camView: CameraView | null = null;
+  private camViewFor: CameraLayout | null = null;
+  readonly camera: StageCamera = {
+    setCamera: (r) => {
+      if (sameReserve(r, this.cam)) return;
+      this.cam = r;
+      this.needResize = true;
+    },
+    players: () => 1,
+    view: () => {
+      const r = this.r;
+      if (!r || !r.camera) return null;
+      // Read every frame: the same object until the next layout (resize() makes a new r.camera).
+      if (r.camera !== this.camViewFor) {
+        const L = r.layout;
+        this.camViewFor = r.camera;
+        this.camView = cameraViewOf(r.camera, L.w, L.h, [{ x: L.figX, y: L.floorY - L.scale * POP_HEIGHT }]);
+      }
+      return this.camView;
+    },
+    beats: (from, to, out) => {
+      const plan = this.conductor.plan;
+      return plan ? beatsIn(plan, from, to, out) : out;
+    },
+    target: (t, p, out: Skeleton) => {
+      const plan = this.conductor.plan;
+      if (p !== 0 || !plan || !this.playingNow) return false;
+      return targetAt(this.camEv, plan, t, this.camPose, out);
+    },
+    moveStart: (t, p) => {
+      const plan = this.conductor.plan;
+      return p === 0 && plan ? moveStartAt(plan, t) : -Infinity;
+    },
+    setCue: (p, cue) => {
+      if (p === 0 && this.r) this.r.cue = cue;
+    },
+  };
 
   constructor(private deps: CoachStageDeps) {
     this.meter = new GraphicsMeter(deps.isTV, 1, deps.pinTier ?? null);
@@ -294,7 +364,7 @@ class CoachStageImpl implements CoachStage {
     this.hudCheckAt = performance.now();
     this.r.quality.cached = spec.cached;
     this.r.quality.sprites = spritesFor(this.deps, spec.sprites);
-    this.r.resize(w, h, true, this.hudTop);
+    this.r.resize(w, h, true, this.hudTop, this.cam);
     if (this.canvas) this.meter.noteCanvas(this.canvas);
     this.frozenDrawn = false;
   }
@@ -323,6 +393,7 @@ class CoachStageImpl implements CoachStage {
     }
 
     const phase = info.phase;
+    this.playingNow = phase === 'playing' || phase === 'paused';
     if (phase === 'paused' && this.lastPhase === 'paused' && this.frozenDrawn) return; // frozen
     // 30 fps tiers: skip this display frame (the next drawn one reads the audio clock afresh).
     if (!tick.draw && !this.deps.drawEveryFrame && phase === this.lastPhase) return;
@@ -405,6 +476,7 @@ class CoachStageImpl implements CoachStage {
         const q = createPose();
         q.set(k.pose);
         q[CH.X] = 0;
+        q[CH.SPIN] += viewYaw(after.move, false, k.at);
         const dx = (q[CH.RFT_X] + q[CH.LFT_X]) / 2;
         q[CH.RFT_X] -= dx;
         q[CH.LFT_X] -= dx;

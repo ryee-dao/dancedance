@@ -6,7 +6,8 @@
  *   npm run beatmaps -- --add "Artist - Title" [--duration <s>] [--dry-run]
  *
  * Add mode finds the best YouTube video for the song (see pick.ts), analyses
- * it and lists it in public/songs.json. The official length comes from iTunes
+ * it and lists it in public/songs.json. Every run also looks up the 30-second
+ * iTunes preview link of a few songs that have none yet (see previews.ts). The official length comes from iTunes
  * unless given. The workflow passes --add-artist/--add-title/--add-duration
  * (separate values, so no splitting) and --add-queue (JSON from the app).
  * --add-video <id> uses the video the person chose (a pasted link) instead of
@@ -37,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { normalizeCookies } from './output';
 import { runBeatmaps, type Deps } from './pipeline';
 import { lookupOfficial } from './itunes';
+import { lookupPreview } from './previews';
 import { genreHttp } from './genreClient';
 import { lookupGenres } from '../../src/genre';
 import { cleanRequest, cleanVideoId, MAX_ADDS, parseQueue, splitArtistTitle } from './pick';
@@ -262,6 +264,7 @@ async function main(): Promise<number> {
       videoInfo: (id) => fetchVideoInfo(id, ytOpts),
       lookupOfficial: (req) => lookupOfficial(req),
       lookupGenres: (song, previous) => lookupGenres(song, { http: genres, previous }),
+      lookupPreview: (req) => lookupPreview(req),
       downloadAudio: (id, dir, o) => downloadAudio(id, dir, o?.light ? { ...ytOpts, lightAttempts: true } : ytOpts),
       decode: decodeWithFfmpeg,
       makeTempDir: async () => {

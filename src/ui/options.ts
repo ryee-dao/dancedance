@@ -1,7 +1,7 @@
 /**
  * Options: the coach's look (live preview cards) and which version of it
  * dances (female / male; two players get both), routine (same / new each
- * play), audio offset, beat-sync
+ * play), audio offset, camera scoring (web with a camera), beat-sync
  * fallback (web), links to playlist linking and the GitHub connection, and
  * on the TV the app update row. Everything applies as soon as it is chosen.
  */
@@ -20,6 +20,7 @@ import { getPlatform } from '../platform/platform';
 import { describeUpdate, type UpdateAction, type UpdateState } from '../platform/appUpdate';
 import type { GraphicsPref } from '../core/coach/quality';
 import { store, type LiveSyncPref, type RoutineMode } from '../store';
+import { cameraScoringAvailable } from './camera/support';
 import { h, type Nav, type Screen } from './dom';
 import { focusEl, type Scope } from './focusNav';
 import { connectionLabel, disconnectGithub, githubConnection, openConnectDialog } from './githubConnect';
@@ -45,6 +46,11 @@ const GRAPHICS: { value: GraphicsPref; label: string; hint: string }[] = [
 const FPS: { value: boolean; label: string; hint: string }[] = [
   { value: false, label: 'Off', hint: 'Nothing extra on screen' },
   { value: true, label: 'On', hint: 'Frame rate and graphics level in a corner' },
+];
+
+const CAMERA: { value: boolean; label: string; hint: string }[] = [
+  { value: false, label: 'Off', hint: 'Just dance' },
+  { value: true, label: 'On', hint: 'Points for matching the coach’s moves' },
 ];
 
 const ROUTINE: { value: RoutineMode; label: string; hint: string }[] = [
@@ -182,6 +188,29 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
     ),
   );
 
+  // --- camera scoring (web with a camera; not the TV) -------------------------------
+  const choice = (data: string, o: { value: string | boolean; label: string; hint: string }) =>
+    h(
+      'button',
+      { class: 'btn choice-btn', type: 'button', [`data-${data}`]: String(o.value), 'aria-pressed': 'false' },
+      h('span', { class: 'choice-name' }, o.label),
+      h('span', { class: 'choice-hint' }, o.hint),
+    );
+  const cameraButtons = CAMERA.map((o) => choice('camera', o));
+  const cameraSection =
+    cameraScoringAvailable() &&
+    h(
+      'section',
+      { class: 'opt-section', 'data-section': 'camera' },
+      h('h2', { class: 'opt-title' }, 'Camera scoring'),
+      h(
+        'p',
+        { class: 'note' },
+        'Score points by matching the coach, using this device’s camera. Your browser asks for the camera when a song starts. The picture stays on this device: it is never shown, recorded or sent anywhere. Only your outline is drawn.',
+      ),
+      h('div', { class: 'opt-row' }, ...cameraButtons),
+    );
+
   // --- app update (TV, shell bridge v5+) ---------------------------------------
   const updates = platform.isTV ? platform.appUpdates : undefined;
   const updStatus = h('span', { class: 'opt-status update-status', 'aria-live': 'polite' });
@@ -312,6 +341,7 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
           h('span', { class: 'opt-status' }, 'Versions, frame times, beat analysis and cloud status.'),
         ),
     ),
+    cameraSection,
     platform.liveSync &&
       section(
         'Songs without a beat map',
@@ -366,6 +396,14 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
       b.classList.toggle('selected', on);
       b.setAttribute('aria-pressed', String(on));
     }
+    const pick = (list: HTMLElement[], key: string, value: string) => {
+      for (const b of list) {
+        const on = b.dataset[key] === value;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    };
+    pick(cameraButtons, 'camera', String(s.cameraScoring));
     const c = githubConnection();
     const label = connectionLabel(c);
     ghLine.replaceChildren(
@@ -411,6 +449,11 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
     }
     if (t.dataset.fps) {
       store.updateSettings({ showFps: t.dataset.fps === 'true' });
+      renderState();
+      return;
+    }
+    if (t.dataset.camera) {
+      store.updateSettings({ cameraScoring: t.dataset.camera === 'true' });
       renderState();
       return;
     }

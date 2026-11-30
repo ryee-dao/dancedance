@@ -125,6 +125,13 @@ class AddedSongsStore(private val file: File) {
         val artistGenres: List<String> = emptyList(),
         /** Parallel to [genres] (same length and order): "song", "album" or "artist", the level each genre came from; empty when unknown. */
         val genreLevels: List<String> = emptyList(),
+        /**
+         * Bridge v8: the song's 30-second iTunes preview (an https link on Apple's hosts, see
+         * [cleanPreviewUrl]), looked up by the page with the cloud job's rules; "" until found.
+         */
+        val previewUrl: String = "",
+        /** Bridge v8: when the page's preview lookup last found no match (ISO), so it waits before asking again; "" otherwise. */
+        val previewTried: String = "",
     ) {
         /** What the page gets (getAddedSongs / addedSongsChanged). */
         fun toJson(): JSONObject = JSONObject()
@@ -136,6 +143,7 @@ class AddedSongsStore(private val file: File) {
             .apply { if (artistGenres.isNotEmpty()) put("artistGenres", JSONArray(artistGenres)) }
             .apply { if (genreLevels.isNotEmpty()) put("genreLevels", JSONArray(genreLevels)) }
             .apply { lookupJson(genreLookup)?.let { put("genreLookup", it) } }
+            .apply { if (previewUrl.isNotEmpty()) put("previewUrl", previewUrl) else if (previewTried.isNotEmpty()) put("previewTried", previewTried) }
 
         fun toStoredJson(): JSONObject = toJson().apply { if (genreTriedAt.isNotEmpty()) put("genreTriedAt", genreTriedAt) }
     }
@@ -157,7 +165,8 @@ class AddedSongsStore(private val file: File) {
                     o.optString("videoTitle"), o.optString("channel"), o.optString("tier"),
                     SongPicker.cleanGenre(o.opt("genre")), o.optString("genreTriedAt"),
                     genres, o.optJSONObject("genreLookup")?.toString().orEmpty(),
-                    cleanGenres(o.optJSONArray("artistGenres")), cleanLevels(o.optJSONArray("genreLevels"), genres.size))
+                    cleanGenres(o.optJSONArray("artistGenres")), cleanLevels(o.optJSONArray("genreLevels"), genres.size),
+                    cleanPreviewUrl(o.opt("previewUrl")), cleanTried(o.opt("previewTried")))
             }
         } catch (e: Exception) {
             emptyList()
@@ -199,13 +208,43 @@ class AddedSongsStore(private val file: File) {
         return true
     }
 
-    /** Adds (or moves to the newest position). Returns false if it was already there. */
+    /**
+     * Bridge v8: the page's preview lookup for one song: [url] found (must pass [cleanPreviewUrl]),
+     * or none and [triedAt] (ISO) for "looked, no match". A miss never replaces a link already
+     * stored. Returns false (nothing saved) if the song is gone, the values are unusable, or
+     * nothing changes.
+     */
+    @Synchronized
+    fun updatePreview(videoId: String, url: String?, triedAt: String?): Boolean {
+        val before = list()
+        val s = before.firstOrNull { it.videoId == videoId } ?: return false
+        val updated = if (!url.isNullOrEmpty()) {
+            val clean = cleanPreviewUrl(url)
+            if (clean.isEmpty()) return false
+            s.copy(previewUrl = clean, previewTried = "")
+        } else {
+            val tried = cleanTried(triedAt)
+            if (tried.isEmpty() || s.previewUrl.isNotEmpty()) return false
+            s.copy(previewTried = tried)
+        }
+        if (updated == s) return false
+        save(before.map { if (it.videoId == videoId) updated else it })
+        return true
+    }
+
+    /**
+     * Adds (or moves to the newest position). Returns false if it was already there. Adding a song
+     * again keeps the preview already found for that video (the lookup is not asked twice).
+     */
     @Synchronized
     fun add(song: Song): Boolean {
         val before = list()
-        val existed = before.any { it.videoId == song.videoId }
-        save(before.filter { it.videoId != song.videoId } + song)
-        return !existed
+        val old = before.firstOrNull { it.videoId == song.videoId }
+        val kept = if (old != null && song.previewUrl.isEmpty() && song.previewTried.isEmpty()) {
+            song.copy(previewUrl = old.previewUrl, previewTried = old.previewTried)
+        } else song
+        save(before.filter { it.videoId != song.videoId } + kept)
+        return old == null
     }
 
     @Synchronized
@@ -259,6 +298,26 @@ class AddedSongsStore(private val file: File) {
             }
             return out
         }
+
+        /** Hosts a preview link may point at: Apple's (audio-ssl.itunes.apple.com, *.mzstatic.com). Same as src/beat/cloud.ts. */
+        private val PREVIEW_HOST = Regex("(?:^|\\.)(?:apple\\.com|mzstatic\\.com)$", RegexOption.IGNORE_CASE)
+
+        /**
+         * A stored preview link: an https URL on Apple's hosts (no user, password or port), at
+         * most 500 characters; else "". Mirrors cleanPreviewUrl in src/beat/cloud.ts (which the
+         * page applies again when it reads the song).
+         */
+        fun cleanPreviewUrl(v: Any?): String {
+            if (v !is String || v.isEmpty() || v.length > 500) return ""
+            val u = runCatching { java.net.URI(v) }.getOrNull() ?: return ""
+            val host = u.host ?: return ""
+            if (!u.scheme.equals("https", ignoreCase = true) || u.rawUserInfo != null || u.port != -1 || !PREVIEW_HOST.containsMatchIn(host)) return ""
+            return v
+        }
+
+        /** An ISO instant (as Instant.toString() / the page's Date.toISOString() write it), else "". */
+        fun cleanTried(v: Any?): String =
+            if (v is String && v.length <= 40 && runCatching { Instant.parse(v) }.isSuccess) v else ""
 
         fun lookupJson(text: String): JSONObject? =
             if (text.isEmpty()) null else runCatching { JSONObject(text) }.getOrNull()

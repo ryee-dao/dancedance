@@ -410,6 +410,15 @@ Easy. The back view is drawn (hair, no face, colours swap sides truthfully);
 side-on frames are narrow, so don't hold a pose at 90 deg unless that's the
 point (quarter-profile moves like the Running Man hold ~55 deg).
 
+`view: 90` on a move shows it from the side instead: the coach turns side-on
+over the first beat of every instance, holds it, and turns back to the front
+over the last beat (`viewYaw` in moves.ts, added by the animator). Use it for
+a move whose shape lies in depth and collapses head-on (Rag Doll: a forward
+fold drawn from the front is a squashed torso with the head on the
+shoulders). It is presentation only: the keys keep `spin` 0, so turn costs,
+mirroring, similarity and the pool don't see it, and the anatomy check
+leaves it out (the planted feet swivel round with it).
+
 ## Variations (automatic, not authored)
 
 `variations.ts` derives variations from the layered base moves: other arms

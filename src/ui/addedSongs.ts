@@ -417,6 +417,19 @@ export class AddedSongs extends EventTarget {
     return this.local.find((s) => has(s) && (s.videoId === videoId || (key !== null && songKey(s.artist, s.title) === key))) ?? null;
   }
 
+  /**
+   * The preview link of a shown song: the shown entry's (songs.json, or the TV's own copy), else
+   * that of the TV's copy of the same song that mergeLocal folded into the shown cloud entry (same
+   * video, or same artist + title). Undefined when no copy has one.
+   */
+  previewUrl(videoId: string): string | undefined {
+    const shown = this.find(videoId);
+    if (shown?.previewUrl) return shown.previewUrl;
+    if (!shown) return undefined;
+    const key = songKey(shown.artist, shown.title);
+    return this.local.find((s) => s.previewUrl && (s.videoId === videoId || songKey(s.artist, s.title) === key))?.previewUrl;
+  }
+
   /** Whether this song is already published or on its way (by request key). */
   stateOf(key: string): 'added' | 'pending' | null {
     if (this.published.some((s) => songKey(s.artist, s.title) === key && !this.hidden.has(s.videoId))) return 'added';

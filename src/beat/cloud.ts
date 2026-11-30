@@ -167,6 +167,49 @@ export interface AddedSong {
    * evidence about the song, kept apart from `genres`. Absent until looked up.
    */
   artistGenres?: string[];
+  /**
+   * A licensed 30-second audio preview of the song (the iTunes Search API's `previewUrl`, an
+   * https link on Apple's audio servers), played when the song's tile is hovered or focused on
+   * the home screen. Looked up once by the cloud job (tools/beatmaps/previews.ts); absent when
+   * not looked up yet or when no track matched the song confidently.
+   */
+  previewUrl?: string;
+  /**
+   * When the preview lookup last found no confident match (ISO), so it isn't asked every run: the
+   * cloud job's memory, and the TV's for songs added on it (src/platform/tvPreviews.ts). The song
+   * menu ignores it.
+   */
+  previewTried?: string;
+}
+
+/** Hosts a stored preview link may point at: Apple's (audio-ssl.itunes.apple.com, *.mzstatic.com). */
+const PREVIEW_HOST = /(?:^|\.)(?:apple\.com|mzstatic\.com)$/i;
+
+/** A stored preview link: an https URL on Apple's hosts, at most 500 characters; else undefined. */
+export function cleanPreviewUrl(v: unknown): string | undefined {
+  if (typeof v !== 'string' || !v || v.length > 500) return undefined;
+  try {
+    const u = new URL(v);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || !PREVIEW_HOST.test(u.hostname)) return undefined;
+  } catch {
+    return undefined;
+  }
+  return v;
+}
+
+/**
+ * An added song from another store (the Android TV shell's) with its preview fields kept only
+ * when usable: `previewUrl` through cleanPreviewUrl, `previewTried` only as a date and only
+ * without a link. Other fields are left as they are.
+ */
+export function cleanPreviewFields<T extends AddedSong>(s: T): T {
+  const out: T = { ...s };
+  delete out.previewUrl;
+  delete out.previewTried;
+  const url = cleanPreviewUrl(s.previewUrl);
+  if (url) out.previewUrl = url;
+  else if (typeof s.previewTried === 'string' && Number.isFinite(Date.parse(s.previewTried))) out.previewTried = s.previewTried;
+  return out;
 }
 
 export type SongNote = 'music-video' | 'third-party' | 'user-video' | 'user-video-forced';
@@ -272,6 +315,8 @@ export function parseSongsList(text: string): AddedSong[] {
     const genreLevels = cleanGenreLevels(s.genreLevels, genres);
     const artistGenres = cleanGenreList(s.artistGenres);
     const durationSec = typeof s.durationSec === 'number' && Number.isFinite(s.durationSec) ? Math.round(s.durationSec) : 0;
+    const previewUrl = cleanPreviewUrl(s.previewUrl);
+    const previewTried = !previewUrl && typeof s.previewTried === 'string' && Number.isFinite(Date.parse(s.previewTried)) ? s.previewTried : undefined;
     out.push({
       videoId: s.videoId,
       title: s.title.slice(0, 200),
@@ -284,6 +329,8 @@ export function parseSongsList(text: string): AddedSong[] {
       ...(genres ? { genres } : {}),
       ...(genreLevels ? { genreLevels } : {}),
       ...(artistGenres ? { artistGenres } : {}),
+      ...(previewUrl ? { previewUrl } : {}),
+      ...(previewTried ? { previewTried } : {}),
     });
   }
   return out;

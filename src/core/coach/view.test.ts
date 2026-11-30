@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { faceDown, faceSide } from './humanPainter';
 import { pose } from './poses';
 import { towardViewer } from './renderer';
 import { CH, HAND_FORM, J, createSkeleton, solveSkeleton, spineBend } from './skeleton';
@@ -54,5 +55,30 @@ describe('spine curve', () => {
     // The waist joint sits on that curve.
     const chordX = lean.p[0] + (lean.p[J.CHEST * 3] - lean.p[0]) * 0.45;
     expect(lean.p[J.WAIST * 3]).toBeCloseTo(chordX + out[0], 9);
+  });
+});
+
+describe('face direction in the rolled head frame (faceSide / faceDown)', () => {
+  it('is the screen facing, unchanged, while the head faces the viewer', () => {
+    for (const roll of [-0.6, -0.2, 0, 0.3, 0.8]) for (const [fx, fy] of [[0.3, -0.2], [-0.5, 0.1], [0, 0]]) {
+      expect(faceSide(roll, fx, fy, 0.75)).toBe(fx);
+      expect(faceDown(roll, fx, fy, 0.75)).toBe(-fy);
+    }
+  });
+
+  it('a head hanging in a fold seen from the side faces the floor: the side of its rolled frame', () => {
+    // Rag Doll at its fold, side-on: the head's up axis points at screen right, its face at the floor.
+    const sk = solveSkeleton(pose({ y: -0.12, bend: 60, nod: 16, spin: 90 }), createSkeleton());
+    const p = sk.p;
+    const ux = p[J.HEAD_UP * 3] - p[J.HEAD * 3], uy = p[J.HEAD_UP * 3 + 1] - p[J.HEAD * 3 + 1];
+    const fx = p[J.HEAD_FWD * 3] - p[J.HEAD * 3], fy = p[J.HEAD_FWD * 3 + 1] - p[J.HEAD * 3 + 1], fz = p[J.HEAD_FWD * 3 + 2] - p[J.HEAD * 3 + 2];
+    const roll = Math.atan2(ux, uy);
+    expect(roll).toBeGreaterThan(1);
+    expect(Math.abs(fz)).toBeLessThan(0.1);
+    // On the screen the face points down (and barely sideways) ...
+    expect(fy).toBeLessThan(-0.8);
+    // ... which in the head's frame, rolled over toward screen right, is a face turned fully to the side, not a chin dropped.
+    expect(faceSide(roll, fx, fy, fz)).toBeGreaterThan(0.9);
+    expect(Math.abs(faceDown(roll, fx, fy, fz))).toBeLessThan(0.15);
   });
 });

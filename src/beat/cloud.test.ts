@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseIndexSongs } from './bpmIndex';
-import { absoluteBase, beatmapUrl, describeCloudStatus, fetchCloudMap, parseSongsList, parseStatus, statusUrl, type FetchLike } from './cloud';
+import { absoluteBase, beatmapUrl, cleanPreviewFields, describeCloudStatus, fetchCloudMap, parseSongsList, parseStatus, statusUrl, type FetchLike } from './cloud';
 import { mkMap } from './testMaps.testutil';
 
 const page = 'https://host.example/app/index.html';
@@ -78,5 +78,28 @@ describe('cloud beat maps', () => {
     );
     expect(songs[0].genre).toBe('Hip-Hop/Rap');
     expect('genre' in songs[1]).toBe(false);
+  });
+});
+
+describe('song preview links (songs.json / index.json previewUrl)', () => {
+  const URL1 = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/ed/d6/x/mzaf_1.plus.aac.p.m4a';
+  it('are read when they are https links on Apple’s hosts, and dropped otherwise', () => {
+    const song = (extra: object) => ({ videoId: 'AAAAAAAAAAA', title: 'T', artist: 'A', addedAt: '2026-11-01T00:00:00Z', durationSec: 200, ...extra });
+    expect(parseSongsList(JSON.stringify({ songs: [song({ previewUrl: URL1 })] }))[0].previewUrl).toBe(URL1);
+    for (const bad of ['http://audio-ssl.itunes.apple.com/x.m4a', 'https://evil.example/x.m4a', 'javascript:alert(1)', 42]) {
+      expect(parseSongsList(JSON.stringify({ songs: [song({ previewUrl: bad })] }))[0].previewUrl).toBeUndefined();
+    }
+    expect(parseSongsList(JSON.stringify({ songs: [song({ previewTried: '2026-11-20T00:00:00Z' })] }))[0].previewTried).toBe('2026-11-20T00:00:00Z');
+    const idx = parseIndexSongs(JSON.stringify({ songs: { AAAAAAAAAAA: { bpm: 120, duration: 200, previewUrl: URL1 }, BBBBBBBBBBB: { bpm: 120, duration: 200, previewUrl: 'https://x.example/a' } } }));
+    expect(idx.AAAAAAAAAAA.previewUrl).toBe(URL1);
+    expect(idx.BBBBBBBBBBB.previewUrl).toBeUndefined();
+  });
+
+  it("cleanPreviewFields: the TV shell's songs keep a link only on Apple's https hosts, a miss date only without a link", () => {
+    const base = { videoId: 'AAAAAAAAAAA', title: 'T', artist: 'A', addedAt: '2026-11-01T00:00:00Z', durationSec: 200, tier: 'lyric' };
+    expect(cleanPreviewFields({ ...base, previewUrl: URL1, previewTried: '2026-11-20T00:00:00Z' })).toEqual({ ...base, previewUrl: URL1 });
+    expect(cleanPreviewFields({ ...base, previewUrl: 'http://audio-ssl.itunes.apple.com/x.m4a' })).toEqual(base);
+    expect(cleanPreviewFields({ ...base, previewUrl: 'https://evil.example/x.m4a', previewTried: '2026-11-20T00:00:00Z' })).toEqual({ ...base, previewTried: '2026-11-20T00:00:00Z' });
+    expect(cleanPreviewFields({ ...base, previewTried: 'soon' } as typeof base)).toEqual(base);
   });
 });

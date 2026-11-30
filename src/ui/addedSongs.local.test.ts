@@ -132,6 +132,29 @@ describe('AddedSongs.remove on Android TV', () => {
     m.unhideAll();
   });
 
+  it("previews a song by the TV's own link: a device-only song, and a cloud entry without one that a device copy has (no second clip)", async () => {
+    const URL1 = 'https://audio-ssl.itunes.apple.com/a/mzaf_1.plus.aac.p.m4a';
+    const URL2 = 'https://audio-ssl.itunes.apple.com/a/mzaf_2.plus.aac.p.m4a';
+    tv([
+      { ...s('CCCCCCCCCCC', 'ABBA', 'Dancing Queen', '2026-11-02T10:00:00Z'), previewUrl: URL1 },
+      { ...s('DDDDDDDDDDD', 'DUA LIPA', 'levitating', '2026-11-04T10:00:00Z'), previewUrl: URL2 },
+    ]);
+    const m = await model();
+    expect(m.previewUrl('CCCCCCCCCCC')).toBe(URL1);
+    expect(m.previewUrl('BBBBBBBBBBB')).toBe(URL2); // the cloud entry shown for it has none
+    expect(m.previewUrl('AAAAAAAAAAA')).toBeUndefined();
+    expect(m.previewUrl('DDDDDDDDDDD')).toBeUndefined(); // folded into BBBBBBBBBBB: no tile of its own
+  });
+
+  it("the cloud entry's own link wins over the device copy's", async () => {
+    const CLOUD = 'https://audio-ssl.itunes.apple.com/a/mzaf_cloud.plus.aac.p.m4a';
+    tv([{ ...s('AAAAAAAAAAA', 'a-ha', 'Take On Me', '2026-11-05T10:00:00Z'), previewUrl: 'https://audio-ssl.itunes.apple.com/a/mzaf_tv.plus.aac.p.m4a' }]);
+    const m = new AddedSongs(async () => ({ ok: true, text: async () => JSON.stringify({ songs: [{ ...cloudSongs[0], previewUrl: CLOUD }] }) }));
+    m.start('https://jo.github.io/dd/');
+    await m.refresh();
+    expect(m.previewUrl('AAAAAAAAAAA')).toBe(CLOUD);
+  });
+
   it('falls back to hiding when the device refuses', async () => {
     tv([s('CCCCCCCCCCC', 'ABBA', 'Dancing Queen', '2026-11-02T10:00:00Z')], true);
     const m = await model();

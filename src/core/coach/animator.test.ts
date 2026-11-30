@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { rootOffset } from '../choreo/cards';
 import { generateRoutine, type Intensity } from '../choreo/generator';
-import { trackKeys } from '../choreo/moves';
+import { MOVES, getMove, trackKeys, viewYaw } from '../choreo/moves';
+import { loopPlan } from './loop';
 import { songMap } from '../choreo/testutil';
 import { PoseEvaluator, beatPosition, timeOfBeat, type PlanView } from './animator';
 import { GROUP_CHANNELS, NUM_GROUPS, G_BODY, NEUTRAL, interpolateKeys, pose } from './poses';
@@ -110,5 +111,42 @@ describe('PoseEvaluator over a routine', () => {
       // within its speed limit at 170 BPM bends a knee at 26 degrees a frame: Booty Shake Knee Push).
       expect(maxChannel, `${bpm} ${lv}`).toBeLessThan(25);
     }
+  });
+});
+
+describe('side-on moves (Move.view)', () => {
+  const rag = getMove('rag-doll');
+
+  it('Rag Doll is shown from the side; every other catalogue move faces the front', () => {
+    expect(rag.view).toBe(90);
+    expect(MOVES.filter((m) => m.view).map((m) => m.id)).toEqual(['rag-doll']);
+  });
+
+  it('turns side-on for the middle of each instance and faces the front at both ends', () => {
+    expect(viewYaw(rag, false, 0)).toBe(0);
+    expect(viewYaw(rag, false, rag.beats)).toBe(0);
+    for (const at of [1, 1.5, 2, 2.5, 3]) expect(viewYaw(rag, false, at)).toBe(90);
+    expect(viewYaw(rag, false, 0.5)).toBeCloseTo(45, 9);
+    // Eased (smoothstep over one beat): never faster than 1.5 x 90 deg per beat, well under a fast turn.
+    for (let at = 0; at < rag.beats; at += 0.05) expect(Math.abs(viewYaw(rag, false, at + 0.05) - viewYaw(rag, false, at))).toBeLessThanOrEqual(1.5 * 90 * 0.05 + 1e-9);
+    expect(viewYaw(getMove(MOVES.find((m) => !m.view)!.id), false, 2)).toBe(0);
+  });
+
+  it('adds the turn to the evaluated spin only (keys, and so turn logic, never see it)', () => {
+    const plan = loopPlan(rag, 0.5);
+    const ev = new PoseEvaluator();
+    const out = createPose();
+    const raw = createPose();
+    for (let b = 0; b < plan.loopBeats; b += 0.25) {
+      ev.evaluate(plan, b * plan.period, out);
+      ev.evaluate(plan, b * plan.period, raw, { layers: false });
+      expect(out[CH.SPIN] - raw[CH.SPIN]).toBeCloseTo(viewYaw(rag, false, b % rag.beats), 6);
+    }
+    for (const k of rag.keys) expect(k.pose[CH.SPIN]).toBe(0);
+    // At the fold the body faces screen right: the head hangs toward +x, not toward the viewer.
+    ev.evaluate(plan, 2 * plan.period, out);
+    const sk = solveSkeleton(out, createSkeleton());
+    expect(sk.p[J.HEAD * 3] - sk.p[J.PELVIS * 3]).toBeGreaterThan(0.15);
+    expect(Math.abs(sk.p[J.HEAD * 3 + 2] - sk.p[J.PELVIS * 3 + 2])).toBeLessThan(0.05);
   });
 });

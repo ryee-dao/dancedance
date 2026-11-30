@@ -112,6 +112,7 @@ import { coordinationOk, dancedTempoMode, moveSpeed, moveTempoMode, readsAtHalf,
 import { moveCoordination } from './coordination';
 import { enforceCards, partOf, pauseOf, renamed, tileMove } from './cards';
 import { smoothSteps } from './flow';
+import { turnLead } from './catalog';
 
 export { moveAggression, moveReach, moveVigour, moveWeights, tempoFactor } from './weights';
 export { moveSpeed, moveTempoMode, speedLimit, type TempoMode } from './speed';
@@ -969,6 +970,10 @@ export class Choreographer {
   private intensity: Intensity;
   private lastMove: Move | null = null;
   private lastMirror = false;
+  /** The turns danced so far (turnTally): the routine they were counted in, how many of its instances, their sum. */
+  private turnOut: MoveInstance[] | null = null;
+  private turnSeen = 0;
+  private turnSum = 0;
   private pool: readonly Move[];
   /** Per-move static weight: style x tempo x variation share (index-aligned with pool); 0 = never. */
   private base: Float64Array;
@@ -2146,6 +2151,20 @@ export class Choreographer {
   }
 
   /**
+   * Which way round the routine `out` has turned so far: the sum of its instances' turn leads (instTurnLead), counted
+   * as it grows. Each turning move's side is picked against it, so the song's turns go both ways about equally.
+   */
+  private turnTally(out: MoveInstance[]): number {
+    if (out !== this.turnOut || out.length < this.turnSeen) {
+      this.turnOut = out;
+      this.turnSeen = 0;
+      this.turnSum = 0;
+    }
+    for (; this.turnSeen < out.length; this.turnSeen++) this.turnSum += instTurnLead(out[this.turnSeen]);
+    return this.turnSum;
+  }
+
+  /**
    * One hold: `move` repeated over the hold's units. A whole-phrase hold
    * may switch to a variation of the move half-way (a new card of 4+ bars);
    * a hold ending the phrase may close with a flourish, shown under the
@@ -2158,10 +2177,12 @@ export class Choreographer {
     let second = move;
     const longHold = bars.length >= (this.half ? 16 : 8);
     if (!calm && longHold && n >= 2 && this.rng() < MID_VARIANT_P[this.intensity]) second = this.variantOf(move, o) ?? move;
-    // Lead with the side that joins the last move best.
+    // Lead with the side that joins the last move best; a turning move, with the way round the song has turned less.
     const prev = this.lastMove;
     let side = false;
-    if (prev && move.mirror) {
+    const tally = this.turnTally(out);
+    if (move.mirror && moveTurnLead(move) !== 0 && tally !== 0) side = moveTurnLead(move) * tally > 0;
+    else if (prev && move.mirror) {
       const p = lastKeyPose(prev, this.lastMirror);
       side = transitionCost(p, keysOf(move, true)[0].pose) < transitionCost(p, keysOf(move, false)[0].pose);
     }
@@ -2276,7 +2297,11 @@ export class Choreographer {
       const last = tiles.slice(-fl);
       const full = tiles.filter((i) => i.move === m).length;
       if (last.length === fl && last.every((i) => i.move === m) && full > fl && (full - fl) % (m.mirror ? 2 : 1) === 0) {
-        tiles.splice(tiles.length - fl, fl, { ...last[0], move: renamed(flourish, m.name), mirror: false, span: 4 * mult, unitStart: tiles.length === fl });
+        // A turning flourish (a spin out) goes the way round the song has turned less.
+        let tally = this.turnTally(out);
+        for (let k = 0; k < tiles.length - fl; k++) tally += instTurnLead(tiles[k]);
+        const fm = flourish.mirror && moveTurnLead(flourish) * tally > 0;
+        tiles.splice(tiles.length - fl, fl, { ...last[0], move: renamed(flourish, m.name), mirror: fm, span: 4 * mult, unitStart: tiles.length === fl });
         spliced = true;
       }
     }
@@ -2310,6 +2335,11 @@ export class Choreographer {
     let origin = 0;
     let first = true;
     const name = this.comboName;
+    // A combo with a turn in it is danced the other way round (all of it mirrored) when the song has turned more its way.
+    let lead = 0;
+    for (const s of this.signature) lead += s.move.mirror ? (s.mirror ? -1 : 1) * moveTurnLead(s.move) : 0;
+    const flip = lead * this.turnTally(out) > 0;
+    const side = (s: SigStep) => (flip && s.move.mirror ? !s.mirror : s.mirror);
     const push = (move: Move, mirror: boolean, span: number) => {
       out.push({ move: renamed(move, name), mirror, start: b, span, half: mult === 2, origin, section, sig: true, unitStart: first, phrase });
       first = false;
@@ -2323,14 +2353,14 @@ export class Choreographer {
       const s = this.signature[k % this.signature.length];
       const span = s.move.beats * mult;
       if (b + span <= end) {
-        push(s.move, s.mirror, span);
-        origin += s.move.travel * (s.mirror ? -1 : 1);
+        push(s.move, side(s), span);
+        origin += s.move.travel * (side(s) ? -1 : 1);
         k++;
         continue;
       }
       const rest = end - b;
       const piece = s.move.travel !== 0 ? pauseOf(s.move, rest / mult) : partOf(s.move, 0, rest / mult);
-      push(piece, s.move.travel !== 0 ? false : s.mirror, rest);
+      push(piece, s.move.travel !== 0 ? false : side(s), rest);
     }
     // A combo the coordination limit changed: what follows joins the combo as drawn (sigDrawn), as it would without it.
     if (this.sigDrawn !== this.signature && this.sigDrawn.some((x, i) => x.move !== this.signature[i]?.move)) {
@@ -2341,14 +2371,14 @@ export class Choreographer {
         const span = s.move.beats * pm;
         if (bb + span <= end) {
           this.lastMove = s.move;
-          this.lastMirror = s.mirror;
+          this.lastMirror = side(s);
           bb += span;
           kk++;
           continue;
         }
         const rest = (end - bb) / pm;
         this.lastMove = s.move.travel !== 0 ? pauseOf(s.move, rest) : partOf(s.move, 0, rest);
-        this.lastMirror = s.move.travel !== 0 ? false : s.mirror;
+        this.lastMirror = s.move.travel !== 0 ? false : side(s);
         bb = end;
       }
     }
@@ -3069,6 +3099,21 @@ export function comboName(sig: readonly SigStep[]): string {
 function barsEnd(bars: readonly Bar[]): number {
   const l = bars[bars.length - 1];
   return l.start + l.len;
+}
+
+const TURN_LEADS = new WeakMap<Move, number>();
+
+/** Which way a move's body turn leads on its own side (catalog turnLead; 0: not a turning move). */
+export function moveTurnLead(m: Move): number {
+  let l = TURN_LEADS.get(m);
+  if (l === undefined) TURN_LEADS.set(m, (l = turnLead(m.tracks[0])));
+  return l;
+}
+
+/** Which way an instance's turn leads (its side's): +1, -1, or 0 when it doesn't turn. */
+export function instTurnLead(i: MoveInstance): number {
+  const l = moveTurnLead(i.move);
+  return i.mirror && i.move.mirror ? -l : l;
 }
 
 function lastKeyPose(m: Move, mirror: boolean): Pose {

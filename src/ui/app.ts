@@ -9,6 +9,7 @@ import { fileTitle, isSupportedAudioFile } from '../player/audioPlayer';
 import type { PlayItem } from '../player/types';
 import type { Nav, Screen } from './dom';
 import { initFocusNav, setScreenScope } from './focusNav';
+import { initFullscreen } from './fullscreen';
 import { createHome } from './home';
 import { library, songArtistGenres, songGenre, songGenreLevels, songGenres } from './library';
 import { songHealth } from './songHealth';
@@ -66,6 +67,8 @@ export function startApp(root: HTMLElement): void {
       },
     ));
   initFocusNav();
+  // Full screen (F and the header/dance-screen buttons); the TV app already fills the screen.
+  initFullscreen(!getPlatform().isTV);
 
   let current: Screen | null = null;
   /** Bumped on every navigation, so a screen that finished loading late doesn't replace a newer choice. */

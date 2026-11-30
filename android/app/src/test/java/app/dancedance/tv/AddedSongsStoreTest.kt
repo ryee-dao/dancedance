@@ -165,6 +165,87 @@ class AddedSongsStoreTest {
         assertEquals(listOf("hip hop", "trap", "drill"), s.genres)
     }
 
+    // --- song previews (bridge v8) --------------------------------------------------------------
+
+    private val preview = "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/ed/d6/x/mzaf_1.plus.aac.p.m4a"
+
+    /** Same cases as cleanPreviewUrl's in src/beat/cloud.test.ts, plus the other parts of the rule. */
+    @Test fun previewLinksMustBeHttpsOnApplesHosts() {
+        assertEquals(preview, AddedSongsStore.cleanPreviewUrl(preview))
+        assertEquals("https://is1-ssl.mzstatic.com/a.m4a", AddedSongsStore.cleanPreviewUrl("https://is1-ssl.mzstatic.com/a.m4a"))
+        for (bad in listOf(
+            "http://audio-ssl.itunes.apple.com/x.m4a", "https://evil.example/x.m4a", "javascript:alert(1)", 42, null, "",
+            "https://apple.com.evil.example/x.m4a", "https://notapple.com/x.m4a", "https://user:pw@audio-ssl.itunes.apple.com/x.m4a",
+            "https://audio-ssl.itunes.apple.com:8443/x.m4a", "https://audio-ssl.itunes.apple.com/" + "x".repeat(500),
+        )) assertEquals("$bad", "", AddedSongsStore.cleanPreviewUrl(bad))
+    }
+
+    @Test fun oldEntriesHaveNoPreviewAndSendNone() = withFile { f ->
+        f.writeText(oldFormat)
+        assertTrue(AddedSongsStore(f).list().all { it.previewUrl.isEmpty() && it.previewTried.isEmpty() })
+        val page = AddedSongsStore(f).toJson().getJSONObject(0)
+        assertFalse(page.has("previewUrl"))
+        assertFalse(page.has("previewTried"))
+    }
+
+    @Test fun previewFoundOrMissedIsStoredAndSentToThePage() = withFile { f ->
+        f.writeText(oldFormat)
+        val store = AddedSongsStore(f)
+        assertTrue(store.updatePreview("AAAAAAAAAAA", preview, null))
+        assertTrue(store.updatePreview("BBBBBBBBBBB", "", "2026-11-20T00:00:00Z"))
+        val reread = AddedSongsStore(f)
+        assertEquals(preview, reread.list()[0].previewUrl)
+        assertEquals("2026-11-20T00:00:00Z", reread.list()[1].previewTried)
+        val page = reread.toJson()
+        assertEquals(preview, page.getJSONObject(0).getString("previewUrl"))
+        assertFalse(page.getJSONObject(0).has("previewTried"))
+        // The page needs the miss's date to know when to ask again.
+        assertEquals("2026-11-20T00:00:00Z", page.getJSONObject(1).getString("previewTried"))
+        // A later miss never replaces a link; a later find replaces a miss.
+        assertFalse(store.updatePreview("AAAAAAAAAAA", "", "2026-12-20T00:00:00Z"))
+        assertEquals(preview, AddedSongsStore(f).list()[0].previewUrl)
+        assertTrue(store.updatePreview("BBBBBBBBBBB", preview, ""))
+        assertEquals(preview to "", AddedSongsStore(f).list()[1].let { it.previewUrl to it.previewTried })
+        // Nothing new: nothing saved, nobody told.
+        assertFalse(store.updatePreview("BBBBBBBBBBB", preview, ""))
+    }
+
+    @Test fun badPreviewInputIsRefused() = withFile { f ->
+        f.writeText(oldFormat)
+        val store = AddedSongsStore(f)
+        assertFalse(store.updatePreview("CCCCCCCCCCC", preview, null)) // no such song
+        assertFalse(store.updatePreview("AAAAAAAAAAA", "https://evil.example/x.m4a", null))
+        assertFalse(store.updatePreview("AAAAAAAAAAA", "", "yesterday"))
+        assertFalse(store.updatePreview("AAAAAAAAAAA", null, null))
+        assertTrue(AddedSongsStore(f).list()[0].let { it.previewUrl.isEmpty() && it.previewTried.isEmpty() })
+        // A hand-edited file with a bad link or date still loads, without them.
+        f.writeText(oldFormat.replaceFirst("\"tier\":\"lyric\"", "\"tier\":\"lyric\",\"previewUrl\":\"http://x.example/a\",\"previewTried\":7"))
+        assertTrue(AddedSongsStore(f).list()[0].let { it.previewUrl.isEmpty() && it.previewTried.isEmpty() })
+    }
+
+    @Test fun addingASongAgainKeepsItsPreview() = withFile { f ->
+        val store = AddedSongsStore(f)
+        store.add(song("AAAAAAAAAAA"))
+        store.add(song("BBBBBBBBBBB", title = "Other"))
+        assertTrue(store.updatePreview("AAAAAAAAAAA", preview, null))
+        assertFalse(store.add(song("AAAAAAAAAAA"))) // moved to the newest position
+        val songs = AddedSongsStore(f).list()
+        assertEquals(listOf("BBBBBBBBBBB", "AAAAAAAAAAA"), songs.map { it.videoId })
+        assertEquals(preview, songs[1].previewUrl)
+    }
+
+    @Test fun previewsDontDisturbGenres() = withFile { f ->
+        f.writeText(oldFormat)
+        val store = AddedSongsStore(f)
+        assertTrue(store.updateGenres("AAAAAAAAAAA", lookup))
+        assertTrue(store.updatePreview("AAAAAAAAAAA", preview, null))
+        assertTrue(store.updateGenre("AAAAAAAAAAA", "Hip-Hop/Rap", "2026-11-13T00:00:00Z"))
+        val s = AddedSongsStore(f).list()[0]
+        assertEquals(listOf("hip hop", "trap", "drill"), s.genres)
+        assertEquals("Hip-Hop/Rap", s.genre)
+        assertEquals(preview, s.previewUrl)
+    }
+
     // --- backfill -----------------------------------------------------------------------------
 
     private val hits = SongPicker.parseItunes(ItunesFixtures.backInBlood)

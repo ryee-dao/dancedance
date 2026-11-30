@@ -16,7 +16,8 @@ import type { Classification } from './classify';
 import { classifyYtDlpError } from './classify';
 import { parseFlatPlaylist, parseStatus, renderIndex, renderPlaylist, renderStatus, type GenreMeta, type MapInfo, type PlaylistInfo } from './output';
 import type { OfficialSong } from './itunes';
-import { ALT_WINDOW, degradedSearch, fallbackQueries, judgeVideo, mergeSearches, needsMoreSearch, notFoundMessage, parseSearch, parseVideoInfo, rankCandidates, searchQueries, type Ranked, type SearchEntry, type Tier, type VideoVerdict } from './pick';
+import { applyPreviewStates, duePreviews, PREVIEW_GAP_MS, previewDue, PREVIEWS_PER_RUN, previewStates, shareFound, type PreviewCandidate, type PreviewLookup, type PreviewReport, type PreviewRequest, type PreviewState } from './previews';
+import { ALT_WINDOW, MAX_ADDS, degradedSearch, fallbackQueries, judgeVideo, mergeSearches, needsMoreSearch, notFoundMessage, parseSearch, parseVideoInfo, rankCandidates, searchQueries, type Ranked, type SearchEntry, type Tier, type VideoVerdict } from './pick';
 import { planWork, preflightSkip, unionCandidates, type Candidate, type StatusReason, type VideoStatus, type WorkItem, type WorkReason } from './select';
 import { mergeRefusals, parseRequests, parseSongsList, planAdds, recentRefusals, renderSongs, renderSongsStatus, songKey, type AddedSong, type AddRequest, type RequestStatus } from './songs';
 import { cleanGenreLevels, cleanGenreList, type SongNote } from '../../src/beat/cloud';
@@ -63,6 +64,8 @@ export interface Deps {
   lookupOfficial?(req: { artist: string; title: string }): Promise<OfficialSong | null>;
   /** Genres from several public sources (src/genre); `previous` is the song's stored lookup, which serves as the cache. */
   lookupGenres?(song: SongQuery, previous: GenreLookup | null): Promise<GenreLookup>;
+  /** The song's 30-second iTunes preview link (previews.ts lookupPreview). Without it, no previews are looked up. */
+  lookupPreview?(req: PreviewRequest): Promise<PreviewLookup>;
 }
 
 export interface RunOptions {
@@ -92,6 +95,10 @@ export interface RunOptions {
   retryBlocked?: boolean;
   /** Catalog songs whose genre lookup is missing or due (a source failed or an old 'none' expired) looked up per run (default 5). */
   genreRetries?: number;
+  /** Songs whose preview link is looked up per regular run (default PREVIEWS_PER_RUN); an add run looks up only its new songs. */
+  previewsPerRun?: number;
+  /** Pause before each preview lookup, ms (default PREVIEW_GAP_MS). */
+  previewGapMs?: number;
 }
 
 export interface RunOutcome {
@@ -217,6 +224,8 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
   const prevSongsStatusText = paths.songsStatusFile ? await readText(paths.songsStatusFile) : undefined;
   const songs: AddedSong[] = prevSongsText ? parseSongsList(prevSongsText) : [];
   const songsStatus: Record<string, RequestStatus> = prevSongsStatusText ? parseRequests(prevSongsStatusText) : {};
+  /** Songs listed before this run (an add run looks up previews only for the others). */
+  const listedBefore = new Set(songs.map((x) => x.videoId));
   const prevGenresText = paths.genresFile ? await readText(paths.genresFile) : undefined;
   const genreRecords = parseGenresFile(prevGenresText);
   if (opts.contributed !== undefined) {
@@ -274,6 +283,7 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
 
   const results: SongResult[] = [];
   let fatal: Fatal = null;
+  let previewReport: PreviewReport | undefined;
   let stoppedEarly: RunReport['stoppedEarly'];
 
   let requests = 0;
@@ -890,11 +900,27 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
     }
     applyGenreLists(songs, genreRecords);
 
+    // --- Preview links (never fails the run, never holds up an add) ------------
+    const mapsNow = await scanMaps(paths.beatmapsDir);
+    const previews = previewStates(songs, prevIndexText);
+    if (deps.lookupPreview && !opts.dryRun) {
+      previewReport = await fillPreviews(previewCatalog(songs, listed, mapsNow), previews, {
+        lookup: deps.lookupPreview,
+        sleep: deps.sleep,
+        now: deps.now,
+        log: deps.log,
+        limit: addMode ? MAX_ADDS : (opts.previewsPerRun ?? PREVIEWS_PER_RUN),
+        gapMs: opts.previewGapMs ?? PREVIEW_GAP_MS,
+        only: addMode ? (c) => !listedBefore.has(c.videoId) : undefined,
+      });
+    }
+    applyPreviewStates(songs, previews);
+
     // --- Shared files -----------------------------------------------------
     const now = nowIso();
     await mkdir(paths.beatmapsDir, { recursive: true });
     // Rebuilt from the map files on disk every run, so it cannot drift from them.
-    const idx = renderIndex(prevIndexText, ANALYZER_VERSION, await scanMaps(paths.beatmapsDir), now, songGenres(songs, prevIndexText), songGenreLists(songs, listed, genreRecords, prevIndexText), songGenreMeta(songs, listed, genreRecords, prevIndexText));
+    const idx = renderIndex(prevIndexText, ANALYZER_VERSION, mapsNow, now, songGenres(songs, prevIndexText), songGenreLists(songs, listed, genreRecords, prevIndexText), songGenreMeta(songs, listed, genreRecords, prevIndexText), previews);
     if (await writeIfChanged(indexPath, idx)) written.push(indexPath);
     await writeGenresFile(paths, prevGenresText, genreRecords, now, written);
     const st = renderStatus(prevStatusText, status, now);
@@ -921,11 +947,79 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
       ...(addMode ? { skipped: true } : {}),
     },
     ...(stoppedEarly ? { stoppedEarly } : {}),
+    ...(previewReport ? { previews: previewReport } : {}),
     fatal,
     usedCookies: opts.usedCookies,
     dryRun: opts.dryRun,
   };
   return { exitCode: fatal ? 1 : 0, report, written };
+}
+
+/** Every catalog song the preview lookup may ask about: songs.json (official length), then the starter pack and playlist (their map's length). */
+export function previewCatalog(songs: readonly AddedSong[], listed: readonly { videoId: string; artist?: string; title?: string }[], maps: ReadonlyMap<string, MapInfo>): PreviewCandidate[] {
+  return catalogSongs(songs, listed).map((c) => {
+    const videoSec = maps.get(c.videoId)?.duration;
+    return { videoId: c.videoId, key: c.key, artist: c.artist, title: c.title, ...(c.durationSec ? { officialSec: c.durationSec } : {}), ...(videoSec && videoSec > 0 ? { videoSec: Math.round(videoSec) } : {}) };
+  });
+}
+
+/**
+ * Look up preview links for due songs (previews.ts duePreviews), `gapMs` apart, into `states`.
+ * A failed lookup changes nothing and ends this run's lookups (usually Apple's rate limit). Never throws.
+ */
+export async function fillPreviews(
+  catalog: readonly PreviewCandidate[],
+  states: Map<string, PreviewState>,
+  o: {
+    lookup(req: PreviewRequest): Promise<PreviewLookup>;
+    sleep(ms: number): Promise<void>;
+    now(): Date;
+    log(line: string): void;
+    limit: number;
+    gapMs: number;
+    only?: (c: PreviewCandidate) => boolean;
+  },
+): Promise<PreviewReport> {
+  const report: PreviewReport = { looked: 0, found: 0, none: 0, left: 0 };
+  try {
+    const shared = shareFound(catalog, states);
+    if (shared) o.log(`previews: ${shared} video(s) got the link of another video of the same song`);
+    const pool = o.only ? catalog.filter(o.only) : catalog;
+    const todo = duePreviews(pool, states, o.now(), o.limit);
+    for (const item of todo) {
+      await o.sleep(o.gapMs);
+      const { req } = item;
+      let r: PreviewLookup;
+      try {
+        r = await o.lookup({ artist: req.artist, title: req.title, ...(req.officialSec ? { officialSec: req.officialSec } : {}), ...(req.videoSec ? { videoSec: req.videoSec } : {}) });
+      } catch (e) {
+        r = { kind: 'failed', why: String((e as Error)?.message ?? e).slice(0, 120) };
+      }
+      const label = `${req.artist} - ${req.title}`;
+      if (r.kind === 'failed') {
+        report.failed = r.why;
+        o.log(`  preview for ${label}: lookup failed (${r.why}); no more preview lookups this run`);
+        break;
+      }
+      report.looked++;
+      if (r.kind === 'found') {
+        report.found++;
+        for (const id of item.videoIds) states.set(id, { url: r.url });
+        o.log(`  preview for ${label}: found (${r.trackSec} s)`);
+      } else {
+        report.none++;
+        const at = o.now().toISOString();
+        for (const id of item.videoIds) states.set(id, { tried: at });
+        o.log(`  preview for ${label}: no confident match among ${r.results} result(s)`);
+      }
+    }
+    const now = o.now();
+    report.left = new Set(pool.filter((c) => previewDue(states.get(c.videoId), now) && ((c.officialSec ?? 0) > 0 || (c.videoSec ?? 0) > 0)).map((c) => c.key)).size;
+  } catch (e) {
+    report.failed = String((e as Error)?.message ?? e).slice(0, 120);
+    o.log(`previews: ${report.failed}`);
+  }
+  return report;
 }
 
 /** songs-status.json note for a song listed without a map (not a failure). */
@@ -1130,7 +1224,7 @@ async function runContribution(
     const prevIndexText = await readText(st.indexPath);
     applyGenreLists(st.songs, st.genreRecords);
     const listed = [...st.starter, ...playlistSongs(undefined, await readText(paths.playlistFile))];
-    const idx = renderIndex(prevIndexText, ANALYZER_VERSION, maps, now, songGenres(st.songs, prevIndexText), songGenreLists(st.songs, listed, st.genreRecords, prevIndexText), songGenreMeta(st.songs, listed, st.genreRecords, prevIndexText));
+    const idx = renderIndex(prevIndexText, ANALYZER_VERSION, maps, now, songGenres(st.songs, prevIndexText), songGenreLists(st.songs, listed, st.genreRecords, prevIndexText), songGenreMeta(st.songs, listed, st.genreRecords, prevIndexText), previewStates(st.songs, prevIndexText));
     if (await writeIfChanged(st.indexPath, idx)) written.push(st.indexPath);
     await writeSongFiles(paths, { ...st, mapIds: new Set(maps.keys()), now, written });
   }

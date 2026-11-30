@@ -366,6 +366,8 @@ export const moves: MoveDef[] = [
   }),
   full({
     id: 'rag-doll', name: 'Rag Doll', tags: 'aerobic | full |', beats: 4, level: 'low', d: 1, parts: ['torso', 'arms'], cooldown: true, bounce: 0,
+    // Seen from the side: head-on a forward fold foreshortens into a crouch with the head on the shoulders.
+    view: 90,
     desc: 'Knees soft, let the head and arms hang and roll down partway like a rag doll, then roll back up one bone at a time.',
     keys: [
       [0, { y: -0.03, nod: 6, r: [14, 0, 20, 20], l: [14, 0, 20, 20], ...OPEN2 }],

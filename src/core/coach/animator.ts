@@ -15,7 +15,7 @@
 
 import { rootOffset } from '../choreo/cards';
 import type { MoveInstance } from '../choreo/generator';
-import { IDLE_MOVE, trackKeys, type MoveKey } from '../choreo/moves';
+import { IDLE_MOVE, trackKeys, viewYaw, type MoveKey } from '../choreo/moves';
 import { GROUP_CHANNELS, G_BODY, G_TORSO, NUM_GROUPS, interpolateGroup } from './poses';
 import { CH, createPose, type Pose } from './skeleton';
 
@@ -86,6 +86,12 @@ export interface EvalOptions {
   layers?: boolean;
   /** Bounce amount multiplier (energy), default 1. */
   energy?: number;
+  /**
+   * Turn a side-on move (Move.view) side-on (default true). It is how the
+   * move is shown, like a camera going round: body checks (anatomy) leave it
+   * out, or the planted feet would skate round the turn.
+   */
+  view?: boolean;
 }
 
 const BOUNCE = 0.016;
@@ -135,6 +141,9 @@ export class PoseEvaluator {
     this.evalGroup(plan, bl, instanceIndexAt(plan, bl), G_TORSO, this.lag);
     out[CH.HEAD_ROLL] -= (out[CH.LEAN] - this.lag[CH.LEAN]) * 0.55;
     out[CH.HEAD_TURN] -= (out[CH.TWIST] - this.lag[CH.TWIST]) * 0.35;
+
+    // Side-on presentation (Move.view): the whole body turns for the middle of the instance.
+    if (inst.move.view && opts.view !== false) out[CH.SPIN] += viewYaw(inst.move, inst.mirror, (b - inst.start) / (half ? 2 : 1));
     return out;
   }
 

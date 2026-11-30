@@ -28,6 +28,7 @@ export const STORE_KEYS = {
   healthRuns: 'dd.healthRuns', // { state, at, until?, runs? }: last look at the Beat maps / Deploy site runs (public data; limits GitHub calls)
   plays: 'dd.plays', // Record<videoId, number>: how many times each song has started playing (least recently played first)
   genreLookups: 'dd.genreLookups', // Record<videoId, GenreSongEntry>: genre lookups of played songs no published source has genres for
+  bestScores: 'dd.bestScores', // Record<songKey, number>: best camera-scoring score per song (songKey + '|2p' for two players)
 } as const;
 
 /**
@@ -116,6 +117,19 @@ export type LiveSyncPref = 'ask' | 'mic' | 'off';
 export type RoutineMode = 'same' | 'fresh';
 export const ROUTINE_MODES: readonly RoutineMode[] = ['same', 'fresh'];
 
+/**
+ * The key a song's best camera-scoring score is kept under: the song, '|2p'
+ * for two players, and the level, since each level judges differently (a
+ * Chill score never beats or hides a Sweaty one). Cardio keeps the bare key:
+ * scores from before levels judged differently were all judged as Cardio.
+ */
+export function bestScoreKey(song: string, two: boolean, level: Intensity): string {
+  return song + (two ? '|2p' : '') + (level === 'cardio' ? '' : `|${level}`);
+}
+
+/** At most this many songs keep a best score (the oldest entries are dropped). */
+export const MAX_BEST_SCORES = 2000;
+
 /** At most this many songs keep a play count (the least recently played are dropped). */
 export const MAX_PLAY_COUNTS = 2000;
 const MAX_PLAYS = 1_000_000;
@@ -145,6 +159,8 @@ export interface Settings {
   graphics: GraphicsPref;
   /** Frame rate, graphics tier and resolution in a corner of the play screen (Options screen). */
   showFps: boolean;
+  /** Score the dance with the camera (Options screen; web, not the TV). On by default; the camera is asked for only when a song starts with it on. */
+  cameraScoring: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -157,6 +173,7 @@ export const DEFAULT_SETTINGS: Settings = {
   players: 1,
   graphics: 'auto',
   showFps: false,
+  cameraScoring: true,
 };
 
 /** Drop out-of-range or wrongly typed values (old versions, hand edits). */
@@ -176,6 +193,7 @@ function sanitizeSettings(s: Partial<Record<keyof Settings, unknown>>): Settings
   if (s.players === 1 || s.players === 2) out.players = s.players;
   out.graphics = parseGraphicsPref(s.graphics) ?? 'auto';
   if (typeof s.showFps === 'boolean') out.showFps = s.showFps;
+  if (typeof s.cameraScoring === 'boolean') out.cameraScoring = s.cameraScoring;
   return out;
 }
 
@@ -251,6 +269,7 @@ let levels: Record<string, Intensity> | null = null;
 let localBpm: Record<string, number> | null = null;
 let plays: Record<string, number> | null = null;
 let genreSongs: Record<string, GenreSongEntry> | null = null;
+let bestScores: Record<string, number> | null = null;
 
 function flushTitles(): void {
   if (titlesFlushTimer !== null) clearTimeout(titlesFlushTimer);
@@ -296,6 +315,23 @@ export const store = {
     const keys = Object.keys(plays!);
     for (const k of keys.slice(0, Math.max(0, keys.length - MAX_PLAY_COUNTS))) delete plays![k];
     writeJson(STORE_KEYS.plays, plays);
+  },
+
+  // --- camera scoring: best score per song ---------------------------------
+  /** Best camera-scoring score of a song on this device (0 = none yet). `key`: bestScoreKey(). */
+  bestScore(key: string): number {
+    if (!bestScores) bestScores = sanitizePlayCounts(readJson<unknown>(STORE_KEYS.bestScores, {}, isObj));
+    return bestScores[key] ?? 0;
+  },
+  /** Keep `score` if it beats the song's best; true when it did. */
+  noteScore(key: string, score: number): boolean {
+    if (!key || !Number.isFinite(score) || score <= this.bestScore(key)) return false;
+    delete bestScores![key];
+    bestScores![key] = Math.floor(score);
+    const keys = Object.keys(bestScores!);
+    for (const k of keys.slice(0, Math.max(0, keys.length - MAX_BEST_SCORES))) delete bestScores![k];
+    writeJson(STORE_KEYS.bestScores, bestScores);
+    return true;
   },
 
   // --- blocked (from player errors) ---------------------------------------

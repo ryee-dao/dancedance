@@ -7,6 +7,10 @@
  * their songs are unchanged; tiles are reused, not rebuilt); on 'song' only
  * that tile is patched so focus and scroll stay put while titles stream in.
  * Patching a tile with what it already shows touches nothing.
+ *
+ * Song previews (songPreview.ts): the tile under the pointer, or the one the
+ * user moved focus to with the keys / remote, plays a short clip of its song.
+ * Focus the screen sets by itself (on opening, after a re-render) plays nothing.
  */
 
 import { bpmEvents, knownBpm } from '../beat/bpmIndex';
@@ -20,8 +24,10 @@ import { githubConnection, isConnected, OLD_RELAY_MESSAGE, openConnectDialog, re
 import { parseVideoLink } from '../player/playlistReader';
 import { ensureFocus, focusEl, type Scope } from './focusNav';
 import { openLevelPicker } from './levelPicker';
-import { library, thumbnailUrl, type Song, type ThumbSize } from './library';
+import { library, songPreviewUrl, thumbnailUrl, type Song, type ThumbSize } from './library';
+import { songPreview } from './songPreview';
 import { toast } from './toast';
+import { fullscreenButton } from './fullscreen';
 
 export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
   const platform = getPlatform();
@@ -52,6 +58,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     platform.canPlayFiles &&
       h('button', { class: 'btn', 'data-action': 'file', type: 'button' }, icon('file'), 'Play a file'),
     h('button', { class: 'btn', 'data-action': 'options', type: 'button' }, icon('options'), 'Options'),
+    fullscreenButton('icon'),
   );
   // TV: a small "Update available" pill after Options once the shell's check finds one. It only
   // appears; it never takes focus (Right from Options reaches it) and opens Options -> App update.
@@ -496,6 +503,48 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     btn.setAttribute('aria-label', label);
   }
 
+  // --- song previews -----------------------------------------------------------
+
+  const preview = songPreview({ urlFor: songPreviewUrl });
+  /** When the user last pressed a key or moved the pointer (only input after this screen opened counts). */
+  let lastInput = -Infinity;
+  let lastInputKind: 'key' | 'pointer' = 'key';
+  /** Whether the tile being previewed was reached with the pointer (leaving it with the pointer stops it). */
+  let byPointer = false;
+  /** A song is starting (its screen is loading): no more previews from this screen. */
+  let leaving = false;
+  const tileOf = (t: EventTarget | null): HTMLElement | null => {
+    const tile = t instanceof Element ? t.closest<HTMLElement>('.tile') : null;
+    return tile && el.contains(tile) && tile.dataset.id ? tile : null;
+  };
+  const onInputKey = () => {
+    lastInput = performance.now();
+    lastInputKind = 'key';
+  };
+  const onPointerMove = (e: MouseEvent) => {
+    lastInput = performance.now();
+    lastInputKind = 'pointer';
+    if (leaving) return;
+    // Over the level picker's backdrop (or anything else that isn't a tile): no tile.
+    const tile = tileOf(e.target);
+    if (tile) {
+      byPointer = true;
+      preview.hover(tile.dataset.id!);
+    } else if (byPointer) preview.hover(null);
+  };
+  window.addEventListener('keydown', onInputKey, { capture: true, passive: true });
+  window.addEventListener('mousemove', onPointerMove, { capture: true, passive: true });
+  el.addEventListener('focusin', (e) => {
+    const tile = tileOf(e.target);
+    // Only focus the user moved (a key press, or the pointer focusing what it is over).
+    if (!tile || leaving || performance.now() - lastInput > 600) return;
+    byPointer = lastInputKind === 'pointer';
+    preview.hover(tile.dataset.id!);
+  });
+  el.addEventListener('focusout', (e) => {
+    if (tileOf(e.target) && !tileOf(e.relatedTarget)) preview.hover(null);
+  });
+
   // --- events ----------------------------------------------------------------
 
   const onChange = () => render();
@@ -537,6 +586,8 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       },
       onPick: (level) => {
         closePicker = null;
+        leaving = true;
+        preview.stop();
         store.updateSettings({ intensity: level });
         play(level);
       },
@@ -591,6 +642,8 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     if (!target || !el.contains(target)) return;
     const id = target.dataset.id;
     if (id) {
+      // A song was chosen: its preview stops at once (the level picker opens over the menu).
+      preview.stop();
       const song = library.find(id);
       if (!song) return;
       const initial = store.songLevel(id) ?? store.settings().intensity;
@@ -692,6 +745,9 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     scope,
     mounted: useThumbs,
     destroy() {
+      preview.stop();
+      window.removeEventListener('keydown', onInputKey, { capture: true });
+      window.removeEventListener('mousemove', onPointerMove, { capture: true });
       offUpdate?.();
       closePicker?.();
       bpmEvents.removeEventListener('change', onBpm);

@@ -23,7 +23,10 @@ import { DuoTracks, KIND_LABEL, type DuoCue } from '../core/coach/duoTracks';
 import { blendPose } from '../core/coach/poses';
 import { CH, createPose, createSkeleton, solveSkeleton, type Skeleton } from '../core/coach/skeleton';
 import { DEFAULT_COACH_STYLE, parseCoachStyle, type CoachBuild, type CoachStyle } from '../core/coach/styles';
-import { WAIT_SPRITE_BUDGET, WARM_STEP_WAITING, coachBuildOf, genreSignature, planEnd, planStart, routineInfo, spritesFor, type CoachStage, type CoachStageDeps, type FrameStats, type RoutineInfo } from './coachStage';
+import { WAIT_SPRITE_BUDGET, WARM_STEP_WAITING, cameraViewOf, coachBuildOf, genreSignature, planEnd, planStart, routineInfo, sameReserve, spritesFor, type CoachStage, type CoachStageDeps, type FrameStats, type RoutineInfo } from './coachStage';
+import type { CameraLayout, CameraReserve } from '../core/coach/cameraLayout';
+import { beatsIn, moveStartAt, targetAt } from '../core/camera/target';
+import type { CameraView, StageCamera } from './play';
 import { SPRITE_BUDGET } from '../core/coach/renderer';
 import type { SpriteStats } from '../core/coach/sprites';
 import type { FrameInfo } from './play';
@@ -52,6 +55,8 @@ type InfoWithBeats = FrameInfo & { beats?: BeatSource | null };
 
 const READY_FADE_SEC = 0.6;
 const SWITCH_FADE_SEC = 0.35;
+/** Rating pops sit this far (× the dancers' scale) above the floor: just over the heads (as the single stage). */
+const POP_HEIGHT = 1.12;
 
 export function createDuoStage(deps: CoachStageDeps): CoachStage {
   return new DuoStageImpl(deps);
@@ -67,6 +72,19 @@ class PlayersStage implements CoachStage {
   private cur: CoachStage | null = null;
   private players: Players = 1;
   private readonly url = urlPlayers();
+  private cam: CameraReserve | null = null;
+  readonly camera: StageCamera = {
+    setCamera: (r) => {
+      this.cam = r;
+      this.cur?.camera.setCamera(r);
+    },
+    players: () => this.want(),
+    view: () => this.cur?.camera.view() ?? null,
+    beats: (from, to, out) => this.cur?.camera.beats(from, to, out) ?? out,
+    target: (t, p, out) => this.cur?.camera.target(t, p, out) ?? false,
+    moveStart: (t, p) => this.cur?.camera.moveStart(t, p) ?? -Infinity,
+    setCue: (p, cue) => this.cur?.camera.setCue(p, cue),
+  };
   constructor(private deps: DuoStageDeps, private makeSingle: () => CoachStage) {}
 
   private want(): Players {
@@ -82,6 +100,7 @@ class PlayersStage implements CoachStage {
     this.cur?.unmount();
     this.players = p;
     this.cur = p === 2 ? createDuoStage(this.deps) : this.makeSingle();
+    this.cur.camera.setCamera(this.cam && { ...this.cam, players: p });
     if (this.host) this.cur.mount(this.host);
   }
 
@@ -175,6 +194,50 @@ class DuoStageImpl implements CoachStage {
   private wDepth: [number, number] = [0, 0];
   private warmT = -Infinity;
   private warmView: object | null = null;
+
+  // Camera scoring.
+  private cam: CameraReserve | null = null;
+  private camEv = [new PoseEvaluator(), new PoseEvaluator()];
+  private camPose = createPose();
+  private playingNow = false;
+  private camView: CameraView | null = null;
+  private camViewFor: CameraLayout | null = null;
+  readonly camera: StageCamera = {
+    setCamera: (r) => {
+      if (sameReserve(r, this.cam)) return;
+      this.cam = r;
+      this.needResize = true;
+    },
+    players: () => 2,
+    view: () => {
+      const r = this.r;
+      if (!r || !r.camera) return null;
+      // Read every frame: the same object until the next layout (resize() makes a new r.camera).
+      if (r.camera !== this.camViewFor) {
+        const L = r.layout;
+        const y = L.floorY - L.scale * POP_HEIGHT;
+        this.camViewFor = r.camera;
+        this.camView = cameraViewOf(r.camera, L.w, L.h, [{ x: r.homeX(1), y }, { x: r.homeX(2), y }]);
+      }
+      return this.camView;
+    },
+    beats: (from, to, out) => {
+      const v = this.tracks.v1;
+      return v ? beatsIn(v, from, to, out) : out;
+    },
+    target: (t, p, out) => {
+      const v = p === 0 ? this.tracks.v1 : p === 1 ? this.tracks.v2 : null;
+      if (!v || !this.playingNow) return false;
+      return targetAt(this.camEv[p], v, t, this.camPose, out);
+    },
+    moveStart: (t, p) => {
+      const v = p === 0 ? this.tracks.v1 : p === 1 ? this.tracks.v2 : null;
+      return v ? moveStartAt(v, t) : -Infinity;
+    },
+    setCue: (p, cue) => {
+      if (this.r && (p === 0 || p === 1)) this.r.cues[p] = cue;
+    },
+  };
 
   constructor(private deps: CoachStageDeps) {
     this.meter = new GraphicsMeter(deps.isTV, 2, deps.pinTier ?? null);
@@ -284,7 +347,7 @@ class DuoStageImpl implements CoachStage {
     this.hudCheckAt = performance.now();
     this.r.quality.cached = spec.cached;
     this.r.quality.sprites = spritesFor(this.deps, spec.sprites);
-    this.r.resize(w, h, true, this.hudTop);
+    this.r.resize(w, h, true, this.hudTop, this.cam);
     if (this.canvas) this.meter.noteCanvas(this.canvas);
     this.frozenDrawn = false;
   }
@@ -328,6 +391,7 @@ class DuoStageImpl implements CoachStage {
       this.frozenDrawn = false;
     }
     const phase = info.phase;
+    this.playingNow = phase === 'playing' || phase === 'paused';
     if (phase === 'paused' && this.lastPhase === 'paused' && this.frozenDrawn) return;
     // 30 fps tiers: skip this display frame (the next drawn one reads the audio clock afresh).
     if (!tick.draw && !this.deps.drawEveryFrame && phase === this.lastPhase) return;

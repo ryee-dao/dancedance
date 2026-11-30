@@ -9,7 +9,7 @@
  * then the cloud (GitHub Pages), then on-device analysis of that file.
  *
  * ===========================================================================
- * Bridge contract, version 7. Mirrored in
+ * Bridge contract, version 8. Mirrored in
  * android/app/src/main/java/app/dancedance/tv/DanceBridge.kt; keep in sync.
  * ===========================================================================
  *
@@ -41,6 +41,12 @@
  * shell only stores the result with the song (`genres`, and the whole
  * lookup as `genreLookup`, which is the cache for later lookups), so the
  * matching logic exists once. Feature-detected (older shells: no lookup).
+ * v8: setSongPreview(): the 30-second iTunes preview of songs added on the TV
+ * (the song menu plays it on hover/focus). Looked up here with the cloud job's
+ * own code (tools/beatmaps/previews.ts, through ./tvPreviews.ts; iTunes sends
+ * `Access-Control-Allow-Origin: *`), so the matching rules exist once; the
+ * shell stores the link, or the date of a miss, with the song (`previewUrl` /
+ * `previewTried`). Feature-detected (older shells: TV songs stay silent).
  *
  * Beat alignment. Cloud maps are made from YouTube's WebM/Opus stream, so the
  * shell downloads that by default: WebView decodes and plays it sample-aligned
@@ -51,11 +57,12 @@
  * playback clock and the audio handed to on-device analysis.
  */
 
-import type { AddedSong } from '../beat/cloud';
+import { cleanPreviewFields, type AddedSong } from '../beat/cloud';
 // The genre lookup (src/genre, with its 248 KB vocabulary) is loaded only when the TV's background runner
 // first starts (installGenreLookups): neither the web bundle nor the TV's first paint carries it.
 import type { GenreRunner } from '../genre/background';
 import type { GenreLookup } from '../genre/types';
+import type { TvPreviewRunner } from './tvPreviews';
 import { parseUpdateState, type AppUpdates, type UpdateState } from './appUpdate';
 import { fetchVideoInfo, limitConcurrency, cleanTitle } from '../player/playlistReader';
 import { ANALYSIS_RATE } from '../beat/analyzeAudio';
@@ -72,7 +79,7 @@ import type { DeviceAnalysisNote, Platform, PlaylistEntry } from './platform';
 // ---------------------------------------------------------------------------
 // Contract types
 
-export const BRIDGE_VERSION = 7;
+export const BRIDGE_VERSION = 8;
 
 /** The raw object the shell injects as `window.DanceBridge`. */
 export interface DanceBridgeNative {
@@ -119,6 +126,12 @@ export interface DanceBridgeNative {
    * True when saved; emits 'addedSongsChanged' (added: null) with the song's new `genres`.
    */
   setSongGenres?(videoId: string, lookupJson: string): boolean;
+  /**
+   * v8: store a song's preview lookup with the added song: `url` when found (an https link on
+   * Apple's hosts), else '' and `triedAt` (ISO) for a miss. True when saved; emits
+   * 'addedSongsChanged' (added: null).
+   */
+  setSongPreview?(videoId: string, url: string, triedAt: string): boolean;
   // async: answer delivered later by request id
   /** value: BridgePlaylistEntry[] in playlist order (all pages). */
   getPlaylist(requestId: string, listIdOrUrl: string): void;
@@ -411,6 +424,7 @@ export function createAndroidTvPlatform(): Platform {
   installLifecycle(b);
   installAddedSongs(b);
   installGenreLookups(b);
+  installPreviewLookups(b);
   installFrameSampler();
   const appUpdates = createAppUpdates(b);
 
@@ -554,10 +568,15 @@ function createAppUpdates(b: BridgeClient): AppUpdates | null {
 let localAdded: TvAddedSong[] = [];
 const addedListeners = new Set<() => void>();
 
+/** The shell's list, with preview links checked again on this side (cleanPreviewFields). */
+function fromShell(songs: unknown): TvAddedSong[] {
+  return Array.isArray(songs) ? (songs as TvAddedSong[]).filter((s) => s && typeof s === 'object').map(cleanPreviewFields) : [];
+}
+
 function installAddedSongs(b: BridgeClient): void {
-  localAdded = b.json<TvAddedSong[]>(b.native.getAddedSongs()) ?? [];
+  localAdded = fromShell(b.json<unknown>(b.native.getAddedSongs()));
   b.on('addedSongsChanged', ({ songs, added }) => {
-    localAdded = Array.isArray(songs) ? songs : [];
+    localAdded = fromShell(songs);
     for (const fn of addedListeners) fn();
     if (added) toast(`Added: ${added.title}`, 5000);
   });
@@ -624,6 +643,49 @@ function installGenreLookups(b: BridgeClient): void {
   window.addEventListener('dd:song-played', (e) => {
     const id = (e as CustomEvent<unknown>).detail;
     if (typeof id === 'string' && localAdded.some((s) => s.videoId === id)) void load().then((r) => r?.prioritize(id, 5000));
+  });
+}
+
+/**
+ * v8: previews for songs added on the TV (./tvPreviews.ts), looked up in the
+ * background and stored natively with the song. Starts 30 s after app open
+ * (after the genre lookup's start) and a few seconds after a song is added;
+ * schedules itself while songs are due or after a failure. The lookup code
+ * (with the job's matching) is imported then, never at start-up.
+ */
+function installPreviewLookups(b: BridgeClient): void {
+  const n = b.native;
+  if (typeof n.setSongPreview !== 'function') return;
+  const root = document.getElementById('app');
+  let runner: Promise<TvPreviewRunner | null> | null = null;
+  const load = () =>
+    (runner ??= Promise.all([import('./tvPreviews'), import('../ui/library')]).then(
+      ([{ TvPreviewRunner }, { songPreviewUrl }]) =>
+        new TvPreviewRunner({
+          songs: () => localAdded,
+          // The cloud's data (songs.json / index.json) already has one: either source plays the same clip.
+          known: (videoId) => !localAdded.some((s) => s.videoId === videoId && s.previewUrl) && !!songPreviewUrl(videoId),
+          save(videoId, answer) {
+            try {
+              return n.setSongPreview?.(videoId, 'url' in answer ? answer.url : '', 'tried' in answer ? answer.tried : '') === true;
+            } catch (err) {
+              console.warn('[dd:tv] setSongPreview failed', err);
+              return false;
+            }
+          },
+          // Never while a song loads or plays, or an app update downloads.
+          busy: () => foregroundLoading() || updateDownloading() || !!root?.querySelector(':scope > .screen.play'),
+          log: (line) => console.info(line),
+        }),
+      (err: unknown) => {
+        console.warn('[dd:tv] preview lookup failed to load', err);
+        runner = null; // try again on the next kick
+        return null;
+      },
+    ));
+  setTimeout(() => void load().then((r) => r?.kick(0)), 30_000);
+  b.on('addedSongsChanged', ({ added }) => {
+    if (added) void load().then((r) => r?.prioritize(added.videoId, 0));
   });
 }
 

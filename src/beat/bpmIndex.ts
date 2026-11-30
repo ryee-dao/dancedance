@@ -2,12 +2,12 @@
  * Known tempos for song tiles ("124 BPM" badges): from beat maps cached on
  * this device (remembered in the store when cached), else from the cloud
  * index `<base>beatmaps/index.json`, whose optional `songs` field is
- * `{ [videoId]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres? } }`. The index is fetched once per app open.
+ * `{ [videoId]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres?, previewUrl? } }`. The index is fetched once per app open.
  *
  * `bpmEvents` fires 'change' when either source learns something new.
  */
 import { store } from '../store';
-import { absoluteBase, cleanGenreLevels, cleanGenreList, type FetchLike, type GenreLevelName } from './cloud';
+import { absoluteBase, cleanGenreLevels, cleanGenreList, cleanPreviewUrl, type FetchLike, type GenreLevelName } from './cloud';
 
 export interface IndexSong {
   bpm: number;
@@ -20,6 +20,8 @@ export interface IndexSong {
   genreLevels?: GenreLevelName[];
   /** The artist's usual genres: weak evidence, kept apart from `genres`. */
   artistGenres?: string[];
+  /** A 30-second audio preview (Apple's), for the home screen's hover preview; looked up by the cloud job. */
+  previewUrl?: string;
 }
 
 export const bpmEvents = new EventTarget();
@@ -46,6 +48,7 @@ export function parseIndexSongs(text: string): Record<string, IndexSong> {
     const genres = cleanGenreList((v as { genres?: unknown }).genres);
     const genreLevels = cleanGenreLevels((v as { genreLevels?: unknown }).genreLevels, genres);
     const artistGenres = cleanGenreList((v as { artistGenres?: unknown }).artistGenres);
+    const previewUrl = cleanPreviewUrl((v as { previewUrl?: unknown }).previewUrl);
     out[id] = {
       bpm,
       duration: typeof duration === 'number' && Number.isFinite(duration) ? duration : 0,
@@ -53,6 +56,7 @@ export function parseIndexSongs(text: string): Record<string, IndexSong> {
       ...(genres ? { genres } : {}),
       ...(genreLevels ? { genreLevels } : {}),
       ...(artistGenres ? { artistGenres } : {}),
+      ...(previewUrl ? { previewUrl } : {}),
     };
   }
   return out;
@@ -140,6 +144,11 @@ export function cloudArtistGenres(videoId: string): string[] | undefined {
 /** The cloud index's level of each `genres` entry, when known. */
 export function cloudGenreLevels(videoId: string): GenreLevelName[] | undefined {
   return cloudSongs[videoId]?.genreLevels;
+}
+
+/** The cloud index's preview link for a song, when the job found one. */
+export function cloudPreviewUrl(videoId: string): string | undefined {
+  return cloudSongs[videoId]?.previewUrl;
 }
 
 /** Called by the beat-map cache after storing a map. */

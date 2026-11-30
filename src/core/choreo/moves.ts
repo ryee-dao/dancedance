@@ -48,6 +48,25 @@ export function trackKeys(m: Move, g: number, mirror: boolean): readonly MoveKey
   return mirror && m.mirror ? t.mirrorKeys : t.keys;
 }
 
+/**
+ * The side-on turn (deg, added to the body's spin) of a move with a `view`,
+ * `at` move beats into one instance (0..beats): eased in over the first beat
+ * and out over the last, so every instance starts and ends facing the front
+ * (moves before and after, and a looping preview, join without a jump) and
+ * the middle, where such a move's shape is, is seen from the side. 0 for
+ * every other move.
+ */
+export function viewYaw(m: Move, mirror: boolean, at: number): number {
+  const v = m.view;
+  if (!v) return 0;
+  const ramp = Math.min(VIEW_RAMP, m.beats / 2);
+  const u = Math.min(at, m.beats - at) / ramp;
+  const w = u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  return (mirror && m.mirror ? -v : v) * w;
+}
+/** Beats a `view` move takes to turn side-on (and back). */
+const VIEW_RAMP = 1;
+
 /** Compose an ad-hoc layered move (dev tools / tests; not in the catalogue). */
 export function composeMove(footId: string, armsId: string, o: { accent?: string; shift?: number; level?: Level; d?: Difficulty } = {}): Move {
   return buildLayered(

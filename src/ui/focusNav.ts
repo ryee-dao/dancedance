@@ -27,7 +27,9 @@ export interface Scope {
   defaultFocus?: () => HTMLElement | null;
 }
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [data-focusable]';
+/** `data-nav-skip`: a mouse/Tab-only button the arrows and auto-focus leave alone (the dance screen's full-screen corner). */
+const FOCUSABLE =
+  'button:not([disabled]):not([data-nav-skip]), input:not([disabled]), a[href], [data-focusable]';
 
 const stack: Scope[] = [];
 /** Last focused element per scope root, to restore focus inside it. */

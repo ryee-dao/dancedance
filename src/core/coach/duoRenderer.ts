@@ -12,8 +12,11 @@
  */
 
 import { DUO_HOME } from '../choreo/duoMoves';
+import { FAR_SCALE_DUO, cameraLayout, type CameraLayout, type CameraReserve } from './cameraLayout';
+import { drawPartCue } from './cueDraw';
+import { cueColor, type CoachCue } from '../camera/cue';
 import { DirtyRects, MAX_SLOTS, makeLayer } from './dirty';
-import { COLORS, FigurePainter, SPRITE_BUDGET, fitText, type StageQuality } from './renderer';
+import { CARD_GAP, COLORS, FigurePainter, SPRITE_BUDGET, TEXT_ASCENT, TEXT_DESCENT, dotsWidth, fitText, lineStep, textFloor, twoLines, type StageQuality } from './renderer';
 import { nullContext, sharedSpriteCache, type PieceArtist, type SpriteCache } from './sprites';
 import { spriteBadge, spriteEllipse, spriteLine, spritePanel, spriteRing } from './spriteParts';
 import { J, type Skeleton } from './skeleton';
@@ -85,6 +88,17 @@ export class DuoFigure {
     out[1] = Math.min(out[1], fp.jy(J.HEAD) - 0.33 * scale);
   }
 
+  /** Project the joints for a figure at (cx, floorY), `scale` px per unit (then jx / jy). */
+  project(sk: Skeleton, cx: number, floorY: number, scale: number): void {
+    this.fp.project(sk, cx, floorY, scale);
+  }
+  jx(j: number): number {
+    return this.fp.jx(j);
+  }
+  jy(j: number): number {
+    return this.fp.jy(j);
+  }
+
   /** Redraw one forearm + hand on top (projection of the last draw). */
   redrawForearm(ctx: CanvasRenderingContext2D, sk: Skeleton, side: 1 | -1): void {
     this.fp.redrawForearm(ctx, sk, side, this.lastScale, this.lastAlpha);
@@ -144,7 +158,8 @@ export interface DuoLayout {
   cx: number;
   floorY: number;
   scale: number;
-  strip: { x: number; y: number; w: number; h: number; vertical: boolean } | null;
+  /** `far`: camera scoring's far view (big NOW, no THEN; cameraLayout.ts). */
+  strip: { x: number; y: number; w: number; h: number; vertical: boolean; far?: boolean } | null;
 }
 
 /** "PLAYER n" floor label: size, centre below the floor line, and its bottom edge (all × scale). */
@@ -160,6 +175,11 @@ const LABEL_BOTTOM = LABEL_Y + LABEL_SIZE * 0.6;
 export const DEPTH_RISE = 0.5;
 
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/** A P1 / P2 chip of size s is CHIP_H × s high, CHIP_UP of that above the baseline it is placed on and the rest below. */
+const CHIP_H = 1.05;
+const CHIP_UP = 0.78 * CHIP_H;
+const CHIP_DOWN = CHIP_H - CHIP_UP;
 
 /** Strip drawing passes (as in renderer.ts): everything, still parts only, moving parts only. */
 const ALL = 0;
@@ -199,7 +219,12 @@ export class DuoRenderer2D implements PieceArtist {
   private glow2: CanvasGradient | null = null;
   private energy = 0.4;
   private fontCache = new Map<string, { size: number; text: string }>();
+  private wrapCache = new Map<string, string[]>();
   layout: DuoLayout = { w: 1, h: 1, cx: 0, floorY: 0, scale: 1, strip: null };
+  /** Camera scoring's boxes from the last resize (null: camera scoring off). */
+  camera: CameraLayout | null = null;
+  /** Camera scoring's live cue per player (null: none; set by the play screen every frame). */
+  readonly cues: (CoachCue | null)[] = [null, null];
   private _style: CoachStyle = 'classic';
   private _build: CoachBuild = DEFAULT_COACH_BUILD;
   /** Set by the stage; 'cached' switches to the Smooth drawing (see quality.ts). */
@@ -255,8 +280,10 @@ export class DuoRenderer2D implements PieceArtist {
    * @param hudTop Where the page's bottom HUD (song progress bar + time)
    *   starts, as a fraction of the height: the floor labels and the strip
    *   stay above it. Omitted (previews, demo bench): layout as before.
+   * @param cam Camera scoring is on: make room for the You tile and the score
+   *   card (cameraLayout.ts; the result is in `camera`).
    */
-  resize(w: number, h: number, showStrip = true, hudTop?: number): void {
+  resize(w: number, h: number, showStrip = true, hudTop?: number, cam: CameraReserve | null = null): void {
     w = Math.max(2, Math.round(w));
     h = Math.max(2, Math.round(h));
     if (this.canvas.width !== w) this.canvas.width = w;
@@ -273,6 +300,14 @@ export class DuoRenderer2D implements PieceArtist {
       cx = showStrip ? w * 0.345 : w * 0.5;
       // Top aligned with the single-player strip (0.15): clear of the status chip.
       if (showStrip) strip = { x: w * 0.69, y: h * 0.15, w: w * 0.29, h: Math.min(h * 0.69, hudY - h * 0.15), vertical: true };
+      if (cam && showStrip) {
+        // Camera scoring, seen from far back: the pair as large as what the You tile leaves allows, the strip under the score card.
+        const cl = cameraLayout(w, h, hudY, cam);
+        cx = (cl.figX0 + cl.figX1) / 2;
+        scale = Math.min(h * FAR_SCALE_DUO, (cl.figX1 - cl.figX0) / 2.15);
+        floorY = Math.min(h * 0.86, hudY - scale * LABEL_BOTTOM);
+        strip = { ...cl.strip!, vertical: true, far: true };
+      }
     } else {
       scale = Math.min(h * 0.36, w / 2.3);
       floorY = h * (showStrip ? 0.62 : 0.84);
@@ -284,6 +319,7 @@ export class DuoRenderer2D implements PieceArtist {
       }
     }
     this.layout = { w, h, cx, floorY, scale, strip };
+    this.camera = cam ? cameraLayout(w, h, hudY, cam) : null;
     const c = this.ctx;
     this.bgGrad = c.createLinearGradient(0, 0, 0, h);
     this.bgGrad.addColorStop(0, COLORS.bg0);
@@ -349,7 +385,13 @@ export class DuoRenderer2D implements PieceArtist {
       const k = CAM / (CAM - z);
       const fig = p === 1 ? this.fig1 : this.fig2;
       const hx = this.homeX(p);
+      const cue = this.cues[p - 1];
       fig.draw(c, sk, L.cx + (hx - L.cx) * k, L.floorY + z * L.scale * DEPTH_RISE, L.scale * k, scene.t);
+      if (cue && cue.alpha > 0.01) {
+        // Camera scoring: this player's wrong parts coloured over.
+        drawPartCue(c, fig, cue, L.scale * k);
+        c.globalAlpha = 1;
+      }
     }
     if (scene.hook) drawHook(c, order[0] === 1 ? this.fig1 : this.fig2, order[0] === 1 ? sk1 : sk2, scene.hook);
     if (scene.prop === 'rope') {
@@ -489,13 +531,20 @@ export class DuoRenderer2D implements PieceArtist {
     const col = PLAYER_COLORS[p];
     const ph = scene.half ? scene.beat / 2 : scene.beat;
     const f = ph - Math.floor(ph);
+    // Camera scoring: inside the player's ring, a pool coloured by how close they are (cueDraw.ts); the ring keeps the player's colour.
+    const cue = this.cues[p - 1];
+    const ca = cue ? cue.alpha : 0;
     if (this.sprites) {
       const sp = this.sprites;
       const y = L.floorY + L.scale * 0.012;
       c.globalAlpha = 0.85;
       spriteRing(sp, c, col.main, x, y, L.scale * 0.27, L.scale * 0.045, Math.max(2, L.scale * 0.012));
-      c.globalAlpha = 0.18 + 0.12 * (1 - f);
+      c.globalAlpha = (0.18 + 0.12 * (1 - f)) * (1 - ca);
       spriteEllipse(sp, c, col.main, 1, 0, 0, 1, 0, 0, x, y, L.scale * 0.27, L.scale * 0.045, 0);
+      if (cue && ca > 0.01) {
+        c.globalAlpha = ca * 0.45;
+        spriteEllipse(sp, c, cueColor(cue.match), 1, 0, 0, 1, 0, 0, x, y, L.scale * 0.255, L.scale * 0.04, 0);
+      }
       c.globalAlpha = 1;
       const s = L.scale * LABEL_SIZE;
       spriteBadge(sp, c, this.badgeKeys[p], this, p, -s * 3.4, -s, s * 3.4, s, x, L.floorY + L.scale * LABEL_Y);
@@ -509,9 +558,16 @@ export class DuoRenderer2D implements PieceArtist {
     c.beginPath();
     c.ellipse(x, L.floorY + L.scale * 0.012, L.scale * 0.27, L.scale * 0.045, 0, 0, Math.PI * 2);
     c.stroke();
-    c.globalAlpha = 0.18 + 0.12 * (1 - f);
+    c.globalAlpha = (0.18 + 0.12 * (1 - f)) * (1 - ca);
     c.fillStyle = col.main;
     c.fill();
+    if (cue && ca > 0.01) {
+      c.globalAlpha = ca * 0.45;
+      c.fillStyle = cueColor(cue.match);
+      c.beginPath();
+      c.ellipse(x, L.floorY + L.scale * 0.012, L.scale * 0.255, L.scale * 0.04, 0, 0, Math.PI * 2);
+      c.fill();
+    }
     // Label on the floor in front of the ring.
     c.globalAlpha = 1;
     c.font = `900 ${Math.round(L.scale * LABEL_SIZE)}px ${FONT}`;
@@ -672,11 +728,22 @@ export class DuoRenderer2D implements PieceArtist {
     c.stroke();
   }
 
+  /** A name on up to two balanced lines at `size` (twoLines; cached: the strip is drawn every frame). */
+  private wrap(text: string, maxW: number, size: number): string[] {
+    const key = `${text}|${Math.round(maxW)}|${Math.round(size)}`;
+    const hit = this.wrapCache.get(key);
+    if (hit) return hit;
+    const lines = twoLines(this.ctx, text, maxW, size, 850, FONT);
+    if (this.wrapCache.size > 300) this.wrapCache.clear();
+    this.wrapCache.set(key, lines);
+    return lines;
+  }
+
   private fit(text: string, maxW: number, size: number, weight: number): { size: number; text: string } {
-    const key = `${text}|${Math.round(maxW)}|${Math.round(size)}|${weight}`;
+    const key = `${text}|${Math.round(maxW)}|${Math.round(size)}|${weight}|${this.layout.h}`;
     const hit = this.fontCache.get(key);
     if (hit !== undefined) return hit;
-    const fit = fitText(this.ctx, text, maxW, size, weight, 0.5, FONT);
+    const fit = fitText(this.ctx, text, maxW, size, weight, textFloor(size, this.layout.h, 0.5), FONT);
     if (this.fontCache.size > 400) this.fontCache.clear();
     this.fontCache.set(key, fit);
     return fit;
@@ -686,18 +753,19 @@ export class DuoRenderer2D implements PieceArtist {
     if (this.pass === MOVING) return;
     const c = this.ctx;
     const fit = this.fit(text, maxW, size, weight);
+    if (!fit.text) return;
     c.font = `${weight} ${fit.size}px ${FONT}`;
     c.fillStyle = color;
     c.fillText(fit.text, x, y);
   }
 
-  /** A coloured "P1" / "P2" chip; returns its width. */
+  /** A coloured "P1" / "P2" chip (its box: CHIP_UP / CHIP_DOWN × size above / below `y`); returns its width. */
   private chip(p: 1 | 2, x: number, y: number, size: number): number {
     const c = this.ctx;
-    const w = size * 1.7, h = size * 1.05;
+    const w = size * 1.7, h = size * CHIP_H;
     if (this.pass === MOVING) return w;
     c.fillStyle = PLAYER_COLORS[p].main;
-    this.round(x, y - h * 0.78, w, h, h / 2);
+    this.round(x, y - size * CHIP_UP, w, h, h / 2);
     c.fill();
     c.font = `900 ${Math.round(size * 0.72)}px ${FONT}`;
     c.fillStyle = '#16111f';
@@ -714,43 +782,65 @@ export class DuoRenderer2D implements PieceArtist {
     c.textBaseline = 'alphabetic';
     c.textAlign = 'left';
     const pad = H * 0.02;
+    const gap = H * CARD_GAP;
     const soon = s.beatsToChange <= 4;
+    const dots = soon && Number.isFinite(s.beatsToChange);
     const vertical = S.vertical;
+    // Camera scoring's far view: the NOW text half as large again, NEXT under it, no THEN.
+    const far = vertical && !!S.far;
+    const k = far ? 1.5 : 1;
     const nowW = vertical ? S.w : S.w * 0.4;
-    const nowH = vertical ? S.h * 0.3 : S.h;
-    const gap = H * 0.018;
+    const barH = H * 0.02 * k, below = H * 0.002 * k;
+    // What the NOW card holds, top down (y from the panel top): the label row, then one name and the P1 / P2
+    // chips with "both" (same move), or a chip + name row per player; the bar at the bottom.
+    const labelY = pad + H * 0.02 * k, labelSize = H * (far ? 0.026 : 0.022);
+    const dotY = pad + H * 0.013 * k;
+    const nameY = pad + H * (0.02 + 0.058 * k), nameSize = H * 0.046 * k;
+    const chipY = pad + H * (0.02 + 0.098 * k), chipSize = H * 0.024 * k, bothSize = H * 0.022 * k;
+    const rowY = pad + H * (0.02 + 0.05 * k), rowLH = H * 0.05 * k, rowChip = H * 0.026 * k, rowSize = H * 0.036 * k;
+    // Its content's bottom, the taller of the two kinds (the card doesn't change height with the kind of move).
+    const sharedBottom = Math.max(nameY + nameSize * TEXT_DESCENT, chipY + chipSize * CHIP_DOWN, chipY + bothSize * TEXT_DESCENT);
+    const splitBottom = rowY + rowLH + Math.max(rowSize * TEXT_DESCENT, rowChip * CHIP_DOWN);
+    // Above the bar: room enough not to touch, and in the far view a bar's height of air (it reads from across the room).
+    const content = Math.max(sharedBottom, splitBottom) + (far ? barH : gap) + barH + below + pad;
+    // As tall as designed, or as the content needs (the strip's own height across the bottom).
+    const nowH = far ? Math.max(S.h * 0.45, H * 0.25, content) : vertical ? Math.max(S.h * 0.3, H * 0.2, content) : S.h;
+    const cardGap = H * 0.018;
     // NOW
     this.panel(S.x, S.y, nowW, nowH, s.sig ? COLORS.band : COLORS.panelLine);
-    this.text(`NOW · ${s.label}`, S.x + pad, S.y + pad + H * 0.02, H * 0.022, 800, s.sig ? COLORS.band : COLORS.muted, nowW - pad * 2 - (soon ? H * 0.12 : 0));
+    // The label keeps clear of the countdown dots at the row's right end (as wide as this bar's dots are).
+    this.text(`NOW · ${s.label}`, S.x + pad, S.y + labelY, labelSize, 800, s.sig ? COLORS.band : COLORS.muted, nowW - pad * 2 - (dots ? dotsWidth(barH) + gap : 0));
     const n = s.now;
+    const right = S.x + nowW - pad;
     if (n.shared) {
-      this.text(n.name1, S.x + pad, S.y + pad + H * 0.078, H * 0.046, 900, COLORS.ink, nowW - pad * 2);
-      const cy = S.y + pad + H * 0.118;
+      this.text(n.name1, S.x + pad, S.y + nameY, nameSize, 900, COLORS.ink, nowW - pad * 2);
+      const cy = S.y + chipY;
       let x = S.x + pad;
-      x += this.chip(1, x, cy, H * 0.024) + H * 0.006;
-      this.chip(2, x, cy, H * 0.024);
-      this.text('both', x + H * 0.05, cy, H * 0.022, 700, COLORS.muted, nowW);
+      x += this.chip(1, x, cy, chipSize) + H * 0.006 * k;
+      x += this.chip(2, x, cy, chipSize) + H * 0.0092 * k;
+      this.text('both', x, cy, bothSize, 700, COLORS.muted, right - x);
     } else {
-      const lh = H * 0.05;
       for (const p of [1, 2] as const) {
-        const y = S.y + pad + H * 0.07 + (p - 1) * lh;
-        const cw = this.chip(p, S.x + pad, y, H * 0.026);
-        this.text(p === 1 ? n.name1 : n.name2, S.x + pad + cw + H * 0.012, y, H * 0.036, 900, p === 1 ? PLAYER_COLORS[1].light : PLAYER_COLORS[2].light, nowW - pad * 2 - cw - H * 0.012);
+        const y = S.y + rowY + (p - 1) * rowLH;
+        const cw = this.chip(p, S.x + pad, y, rowChip);
+        this.text(p === 1 ? n.name1 : n.name2, S.x + pad + cw + H * 0.012, y, rowSize, 900, p === 1 ? PLAYER_COLORS[1].light : PLAYER_COLORS[2].light, nowW - pad * 2 - cw - H * 0.012);
       }
     }
-    this.progress(S.x + pad, S.y + nowH - pad - H * 0.022, nowW - pad * 2, H * 0.02, s, soon, S.y + pad + H * 0.013);
+    this.progress(S.x + pad, S.y + nowH - pad - below - barH, nowW - pad * 2, barH, s, soon, S.y + dotY);
     // NEXT / THEN
-    if (vertical) {
-      const nextY = S.y + nowH + gap;
+    if (far) {
+      this.card(s.next, 'NEXT', S.x, S.y + nowH + cardGap, S.w, S.h - nowH - cardGap, soon, t, true, 1.3);
+    } else if (vertical) {
+      const nextY = S.y + nowH + cardGap;
       const nextH = S.h * 0.44;
       this.card(s.next, 'NEXT', S.x, nextY, S.w, nextH, soon, t, true);
-      const afterY = nextY + nextH + gap;
+      const afterY = nextY + nextH + cardGap;
       const afterH = S.y + S.h - afterY;
       if (s.after && afterH > H * 0.05) this.card(s.after, 'THEN', S.x, afterY, S.w, afterH, false, t, false);
     } else {
-      const cw = (S.w - nowW - gap * 2) / 2;
-      this.card(s.next, 'NEXT', S.x + nowW + gap, S.y, cw, S.h, soon, t, true);
-      if (s.after) this.card(s.after, 'THEN', S.x + nowW + gap * 2 + cw, S.y, cw, S.h, false, t, false);
+      const cw = (S.w - nowW - cardGap * 2) / 2;
+      this.card(s.next, 'NEXT', S.x + nowW + cardGap, S.y, cw, S.h, soon, t, true);
+      if (s.after) this.card(s.after, 'THEN', S.x + nowW + cardGap * 2 + cw, S.y, cw, S.h, false, t, false);
     }
   }
 
@@ -788,9 +878,11 @@ export class DuoRenderer2D implements PieceArtist {
     }
   }
 
-  private card(card: DuoCard | null, label: string, x: number, y: number, w: number, h: number, hot: boolean, t: number, figures: boolean): void {
+  /** `k`: text size factor (the far view's NEXT card reads from across the room). */
+  private card(card: DuoCard | null, label: string, x: number, y: number, w: number, h: number, hot: boolean, t: number, figures: boolean, k = 1): void {
     const H = this.layout.h;
     const pad = H * 0.016;
+    const gap = H * CARD_GAP;
     this.panel(x, y, w, h, hot ? COLORS.band : COLORS.panelLine);
     const c = this.ctx;
     if (!card) {
@@ -802,23 +894,35 @@ export class DuoRenderer2D implements PieceArtist {
       const figW = figures && (card.sk1 || card.sk2) ? Math.min(w * (card.pair ? 0.5 : 0.36), h * (card.pair ? 1.2 : 0.75)) : 0;
       const tx = x + pad + figW;
       const tw = x + w - pad - tx;
-      const size = Math.min(H * 0.034, h * 0.2);
-      let ty = y + h / 2 - size * 0.4;
-      this.text(label, tx, ty, H * 0.02, 800, hot ? COLORS.band : COLORS.muted, tw);
-      ty += size * 1.15;
-      this.text(card.name1, tx, ty, size, 850, COLORS.ink, tw);
+      const size = Math.min(H * 0.034 * k, h * 0.2);
+      // Larger text (k > 1) takes two lines rather than shrinking.
+      const lines = k > 1 ? this.wrap(card.name1, tw, size) : [card.name1];
+      const lh = lineStep(size, H, 1.15);
+      let ty = y + h / 2 - size * 0.4 - (lines.length - 1) * lh / 2;
+      this.text(label, tx, ty, H * 0.02 * k, 800, hot ? COLORS.band : COLORS.muted, tw);
+      for (const line of lines) {
+        ty += lh;
+        this.text(line, tx, ty, size, 850, COLORS.ink, tw);
+      }
       if (figW > 0) this.thumbs(card, x + pad * 0.5, y, figW, h, t, alpha);
     } else {
-      // Two rows: P1 then P2.
+      // Two rows: P1 then P2, each in its half of the card; the text rows below the label, clear of each other
+      // and of the bottom (smaller in a card too short for them at their size).
       const rowH = h / 2;
-      this.text(label, x + pad, y + pad + H * 0.018, H * 0.02, 800, hot ? COLORS.band : COLORS.muted, w - pad * 2);
+      const labelY = y + pad + H * 0.018 * k, labelSize = H * 0.02 * k;
+      this.text(label, x + pad, labelY, labelSize, 800, hot ? COLORS.band : COLORS.muted, w - pad * 2);
+      const top = labelY + labelSize * TEXT_DESCENT + gap, bottom = y + h - pad;
+      // A row's ink: the name's (taller than its chip, CHIP_UP / CHIP_DOWN × 0.8 of the size).
+      const rowInk = TEXT_ASCENT + TEXT_DESCENT;
+      const size = Math.min(H * 0.03 * k, rowH * 0.3, (bottom - top - gap) / (2 * rowInk));
+      const by1 = Math.max(y + rowH / 2 + size * 0.75, top + size * TEXT_ASCENT);
+      const by2 = Math.min(Math.max(y + rowH * 1.5 + size * 0.45, by1 + size * rowInk + gap), bottom - size * TEXT_DESCENT);
       for (const p of [1, 2] as const) {
         const ry = y + (p - 1) * rowH;
         const sk = p === 1 ? card.sk1 : card.sk2;
         const figW = figures && sk ? Math.min(w * 0.26, rowH * 0.8) : 0;
         const tx = x + pad + figW + (figW ? pad * 0.3 : 0);
-        const size = Math.min(H * 0.03, rowH * 0.3);
-        const by = ry + rowH / 2 + size * (p === 1 ? 0.75 : 0.45);
+        const by = p === 1 ? by1 : by2;
         const cw = this.chip(p, tx, by, size * 0.8);
         this.text(p === 1 ? card.name1 : card.name2, tx + cw + pad * 0.5, by, size, 850, PLAYER_COLORS[p].light, x + w - pad - tx - cw - pad * 0.5);
         if (figW > 0 && sk && this.pass === STATIC) this.dyn(x + 2, ry + 2, x + 2 + figW + pad, ry + rowH - 2);

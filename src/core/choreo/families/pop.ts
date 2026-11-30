@@ -552,7 +552,7 @@ export const moves: MoveDef[] = [
   combo('spin', 'Jazz Spin', 'spin', 'popSpinArms', 'mid', 3, 'pop funk disco | turn | spin', {
     desc: 'Arms open to the sides, then pull in to the chest for a full turn and open high to finish.',
   }),
-  combo('turn-around', 'Turn Around', 'halfTurn', 'hips', 'mid', 2, 'pop latin | turn | spin'),
+  combo('turn-around', 'Turn Around', 'halfTurn', 'snaps', 'mid', 2, 'pop latin | turn | spin'),
 
   // --- Jazz / theatre footwork ---
   combo('pas-de-bourree', 'Pas de Bourrée', 'popPasDeBourree', 'popPresent', 'mid', 3, 'pop | legs | walk', {

@@ -1,6 +1,7 @@
 /**
  * GitHub Actions annotations and the Markdown run summary. Pure: no I/O.
  */
+import type { PreviewReport } from './previews';
 import type { StatusReason, WorkReason } from './select';
 
 export type ResultKind = 'ok' | 'blocked' | 'outdated' | 'withheld' | 'unavailable' | 'error' | 'skipped';
@@ -54,6 +55,8 @@ export interface RunReport {
   stoppedEarly?: 'blocked' | 'outdated' | 'withheld';
   /** Contributed-map run (workflow input map_json). */
   contribution?: { videoId?: string; outcome: 'accepted' | 'rejected' | 'ignored'; source?: string; bpm?: number; replaces?: string; message: string };
+  /** Song preview links looked up on iTunes this run (previews.ts). */
+  previews?: PreviewReport;
   fatal: Fatal;
   usedCookies: boolean;
   dryRun: boolean;
@@ -180,6 +183,14 @@ export function renderSummary(r: RunReport): string {
       `Already up to date: ${r.plan.done}. Waiting to retry: ${r.plan.waiting}. Left for later runs: ${r.plan.deferred}. ` +
       `${pl}. Cookies: ${r.usedCookies ? 'yes' : 'no'}.`,
   );
+  if (r.previews && (r.previews.looked || r.previews.failed || r.previews.left)) {
+    const p = r.previews;
+    out.push('');
+    out.push(
+      `Preview links (iTunes): looked up ${p.looked}, found ${p.found}, no confident match ${p.none}` +
+        `${p.failed ? `; stopped early: ${cell(p.failed)} (tried again next run)` : ''}. Still to look up: ${p.left}.`,
+    );
+  }
   if (r.adds?.length) {
     out.push('');
     out.push('### Added by search');

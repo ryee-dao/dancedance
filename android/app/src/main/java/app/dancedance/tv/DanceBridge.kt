@@ -41,6 +41,11 @@ import org.json.JSONObject
  * and getAddedSongs / addedSongsChanged then carry `genres` and `genreLookup`, plus the optional
  * `artistGenres` (the artist's usual genres, weak evidence) and `genreLevels` (per genre: song/album/artist);
  * same method, so no version bump: the page feature-detects the fields.
+ * Version 8 added: setSongPreview() (the 30-second iTunes preview of songs added on the TV, for the
+ * song menu). The page looks it up with the cloud job's own matching (tools/beatmaps/previews.ts;
+ * iTunes allows the page's origin by CORS), so the rules exist once; the shell only stores the link
+ * (or when a lookup found none) with the song, and getAddedSongs / addedSongsChanged carry
+ * `previewUrl` (or `previewTried`).
  */
 class DanceBridge(private val app: DanceApp, private val host: Host) {
     interface Host {
@@ -56,7 +61,7 @@ class DanceBridge(private val app: DanceApp, private val host: Host) {
     }
 
     companion object {
-        const val VERSION = 7
+        const val VERSION = 8
         private const val TAG = "DanceDance"
         private val ID_RE = Regex("^[A-Za-z0-9_-]{1,40}$")
         private val VIDEO_RE = Regex("^[A-Za-z0-9_-]{11}$")
@@ -146,7 +151,7 @@ class DanceBridge(private val app: DanceApp, private val host: Host) {
             .toString()
     }
 
-    /** JSON array of added songs, oldest first: {videoId, title, artist, addedAt, durationSec, note?, genre?, genres?, genreLookup?, artistGenres?, genreLevels?, videoTitle, channel, tier}. */
+    /** JSON array of added songs, oldest first: {videoId, title, artist, addedAt, durationSec, note?, genre?, genres?, genreLookup?, artistGenres?, genreLevels?, previewUrl? | previewTried?, videoTitle, channel, tier}. */
     @JavascriptInterface
     fun getAddedSongs(): String = app.addedSongs.toJson().toString()
 
@@ -163,6 +168,18 @@ class DanceBridge(private val app: DanceApp, private val host: Host) {
     fun setSongGenres(videoId: String?, lookupJson: String?): Boolean {
         if (videoId == null || !VIDEO_RE.matches(videoId) || lookupJson == null) return false
         val ok = app.addedSongs.updateGenres(videoId, lookupJson)
+        if (ok) addedListener(null, null)
+        return ok
+    }
+
+    /**
+     * v8: store the page's preview lookup for an added song: [url] (an https link on Apple's hosts)
+     * when found, else "" and [triedAt] (ISO) for a miss. True if saved; emits addedSongsChanged.
+     */
+    @JavascriptInterface
+    fun setSongPreview(videoId: String?, url: String?, triedAt: String?): Boolean {
+        if (videoId == null || !VIDEO_RE.matches(videoId)) return false
+        val ok = app.addedSongs.updatePreview(videoId, url, triedAt)
         if (ok) addedListener(null, null)
         return ok
     }

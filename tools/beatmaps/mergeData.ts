@@ -23,6 +23,8 @@
  *     genres.json        songs     by song key
  *   An entry only one side changed (added, edited, removed) takes that side's version; one both
  *   changed takes this run's version; one changed by one side and removed by the other is kept.
+ *   A song's preview link (previewUrl / previewTried in songs.json and index.json) is merged on
+ *   its own field by field, so a link either side found survives (mergePreviewFields).
  *   Other top-level fields (playlist.json as a whole, analyzerVersion, ...) follow the same rule.
  * - The timestamp (updatedAt / generatedAt) is the later of the two sides' when the merged content
  *   differs from the tip, and the tip's bytes are kept when it does not.
@@ -182,6 +184,34 @@ export function renderMerged(doc: Obj, theirsText: string | undefined, ...stamps
   return toJsonText(out);
 }
 
+/** Files whose entries carry a song's preview link (previews.ts). */
+const PREVIEW_FILES = new Set(['public/songs.json', 'public/beatmaps/index.json']);
+const PREVIEW_FIELDS = ['previewUrl', 'previewTried'] as const;
+
+/**
+ * A song's preview fields are merged on their own: an entry both sides changed takes this run's
+ * version (mergeKeyed), but a preview link only the tip found (a regular run's backfill, while this
+ * run added genres, say) is kept, and the other way round. A link wins over a miss.
+ */
+export function mergePreviewFields(merged: Obj, base: Obj, ours: Obj, theirs: Obj): void {
+  for (const [k, entry] of Object.entries(merged)) {
+    const o = ours[k];
+    const t = theirs[k];
+    if (!isObj(entry) || !isObj(o) || !isObj(t)) continue;
+    const b = isObj(base[k]) ? (base[k] as Obj) : {};
+    const out: Obj = { ...entry };
+    for (const f of PREVIEW_FIELDS) {
+      const v = pick3(b[f], o[f], t[f]);
+      if (v === undefined) delete out[f];
+      else out[f] = v;
+    }
+    if (out.previewUrl === undefined && typeof o.previewUrl === 'string') out.previewUrl = o.previewUrl;
+    if (out.previewUrl === undefined && typeof t.previewUrl === 'string') out.previewUrl = t.previewUrl;
+    if (typeof out.previewUrl === 'string') delete out.previewTried;
+    if (!deepEqual(out, entry)) merged[k] = out;
+  }
+}
+
 /**
  * Merge one aggregate file. Returns the new text, or undefined when the file should not exist.
  * Only called when both sides changed it.
@@ -200,9 +230,9 @@ export function mergeAggregate(path: string, v: Versions): string | undefined {
     throw new MergeError(`${path}: one side deleted the file and the other changed it`);
   }
   const b = base ?? {};
-  const merged = shape.field
-    ? mergeKeyed(collection(base, shape, path, 'base'), collection(ours, shape, path, 'ours'), collection(theirs, shape, path, 'theirs'))
-    : {};
+  const cols = shape.field ? (['base', 'ours', 'theirs'] as const).map((side, i) => collection(docs[i], shape, path, side)) : [];
+  const merged = shape.field ? mergeKeyed(cols[0], cols[1], cols[2]) : {};
+  if (PREVIEW_FILES.has(path)) mergePreviewFields(merged, cols[0], cols[1], cols[2]);
   const isIndex = path === 'public/beatmaps/index.json';
   // Fields in this run's order, then any only the tip has.
   const out: Obj = {};

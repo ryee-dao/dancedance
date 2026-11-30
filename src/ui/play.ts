@@ -10,18 +10,28 @@
  *
  * Keys: Enter/Space (and media Play/Pause) toggle pause; Escape/Backspace go
  * home; Left/Right adjust the audio offset by 10 ms (hold to repeat).
+ *
+ * Camera scoring (Options; ui/camera/, loaded only when it is on): the
+ * camera starts with the song's loading, a "get ready" step waits until
+ * every player is in the frame (down to the knees at least) before the
+ * 3-2-1, the screen is laid out to read from far back while the score card
+ * and rating pops run during the song, and a results card follows its end.
  */
 
 import { clampOffset, formatOffset, stageTime, stepOffset } from '../beat/audioOffset';
 import type { BeatSource } from '../beat/beatSource';
+import type { Box, CameraReserve } from '../core/coach/cameraLayout';
+import type { Skeleton } from '../core/coach/skeleton';
 import { BeatSession, type SyncStatus } from '../beat/session';
 import { LiveDevices } from '../live/devices';
 import { getPlatform } from '../platform/platform';
+import { fullscreenButton } from './fullscreen';
 import { AudioFilePlayer } from '../player/audioPlayer';
 import { steadyInterval, steadyTimeout } from '../player/steadyTimers';
 import { PlayerError, type MediaPlayer, type PlayItem, type StartStatus } from '../player/types';
 import { YouTubePlayer } from '../player/youtubePlayer';
-import { store, type Intensity } from '../store';
+import { bestScoreKey, store, type Intensity } from '../store';
+import { LEVELS } from './levelPicker';
 import { BeatPulseStage } from './beatStage';
 import { formatTime, h, type Nav, type Screen } from './dom';
 import { isOkKey, popScope, pushScope, type Scope } from './focusNav';
@@ -29,6 +39,10 @@ import { library } from './library';
 import { genresBeforePlay, notePlayedForGenres } from './genreLookups';
 import { liveGraphics } from './graphics';
 import { toast } from './toast';
+import { cameraScoringAvailable } from './camera/support';
+import type { CameraScoring } from './camera/cameraScoring';
+import { RATING_ORDER, RATINGS, type PlayerScore } from '../core/camera/score';
+import type { CoachCue } from '../core/camera/cue';
 
 // ---------------------------------------------------------------------------
 // Stage renderer hook (public API for later phases)
@@ -66,6 +80,45 @@ export interface StageRenderer {
   frame(timeSec: number, info: FrameInfo): void;
   /** Called when the play screen closes. */
   unmount(): void;
+  /** Camera scoring hooks (the coach stages have them; other stages don't do scoring). */
+  camera?: StageCamera;
+}
+
+/** What camera scoring (ui/camera/) needs from the stage. */
+export interface StageCamera {
+  /** Camera scoring on (with what it needs room for) or off: the stage lays itself out again. */
+  setCamera(reserve: CameraReserve | null): void;
+  /** Players on the stage now. */
+  players(): 1 | 2;
+  /** Where the camera panels go, as fractions of the stage; null until laid out with a reserve. */
+  view(): CameraView | null;
+  /** The routine's beat times in (from, to], appended to `out`. */
+  beats(from: number, to: number, out: number[]): number[];
+  /**
+   * The shape player p (0 / 1) should make at song time t, facing the
+   * camera (a side-on view is how a move is shown, not a turn to copy), into
+   * `out`. False when there is nothing to judge: no routine yet, or the
+   * dancer is turned away (a 2D camera can't compare that).
+   */
+  target(t: number, p: number, out: Skeleton): boolean;
+  /** Song time the move player p dances at t started (repeats of a move are one move); -Infinity when none. */
+  moveStart(t: number, p: number): number;
+  /** The live "how far off" cue to draw on player p's dancer (null: none). Read by the renderer every frame, so keep the object. */
+  setCue(p: number, cue: CoachCue | null): void;
+}
+
+export interface CameraView {
+  landscape: boolean;
+  /** Left and right edge of the dancers' area. */
+  dancers: { x0: number; x1: number };
+  /** The You tile while dancing, and (large) while getting ready. */
+  you: Box;
+  ready: Box;
+  /** The get-ready card and its 3-2-1. */
+  card: Box;
+  score: Box;
+  /** Where each player's rating pops: above their dancer's head (x centre, y bottom). */
+  pops: { x: number; y: number }[];
 }
 
 let rendererFactory: () => StageRenderer = () => new BeatPulseStage();
@@ -131,6 +184,8 @@ export function createPlay(
     stage,
     syncHelp,
     h('div', { class: 'hud hud-top' }, nowTitle, nowArtist),
+    // Full screen, top right (the sync chip moves left of it). Mouse/Tab; keyboard: F.
+    fullscreenButton('corner'),
     chip,
     h(
       'div',
@@ -147,6 +202,20 @@ export function createPlay(
   const renderer = rendererFactory();
   renderer.mount(stage);
 
+  // --- camera scoring --------------------------------------------------------
+  const camWanted = settings.cameraScoring && cameraScoringAvailable() && !!renderer.camera;
+  /** "Play without scoring" on the get-ready step: no camera for the rest of this visit. */
+  let camOff = false;
+  let cam: CameraScoring | null = null;
+  /** This song's camera start (resolves true once tracking), or null: no scoring this song. */
+  let camStart: Promise<boolean> | null = null;
+  /** The live lines of the get-ready card. */
+  let camGateLive: HTMLElement | null = null;
+  /** The 3-2-1 after the get-ready step: leaving the frame stops it. */
+  let camCounting = false;
+  let camOutSince = 0;
+  let destroyed = false;
+
   devices.onTabEnded = () => {
     session?.sourceLost();
     toast('Tab sharing stopped, so beat sync is off for now. Pause to pick it again.');
@@ -160,12 +229,13 @@ export function createPlay(
       renderer: () => renderer,
       offset: () => offsetMs,
       intensity: () => intensity,
+      camera: () => cam,
     };
   }
 
   // --- overlays ------------------------------------------------------------
   let overlayScope: Scope | null = null;
-  type OverlayKind = 'none' | 'starting' | 'countdown' | 'paused' | 'gesture' | 'stall' | 'reconnecting' | 'sync-ask' | 'sync-wait';
+  type OverlayKind = 'none' | 'starting' | 'countdown' | 'paused' | 'gesture' | 'stall' | 'reconnecting' | 'sync-ask' | 'sync-wait' | 'camera' | 'results';
   let overlayKind: OverlayKind = 'none';
   // Live parts of the starting overlay, updated by the frame loop.
   let startingSync: HTMLElement | null = null;
@@ -176,6 +246,9 @@ export function createPlay(
     overlayScope = null;
     overlayKind = kind;
     startingSync = startingElapsed = null;
+    camGateLive = null;
+    // The player's shape stays visible over the get-ready step and the 3-2-1.
+    el.classList.toggle('cam-front', kind === 'camera' || kind === 'countdown');
     if (!content) {
       overlay.hidden = true;
       overlay.replaceChildren();
@@ -364,6 +437,7 @@ export function createPlay(
           offers.tab && btn('sync-tab', 'Sync: share this tab (better)'),
           shuffle && hasNext() && btn('skip', 'Next song'),
           btn('home', 'Back to songs'),
+          fullscreenButton('labelled'),
         ),
         h('p', { class: 'overlay-hint' }, `${formatOffset(offsetMs)} · ←/→ during play to adjust`),
       ),
@@ -422,10 +496,166 @@ export function createPlay(
     );
   }
 
-  function countdownOverlay(n: number): void {
+  function countdownOverlay(n: number, caption?: string): void {
     setOverlay(
       'countdown',
-      h('div', { class: 'countdown', 'aria-live': 'assertive' }, h('span', { class: 'countdown-num' }, String(n))),
+      h(
+        'div',
+        // After camera scoring's get-ready step it stands over the dancer, clear of the You tile.
+        { class: caption ? 'countdown cam-placed' : 'countdown', 'aria-live': 'assertive' },
+        caption && h('p', { class: 'countdown-caption' }, caption),
+        h('span', { class: 'countdown-num' }, String(n)),
+      ),
+    );
+    if (caption) placeGateCard();
+  }
+
+  // --- camera scoring ----------------------------------------------------------
+
+  /** Turn the camera on for this song (with the loading), when camera scoring is on. */
+  function startCamera(my: number): void {
+    camStart = null;
+    if (!camWanted || camOff || !renderer.camera) return;
+    const stageCam = renderer.camera;
+    camStart = (async () => {
+      try {
+        if (!cam) {
+          const m = await import('./camera/cameraScoring');
+          if (destroyed) return false;
+          cam ??= new m.CameraScoring(stageCam, el);
+        }
+        await cam.start(intensity);
+        return my === token;
+      } catch (err) {
+        if (my !== token || destroyed) return false;
+        cam?.stop();
+        const m = await import('./camera/tracker');
+        toast(err instanceof m.CameraError ? m.failureText(err.kind) : 'Camera scoring is off for this song: the camera could not start.', 7000);
+        return false;
+      }
+    })();
+  }
+
+  /** "Get ready": wait until everyone is fully in the frame, then count in. */
+  function cameraGate(my: number): void {
+    phase = 'countdown';
+    camCounting = false;
+    const d = player?.duration() ?? 0;
+    if (d) total.textContent = formatTime(d);
+    const lines = h('div', { class: 'cam-gate-lines', role: 'status' });
+    setOverlay(
+      'camera',
+      h(
+        'div',
+        { class: renderer.camera?.players() === 2 ? 'overlay-card cam-gate cam-placed two' : 'overlay-card cam-gate cam-placed' },
+        h('p', { class: 'overlay-title' }, 'Get ready'),
+        lines,
+        h('div', { class: 'overlay-buttons' }, btn('cam-start', 'Start now', true), btn('cam-off', 'Play without scoring'), btn('home', 'Back to songs')),
+        h('p', { class: 'overlay-hint' }, 'Only your outline is drawn. The camera picture stays on this device.'),
+      ),
+      'cam-start',
+    );
+    camGateLive = lines;
+    cam?.gateShown();
+    placeGateCard();
+    updateCameraGate();
+    void camStart?.then((ok) => {
+      if (my !== token || ok) return;
+      // No camera after all (refused, none, tracker failed): play without scoring.
+      camStart = null;
+      if (overlayKind === 'camera') countIn(my);
+    });
+  }
+
+  /** The get-ready card and its 3-2-1 go beside the large You tile (which stays visible above the dimming). */
+  function placeGateCard(): void {
+    const card = overlay.querySelector<HTMLElement>('.cam-placed');
+    const b = renderer.camera?.view()?.card;
+    if (!card || !b) return;
+    const left = `${(b.x * 100).toFixed(2)}%`, width = `${(b.w * 100).toFixed(2)}%`, t = `${(b.y * 100).toFixed(2)}%`;
+    if (card.style.left !== left || card.style.width !== width || card.style.top !== t) {
+      card.style.left = left;
+      card.style.width = width;
+      card.style.top = t;
+    }
+  }
+
+  function updateCameraGate(): void {
+    const live = camGateLive;
+    if (!live) return;
+    placeGateCard();
+    const g = cam?.running ? cam.gate() : null;
+    const text = !g
+      ? ['Starting the camera…', 'If your browser asks, allow the camera.']
+      : (g.advice ?? [renderer.camera?.players() === 2 ? 'Got you both!' : 'Got you!']);
+    const key = text.join('|');
+    if (live.dataset.key !== key) {
+      live.dataset.key = key;
+      live.replaceChildren(...text.map((t, i) => h('p', { class: i === 0 || g ? 'overlay-status cam-gate-line' : 'overlay-status' }, t)));
+      // The lines' box only grows while the card is up, so the buttons under it stay put as the advice changes.
+      const tall = live.offsetHeight;
+      if (tall > Number(live.dataset.tall ?? 0)) {
+        live.dataset.tall = String(tall);
+        live.style.minHeight = `${tall}px`;
+      }
+    }
+    if (g?.ready) countIn(token, true);
+  }
+
+  /** During the 3-2-1 after the get-ready step: someone out of the frame for a moment goes back to it. */
+  function watchCountIn(): void {
+    if (!camCounting || phase !== 'countdown' || !cam) return;
+    if (cam.gate().inFrame) {
+      camOutSince = 0;
+      return;
+    }
+    const now = performance.now();
+    if (!camOutSince) camOutSince = now;
+    else if (now - camOutSince > 500) {
+      clearTimers();
+      cameraGate(token);
+    }
+  }
+
+  /** The end-of-song card: each player's score, best streak and ratings. */
+  function resultsOverlay(): void {
+    const c = cam;
+    if (!c) return;
+    const scores = c.results().map((sc) => ({ ...sc, counts: { ...sc.counts } }));
+    c.stop();
+    camStart = null;
+    const two = scores.length === 2;
+    // Kept per level: each level judges differently.
+    const key = bestScoreKey(item.kind === 'youtube' ? item.videoId : `file:${item.title}`, two, intensity);
+    const levelName = LEVELS.find((l) => l.value === intensity)?.label ?? '';
+    const before = store.bestScore(key);
+    const top = Math.max(...scores.map((x) => x.score));
+    const isBest = store.noteScore(key, top);
+    const row = (sc: PlayerScore, p: number) =>
+      h(
+        'div',
+        { class: 'cam-result', 'data-player': String(p + 1) },
+        two && h('p', { class: 'cam-result-who' }, `Player ${p + 1}`),
+        h('p', { class: 'cam-result-score' }, sc.score.toLocaleString()),
+        h('p', { class: 'cam-result-streak' }, `Best streak ${sc.bestCombo}`),
+        h(
+          'p',
+          { class: 'cam-result-counts' },
+          ...RATING_ORDER.map((r) => h('span', { 'data-rating': r }, `${RATINGS.find((x) => x.rating === r)!.label} ${sc.counts[r]}`)),
+        ),
+      );
+    setOverlay(
+      'results',
+      h(
+        'div',
+        { class: 'overlay-card cam-results' },
+        h('p', { class: 'overlay-title' }, isBest && before > 0 ? 'New best!' : 'Song complete'),
+        h('p', { class: 'overlay-song' }, displayTitle(item)),
+        h('div', { class: two ? 'cam-result-rows two' : 'cam-result-rows' }, ...scores.map(row)),
+        h('p', { class: 'overlay-status' }, isBest ? (before > 0 ? `Your best on ${levelName} was ${before.toLocaleString()}.` : `Your first score for this song on ${levelName}.`) : `Your best on ${levelName}: ${before.toLocaleString()}`),
+        h('div', { class: 'overlay-buttons' }, hasNext() && btn('skip', 'Next song', true), btn('home', 'Back to songs', !hasNext())),
+      ),
+      hasNext() ? 'skip' : 'home',
     );
   }
 
@@ -456,6 +686,16 @@ export function createPlay(
         break;
       case 'skip':
         advance();
+        break;
+      case 'cam-start':
+        if (overlayKind === 'camera') countIn(token);
+        break;
+      case 'cam-off':
+        if (overlayKind !== 'camera') break;
+        camOff = true;
+        camStart = null;
+        cam?.stop();
+        countIn(token);
         break;
       case 'resume':
         togglePause();
@@ -553,6 +793,7 @@ export function createPlay(
     lastFill = 0;
 
     const p = playerFor(item);
+    startCamera(my);
     const s = new BeatSession(
       item,
       {
@@ -579,6 +820,11 @@ export function createPlay(
     p.onEnded = () => {
       if (my !== token) return;
       session?.finish();
+      if (cam?.scored) {
+        resultsOverlay();
+        return;
+      }
+      cam?.stop();
       if (hasNext()) startItem(index + 1);
       else exit();
     };
@@ -613,20 +859,33 @@ export function createPlay(
     );
   }
 
+  /** The song is ready: camera scoring's get-ready step first when it is on, then the 3-2-1. */
   function countdown(my: number): void {
+    if (camStart) cameraGate(my);
+    else countIn(my);
+  }
+
+  /** 3-2-1, then the song plays. `gated`: after the get-ready step (leaving the frame goes back to it). */
+  function countIn(my: number, gated = false): void {
+    clearTimers();
     phase = 'countdown';
+    camCounting = gated;
+    camOutSince = 0;
     const d = player?.duration() ?? 0;
     if (d) total.textContent = formatTime(d);
-    [3, 2, 1].forEach((n, k) => {
+    const caption = gated ? (renderer.camera?.players() === 2 ? 'Got you both. Get ready' : 'Got you. Get ready') : undefined;
+    countdownOverlay(3, caption);
+    [2, 1].forEach((n, k) => {
       timers.push(
         steadyTimeout(() => {
-          if (my === token) countdownOverlay(n);
-        }, k * 1000),
+          if (my === token) countdownOverlay(n, caption);
+        }, (k + 1) * 1000),
       );
     });
     timers.push(
       steadyTimeout(() => {
         if (my !== token) return;
+        camCounting = false;
         setOverlay('none', null);
         phase = 'playing';
         player?.play();
@@ -665,7 +924,7 @@ export function createPlay(
   }
 
   function togglePause(): void {
-    if (!player) return;
+    if (!player || overlayKind === 'results') return;
     if (phase === 'playing') {
       player.pause();
       phase = 'paused';
@@ -775,6 +1034,8 @@ export function createPlay(
     session?.tick();
     if (overlayKind === 'starting') updateStartingLive();
     updateChip();
+    if (overlayKind === 'camera') updateCameraGate();
+    watchCountIn();
 
     try {
       renderer.frame(stageTime(t, offsetMs), {
@@ -788,6 +1049,11 @@ export function createPlay(
       });
     } catch (err) {
       console.error('Stage renderer failed', err);
+    }
+    try {
+      cam?.frame(stageTime(t, offsetMs), phase);
+    } catch (err) {
+      console.error('Camera scoring failed', err);
     }
   }
 
@@ -852,6 +1118,10 @@ export function createPlay(
     scope,
     destroy() {
       token++;
+      destroyed = true;
+      cam?.dispose();
+      cam = null;
+      camStart = null;
       clearTimers();
       stopSupervise();
       cancelAnimationFrame(raf);

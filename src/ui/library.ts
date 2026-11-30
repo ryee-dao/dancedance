@@ -6,7 +6,7 @@
  */
 
 import starterData from '../data/starter.json';
-import { cloudArtistGenres, cloudGenre, cloudGenreLevels, cloudGenres, reloadCloudIndex } from '../beat/bpmIndex';
+import { cloudArtistGenres, cloudGenre, cloudGenreLevels, cloudGenres, cloudPreviewUrl, reloadCloudIndex } from '../beat/bpmIndex';
 import { cleanGenreLevels, cleanGenreList, type AddedSong, type GenreLevelName } from '../beat/cloud';
 import { getPlatform } from '../platform/platform';
 import { cleanTitle } from '../player/playlistReader';
@@ -322,6 +322,15 @@ class Library extends EventTarget {
 }
 
 export const library = new Library();
+
+/**
+ * A song's 30-second audio preview (home screen hover), when one was found: the added song's own
+ * (songs.json, or for a song added on the TV the TV's lookup, platform/tvPreviews.ts), else the
+ * cloud index. Each source is one fixed link per song, and the player reads it once per start.
+ */
+export function songPreviewUrl(videoId: string): string | undefined {
+  return addedSongs.previewUrl(videoId) ?? cloudPreviewUrl(videoId);
+}
 
 /**
  * A song's iTunes genre, when known: from songs.json (added songs), else

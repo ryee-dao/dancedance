@@ -5,6 +5,7 @@
  * Every file carries a timestamp, and the timestamp only moves when the rest
  * of the file changes, so a run that changes nothing produces no commit.
  */
+import { previewsFromIndex } from './previews';
 import type { Candidate, VideoStatus } from './select';
 
 export interface PlaylistVideo {
@@ -53,12 +54,13 @@ export interface MapInfo {
 }
 
 /**
- * index.json: `{ analyzerVersion, generatedAt, ids, songs: { [id]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres? } } }`.
+ * index.json: `{ analyzerVersion, generatedAt, ids, songs: { [id]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres?, previewUrl? | previewTried? } } }`.
  * IDs and song keys are sorted; bpm has 1 decimal, duration whole seconds.
  * `genre` (iTunes primary genre) is only present for songs listed in `genres`,
  * `genres` (the multi-source list, src/genre) for songs listed in `genreLists`,
  * `genreLevels` (level of each `genres` entry) and `artistGenres` (the
- * artist's usual genres, weak) for songs listed in `genreMeta`.
+ * artist's usual genres, weak) for songs listed in `genreMeta`, and
+ * `previewUrl` (or `previewTried`, see previews.ts) for songs in `previews`.
  */
 /** Per-song extras of the genre lookup written next to `genres`. */
 export interface GenreMeta {
@@ -74,14 +76,18 @@ export function renderIndex(
   genres?: ReadonlyMap<string, string>,
   genreLists?: ReadonlyMap<string, readonly string[]>,
   genreMeta?: ReadonlyMap<string, GenreMeta>,
+  /** Per-video preview state (previews.ts); when not given, the previous index's is kept. */
+  previews?: ReadonlyMap<string, { url?: string; tried?: string }>,
 ): string {
   const ids = [...maps.keys()].sort();
-  const songs: Record<string, { bpm: number; duration: number; genre?: string; genres?: string[]; genreLevels?: string[]; artistGenres?: string[] }> = {};
+  const pv = previews ?? previewsFromIndex(prevText);
+  const songs: Record<string, { bpm: number; duration: number; genre?: string; genres?: string[]; genreLevels?: string[]; artistGenres?: string[]; previewUrl?: string; previewTried?: string }> = {};
   for (const id of ids) {
     const m = maps.get(id)!;
     const genre = genres?.get(id);
     const list = genreLists?.get(id);
     const meta = genreMeta?.get(id);
+    const p = pv.get(id);
     songs[id] = {
       bpm: Math.round(m.bpm * 10) / 10,
       duration: Math.round(m.duration),
@@ -89,6 +95,7 @@ export function renderIndex(
       ...(list?.length ? { genres: [...list] } : {}),
       ...(list?.length && meta?.genreLevels?.length === list.length ? { genreLevels: [...meta.genreLevels] } : {}),
       ...(meta?.artistGenres?.length ? { artistGenres: [...meta.artistGenres] } : {}),
+      ...(p?.url ? { previewUrl: p.url } : p?.tried ? { previewTried: p.tried } : {}),
     };
   }
   return renderStable(prevText, 'generatedAt', now, (generatedAt) => toJsonText({ analyzerVersion, generatedAt, ids, songs }));

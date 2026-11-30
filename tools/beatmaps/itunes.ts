@@ -19,6 +19,8 @@ export interface ItunesTrack {
   releaseDate?: string;
   /** e.g. "Pop", "Hip-Hop/Rap", "Latin". */
   primaryGenreName?: string;
+  /** A licensed 30-second preview (https://audio-ssl.itunes.apple.com/....m4a); see previews.ts. */
+  previewUrl?: string;
 }
 
 export interface OfficialSong {
@@ -35,7 +37,7 @@ export function itunesSearchUrl(term: string, limit = 25): string {
 }
 
 /** Reject versions the request didn't ask for (in the track or the album name). */
-const NOT_ORIGINAL =
+export const NOT_ORIGINAL =
   /\b(?:live|remix|mix|acoustic|karaoke|instrumental|version|edit|demo|cover|tribute|sped|slowed|unplugged|stripped|extended|re-?recorded|kidz bop|in the style of|made famous|originally performed)\b/i;
 
 /** A usable genre name (trimmed, at most 60 characters), or undefined. */
@@ -54,23 +56,32 @@ export function parseItunes(json: unknown): ItunesTrack[] {
 }
 
 /**
+ * Tracks that are this song as requested: by this artist (any billed name), with
+ * this title (same core words), at least 20 s long, and no live, remix, karaoke...
+ * version (in the track or the album name) unless the request asks for one.
+ */
+export function sameSongTracks(req: { artist: string; title: string }, tracks: ItunesTrack[]): ItunesTrack[] {
+  const want = requestCore(req.title);
+  const variants = artistVariants(req.artist);
+  const reqText = `${req.artist} ${req.title}`;
+  return tracks.filter((t) => {
+    if (!t.trackTimeMillis || t.trackTimeMillis < 20_000) return false;
+    const a = normalizeName(t.artistName).replace(/ /g, '');
+    if (!a || !variants.some((v) => a.includes(v) || v.includes(a))) return false;
+    const core = requestCore(t.trackName);
+    if (!want.length || core.length !== want.length || !core.every((w, i) => w === want[i])) return false;
+    const text = `${t.trackName} ${t.collectionName ?? ''}`;
+    return !(NOT_ORIGINAL.test(text) && !NOT_ORIGINAL.test(reqText));
+  });
+}
+
+/**
  * The official length: among tracks by this artist with this title (no live,
  * remix, karaoke... unless asked for), the most common length (+-2 s); ties go
  * to the earliest release. Names are taken from the earliest such track.
  */
 export function pickOfficialLength(req: { artist: string; title: string }, tracks: ItunesTrack[]): OfficialSong | null {
-  const want = requestCore(req.title);
-  const variants = artistVariants(req.artist);
-  const reqText = `${req.artist} ${req.title}`;
-  const ok = tracks.filter((t) => {
-    if (!t.trackTimeMillis || t.trackTimeMillis < 20_000) return false;
-    const a = normalizeName(t.artistName).replace(/ /g, '');
-    if (!variants.some((v) => a.includes(v) || v.includes(a))) return false;
-    const core = requestCore(t.trackName);
-    if (core.length !== want.length || !core.every((w, i) => w === want[i])) return false;
-    const text = `${t.trackName} ${t.collectionName ?? ''}`;
-    return !(NOT_ORIGINAL.test(text) && !NOT_ORIGINAL.test(reqText));
-  });
+  const ok = sameSongTracks(req, tracks);
   if (!ok.length) return null;
   const secs = ok.map((t) => Math.round(t.trackTimeMillis! / 1000));
   const date = (t: ItunesTrack) => Date.parse(t.releaseDate ?? '') || Infinity;

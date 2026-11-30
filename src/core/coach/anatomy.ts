@@ -306,7 +306,8 @@ export function scanPlan(plan: PlanView, beats: number, fps: number, each: (hits
   const t0 = plan.grid[0] ?? 0;
   for (let f = 0; f <= n; f++) {
     const t = t0 + f / fps;
-    ev.evaluate(plan, t, pose);
+    // Without a side-on move's view turn (a camera going round, not the body): the planted feet would skate round it.
+    ev.evaluate(plan, t, pose, { view: false });
     pose[CH.SPIN] += spin;
     solveSkeleton(pose, sk);
     glide[0] = pose[CH.SLIDE_R] > 0.5;
