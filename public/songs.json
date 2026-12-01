@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T00:56:15.183Z",
+  "updatedAt": "2026-12-01T01:03:54.161Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -872,6 +872,135 @@
         "synth-pop"
       ],
       "previewTried": "2026-12-01T00:56:15.183Z"
+    },
+    {
+      "videoId": "V00el7LMHQM",
+      "title": "New Americana",
+      "artist": "Halsey",
+      "addedAt": "2026-12-01T00:58:17.723Z",
+      "durationSec": 184,
+      "hasMap": true,
+      "note": "third-party",
+      "genre": "Alternative",
+      "genres": [
+        "electropop",
+        "alt-pop",
+        "synth-pop",
+        "indie pop",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "alt-pop",
+        "electropop",
+        "alternative R&B",
+        "indie pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/de/88/64de884c-af82-fe28-4517-cc25c5842738/mzaf_18021619264852499809.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "y4zdDXPYo0I",
+      "title": "Viva La Vida",
+      "artist": "Coldplay",
+      "addedAt": "2026-12-01T00:59:41.988Z",
+      "durationSec": 241,
+      "hasMap": true,
+      "genre": "Alternative",
+      "genres": [
+        "pop rock",
+        "art rock",
+        "baroque pop",
+        "alternative rock",
+        "orchestral pop",
+        "indie rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "alternative rock",
+        "pop rock",
+        "post britpop",
+        "Britpop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "Y_8mUx4VOmo",
+      "title": "Chicago",
+      "artist": "Michael Jackson",
+      "addedAt": "2026-12-01T01:01:06.991Z",
+      "durationSec": 245,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "funk",
+        "quiet storm",
+        "electropop",
+        "pop rock",
+        "original",
+        "soul"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "disco",
+        "soul",
+        "dance-pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/23/11/8f/23118fbe-d3de-63e7-71e5-0f2b8024b85c/mzaf_427303662240716556.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "1RKqOmSkGgM",
+      "title": "Good Luck, Babe!",
+      "artist": "Chappell Roan",
+      "addedAt": "2026-12-01T01:03:26.093Z",
+      "durationSec": 218,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "synth-pop",
+        "baroque pop",
+        "new wave",
+        "electronic",
+        "dance",
+        "pop rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "synth-pop",
+        "pop rock",
+        "dance-pop",
+        "alt-pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/6d/4f/c36d4f23-b87f-046d-7a0e-e3e05d180b2a/mzaf_17235999651335214399.plus.aac.p.m4a"
     }
   ]
 }
