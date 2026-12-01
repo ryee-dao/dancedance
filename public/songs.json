@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T16:17:57.049Z",
+  "updatedAt": "2026-12-01T00:56:15.183Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -840,6 +840,38 @@
         "hardcore hip hop"
       ],
       "previewTried": "2026-11-30T16:17:29.476Z"
+    },
+    {
+      "videoId": "BvJSig2WhnY",
+      "title": "Poker Face",
+      "artist": "Lady Gaga",
+      "addedAt": "2026-12-01T00:55:27.677Z",
+      "durationSec": 237,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "synth-pop",
+        "dance-pop",
+        "electropop",
+        "R&B",
+        "pop",
+        "electro"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "album",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "electropop",
+        "dance-pop",
+        "art pop",
+        "synth-pop"
+      ],
+      "previewTried": "2026-12-01T00:56:15.183Z"
     }
   ]
 }

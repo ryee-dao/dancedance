@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T10:58:12.369Z",
+  "updatedAt": "2026-12-01T00:56:15.183Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -12655,6 +12655,304 @@
             "Pop"
           ],
           "ref": "artist/64387566 (Katy Perry)"
+        }
+      }
+    },
+    "lady gaga - poker face": {
+      "artist": "Lady Gaga",
+      "title": "Poker Face",
+      "videoIds": [
+        "BvJSig2WhnY"
+      ],
+      "genres": [
+        "synth-pop",
+        "dance-pop",
+        "electropop",
+        "R&B",
+        "pop",
+        "electro"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "album",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "electropop",
+        "dance-pop",
+        "art pop",
+        "synth-pop"
+      ],
+      "complete": true,
+      "at": "2026-12-01T00:56:11.439Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Synth-pop",
+            "dance-pop"
+          ],
+          "ref": "Poker Face (song)",
+          "links": {
+            "albumArticle": "The Fame",
+            "artistArticle": "Lady Gaga"
+          },
+          "at": "2026-12-01T00:55:27.919Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "synth-pop",
+            "dance-pop"
+          ],
+          "ref": "Q153029",
+          "at": "2026-12-01T00:55:30.327Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "remix",
+            "synth-pop",
+            "dance-pop",
+            "electro hop",
+            "electro house",
+            "electroclash",
+            "electronic",
+            "electronica",
+            "electropop",
+            "pop",
+            "pop rap"
+          ],
+          "counts": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/df1e409f-5fc6-3235-a509-dbee65ed6e23",
+          "at": "2026-12-01T00:55:36.613Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "track/32723966",
+          "at": "2026-12-01T00:55:28.013Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "stored",
+          "at": "2026-12-01T00:55:27.681Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-01T00:55:27.681Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "dance-pop",
+            "electropop",
+            "synth-pop",
+            "alternative rock",
+            "dance",
+            "rnb/swing",
+            "electro",
+            "electronic",
+            "europop",
+            "new wave",
+            "5+ wochen",
+            "club",
+            "english",
+            "jahrescharts 2023",
+            "jahrescharts 2024",
+            "love",
+            "party",
+            "recession pop",
+            "sexual"
+          ],
+          "counts": [
+            23,
+            15,
+            11,
+            6,
+            5,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/e5495719-b3ad-3eea-a533-fb70af43c23d (The Fame; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "e5495719-b3ad-3eea-a533-fb70af43c23d",
+            "album": "The Fame",
+            "discogsMaster": "11126",
+            "wikidata": "Q131182"
+          },
+          "at": "2026-12-01T00:55:37.620Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Electropop",
+            "synth-pop",
+            "dance-pop"
+          ],
+          "ref": "The Fame",
+          "links": {
+            "wikidata": "Q131182"
+          },
+          "at": "2026-12-01T00:55:37.971Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "dance-pop",
+            "synth-pop",
+            "electropop"
+          ],
+          "ref": "Q131182",
+          "at": "2026-12-01T00:55:38.941Z"
+        },
+        "discogs-album": {
+          "status": "found",
+          "genres": [
+            "Contemporary R&B",
+            "Electro",
+            "Synth-pop",
+            "Dance-pop",
+            "Electronic",
+            "Pop"
+          ],
+          "ref": "master/11126 (The Fame)",
+          "at": "2026-12-01T00:55:37.869Z"
+        },
+        "itunes-album": {
+          "status": "none",
+          "reason": "no matching track",
+          "at": "2026-12-01T00:55:27.932Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "dance-pop",
+            "electropop",
+            "pop rock",
+            "synth-pop",
+            "electronic",
+            "dance",
+            "female vocals",
+            "synthpop",
+            "2010s",
+            "americana",
+            "art pop",
+            "edm",
+            "electro house",
+            "film soundtrack",
+            "industrial pop",
+            "jazz",
+            "late 2000s",
+            "millennial",
+            "rock",
+            "singer-songwriter"
+          ],
+          "counts": [
+            24,
+            20,
+            17,
+            9,
+            7,
+            6,
+            4,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/650e7db6-b795-4eb5-a702-5ea2fc46c848 (Lady Gaga; credited on the song)",
+          "links": {
+            "mbArtist": "650e7db6-b795-4eb5-a702-5ea2fc46c848",
+            "wikidata": "Q19848"
+          },
+          "at": "2026-12-01T00:56:09.946Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Lady Gaga",
+          "links": {
+            "wikidata": "Q19848"
+          },
+          "at": "2026-12-01T00:56:10.566Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "electropop",
+            "dance-pop",
+            "electronic dance music",
+            "art pop",
+            "pop music",
+            "synth-pop"
+          ],
+          "ref": "Q19848",
+          "at": "2026-12-01T00:56:11.439Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/111236",
+          "at": "2026-12-01T00:55:30.297Z"
+        },
+        "itunes-artist": {
+          "status": "none",
+          "reason": "no matching track",
+          "at": "2026-12-01T00:55:27.932Z"
         }
       }
     },

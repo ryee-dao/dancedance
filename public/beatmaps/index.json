@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-01T00:42:10.344Z",
+  "generatedAt": "2026-12-01T00:56:15.183Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -24,6 +24,7 @@
     "9lybsz-7TFM",
     "AMNNqQpU-i4",
     "BerNfXSuvJ0",
+    "BvJSig2WhnY",
     "D8j5Fm94_CE",
     "DlSsIKn3HTU",
     "EQzXwcZS-FU",
@@ -729,6 +730,34 @@
         "contemporary country"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/66/eb/29/66eb29c0-c2f9-d9df-8af3-3bf2562c9d7c/mzaf_4099789285264521999.plus.aac.p.m4a"
+    },
+    "BvJSig2WhnY": {
+      "bpm": 119,
+      "duration": 237,
+      "genre": "Pop",
+      "genres": [
+        "synth-pop",
+        "dance-pop",
+        "electropop",
+        "R&B",
+        "pop",
+        "electro"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "album",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "electropop",
+        "dance-pop",
+        "art pop",
+        "synth-pop"
+      ],
+      "previewTried": "2026-12-01T00:56:15.183Z"
     },
     "D8j5Fm94_CE": {
       "bpm": 104,
