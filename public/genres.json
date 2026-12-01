@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T01:03:54.161Z",
+  "updatedAt": "2026-12-01T01:07:27.262Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -4808,6 +4808,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-01T01:03:26.260Z",
           "genres": [
             "Synth-pop",
             "new wave",
@@ -4817,21 +4818,21 @@
           "links": {
             "artistArticle": "Chappell Roan"
           },
-          "at": "2026-12-01T01:03:26.260Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-01T01:03:28.595Z",
           "genres": [
             "synth-pop",
             "baroque pop"
           ],
           "ref": "Q125688795",
-          "at": "2026-12-01T01:03:28.595Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-01T01:03:34.616Z",
           "genres": [
             "pop",
             "synth-pop",
@@ -4853,60 +4854,60 @@
             1
           ],
           "ref": "release-group/2e675c55-a634-4d7a-b99f-0a7ad368d024",
-          "at": "2026-12-01T01:03:34.616Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-01T01:03:26.336Z",
           "reason": "the track has no genre",
-          "ref": "track/36390924",
-          "at": "2026-12-01T01:03:26.336Z"
+          "ref": "track/36390924"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-01T01:03:26.094Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-01T01:03:26.094Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-01T01:03:26.094Z"
+          "at": "2026-12-01T01:03:26.094Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
-          "reason": "the recordings are on no album or EP",
           "at": "2026-12-01T01:03:34.616Z",
+          "reason": "the recordings are on no album or EP",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no album (the song is a single, or the album is unknown)",
-          "at": "2026-12-01T01:03:34.617Z"
+          "at": "2026-12-01T01:03:34.617Z",
+          "reason": "no album (the song is a single, or the album is unknown)"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2026-12-01T01:03:34.617Z"
+          "at": "2026-12-01T01:03:34.617Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-01T01:03:34.617Z"
+          "at": "2026-12-01T01:03:34.617Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-01T01:03:29.834Z",
           "reason": "the release is the song's single",
           "ref": "Good Luck, Babe! - Single",
           "links": {
             "album": "Good Luck, Babe! - Single"
-          },
-          "at": "2026-12-01T01:03:29.834Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-01T01:03:38.278Z",
           "genres": [
             "pop",
             "dance-pop",
@@ -4945,44 +4946,43 @@
           "links": {
             "mbArtist": "56a55378-f155-48de-80a5-d80104221267",
             "wikidata": "Q110281146"
-          },
-          "at": "2026-12-01T01:03:38.278Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-01T01:03:38.869Z",
           "reason": "the artist article lists no genre",
           "ref": "Chappell Roan",
           "links": {
             "wikidata": "Q110281146"
-          },
-          "at": "2026-12-01T01:03:38.869Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-01T01:03:39.717Z",
           "genres": [
             "synth-pop",
             "pop music",
             "electronic music"
           ],
-          "ref": "Q110281146",
-          "at": "2026-12-01T01:03:39.717Z"
+          "ref": "Q110281146"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-01T01:03:28.581Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/179579",
-          "at": "2026-12-01T01:03:28.581Z"
+          "ref": "artist/179579"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-01T01:03:29.834Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/1264818718 (Chappell Roan)",
-          "at": "2026-12-01T01:03:29.834Z"
+          "ref": "artist/1264818718 (Chappell Roan)"
         }
       }
     },
@@ -5019,6 +5019,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-01T00:59:42.152Z",
           "genres": [
             "Art rock",
             "baroque pop",
@@ -5029,11 +5030,11 @@
             "albumArticle": "Viva la Vida or Death and All His Friends",
             "artistArticle": "Coldplay"
           },
-          "at": "2026-12-01T00:59:42.152Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-01T00:59:44.763Z",
           "genres": [
             "popular music",
             "baroque pop",
@@ -5047,11 +5048,11 @@
             "indie pop"
           ],
           "ref": "Q626490,Q134601970",
-          "at": "2026-12-01T00:59:44.763Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-01T00:59:58.779Z",
           "genres": [
             "pop rock",
             "rock",
@@ -5077,32 +5078,32 @@
             1
           ],
           "ref": "release-group/846eecd7-c7fd-38fd-8843-5e6d812208f9",
-          "at": "2026-12-01T00:59:58.779Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-01T00:59:42.154Z",
           "genres": [
             "Pop-Rock"
           ],
-          "ref": "track/32724211",
-          "at": "2026-12-01T00:59:42.154Z"
+          "ref": "track/32724211"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-01T00:59:41.988Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "stored",
-          "at": "2026-12-01T00:59:41.988Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-01T00:59:41.988Z"
+          "at": "2026-12-01T00:59:41.988Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-01T00:59:59.918Z",
           "genres": [
             "alternative rock",
             "pop rock",
@@ -5142,11 +5143,11 @@
             "discogsMaster": "26600",
             "wikidata": "Q158740"
           },
-          "at": "2026-12-01T00:59:59.918Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-01T01:00:00.366Z",
           "genres": [
             "Alternative rock",
             "art rock",
@@ -5157,19 +5158,19 @@
           "ref": "Viva la Vida or Death and All His Friends",
           "links": {
             "wikidata": "Q158740"
-          },
-          "at": "2026-12-01T01:00:00.366Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-01T01:00:01.339Z",
           "genres": [
             "alternative rock"
           ],
-          "ref": "Q158740",
-          "at": "2026-12-01T01:00:01.339Z"
+          "ref": "Q158740"
         },
         "discogs-album": {
           "status": "found",
+          "at": "2026-12-01T01:00:00.020Z",
           "genres": [
             "Acoustic",
             "Pop Rock",
@@ -5177,22 +5178,22 @@
             "Art Rock",
             "Rock"
           ],
-          "ref": "master/26600 (Viva La Vida Or Death And All His Friends)",
-          "at": "2026-12-01T01:00:00.020Z"
+          "ref": "master/26600 (Viva La Vida Or Death And All His Friends)"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-01T00:59:45.352Z",
           "genres": [
             "Alternative"
           ],
           "ref": "collection/1122773394 (Viva La Vida or Death and All His Friends)",
           "links": {
             "album": "Viva La Vida or Death and All His Friends"
-          },
-          "at": "2026-12-01T00:59:45.352Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-01T01:00:32.432Z",
           "genres": [
             "alternative rock",
             "pop",
@@ -5225,11 +5226,11 @@
           "links": {
             "mbArtist": "cc197bad-dc9c-440d-a5b5-d52ba2e14234",
             "wikidata": "Q45188"
-          },
-          "at": "2026-12-01T01:00:32.432Z"
+          }
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-01T01:00:32.992Z",
           "genres": [
             "Alternative rock",
             "pop rock",
@@ -5239,34 +5240,33 @@
           "ref": "Coldplay",
           "links": {
             "wikidata": "Q45188"
-          },
-          "at": "2026-12-01T01:00:32.992Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-01T01:00:33.859Z",
           "genres": [
             "alternative rock",
             "pop music"
           ],
-          "ref": "Q45188",
-          "at": "2026-12-01T01:00:33.859Z"
+          "ref": "Q45188"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-01T00:59:44.412Z",
           "genres": [
             "Alternative Rock",
             "Rock/Pop"
           ],
-          "ref": "artist/111239",
-          "at": "2026-12-01T00:59:44.412Z"
+          "ref": "artist/111239"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-01T00:59:45.352Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "artist/471744 (Coldplay)",
-          "at": "2026-12-01T00:59:45.352Z"
+          "ref": "artist/471744 (Coldplay)"
         }
       }
     },
@@ -10421,6 +10421,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-01T00:58:17.913Z",
           "genres": [
             "Alternative pop",
             "electropop"
@@ -10430,20 +10431,20 @@
             "albumArticle": "Badlands (Halsey album)",
             "artistArticle": "Halsey (singer)"
           },
-          "at": "2026-12-01T00:58:17.913Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-01T00:58:20.311Z",
           "genres": [
             "electropop"
           ],
           "ref": "Q20984653",
-          "at": "2026-12-01T00:58:20.311Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-01T00:58:25.903Z",
           "genres": [
             "pop"
           ],
@@ -10451,35 +10452,35 @@
             1
           ],
           "ref": "release-group/14794eea-478b-484c-a7ef-2966b857abb2",
-          "at": "2026-12-01T00:58:25.903Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-01T00:58:18.002Z",
           "genres": [
             "Indie Pop"
           ],
           "moods": [
             "..."
           ],
-          "ref": "track/34403372",
-          "at": "2026-12-01T00:58:18.002Z"
+          "ref": "track/34403372"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-01T00:58:17.725Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "stored",
-          "at": "2026-12-01T00:58:17.725Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-01T00:58:17.725Z"
+          "at": "2026-12-01T00:58:17.725Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-01T00:58:58.200Z",
           "genres": [
             "electronic",
             "pop",
@@ -10519,11 +10520,11 @@
             "discogsMaster": "876674",
             "wikidata": "Q20058569"
           },
-          "at": "2026-12-01T00:58:58.200Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-01T00:58:58.608Z",
           "genres": [
             "Electropop",
             "alt-pop",
@@ -10533,40 +10534,40 @@
           "ref": "Badlands (Halsey album)",
           "links": {
             "wikidata": "Q20058569"
-          },
-          "at": "2026-12-01T00:58:58.608Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-01T00:58:59.571Z",
           "genres": [
             "synth-pop"
           ],
-          "ref": "Q20058569",
-          "at": "2026-12-01T00:58:59.571Z"
+          "ref": "Q20058569"
         },
         "discogs-album": {
           "status": "found",
+          "at": "2026-12-01T00:58:58.365Z",
           "genres": [
             "Alt-Pop",
             "Synth-pop",
             "Pop"
           ],
-          "ref": "master/876674 (Badlands)",
-          "at": "2026-12-01T00:58:58.365Z"
+          "ref": "master/876674 (Badlands)"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-01T00:58:21.113Z",
           "genres": [
             "Alternative"
           ],
           "ref": "collection/1440826418 (BADLANDS (Deluxe Edition))",
           "links": {
             "album": "BADLANDS (Deluxe Edition)"
-          },
-          "at": "2026-12-01T00:58:21.113Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-01T00:59:06.080Z",
           "genres": [
             "pop",
             "alternative pop",
@@ -10617,20 +10618,20 @@
           "links": {
             "mbArtist": "3377f3bb-60fc-4403-aea9-7e800612e060",
             "wikidata": "Q18534249"
-          },
-          "at": "2026-12-01T00:59:06.080Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-01T00:59:06.629Z",
           "reason": "the artist article lists no genre",
           "ref": "Halsey (singer)",
           "links": {
             "wikidata": "Q18534249"
-          },
-          "at": "2026-12-01T00:59:06.629Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-01T00:59:07.532Z",
           "genres": [
             "pop music",
             "electropop",
@@ -10642,25 +10643,24 @@
             "indie pop",
             "contemporary R&B"
           ],
-          "ref": "Q18534249",
-          "at": "2026-12-01T00:59:07.532Z"
+          "ref": "Q18534249"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-01T00:58:20.243Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/138966",
-          "at": "2026-12-01T00:58:20.243Z"
+          "ref": "artist/138966"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-01T00:58:21.113Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "artist/324916925 (Halsey)",
-          "at": "2026-12-01T00:58:21.113Z"
+          "ref": "artist/324916925 (Halsey)"
         }
       }
     },
@@ -19984,6 +19984,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-01T01:01:07.250Z",
           "genres": [
             "Original",
             "R&B",
@@ -19998,17 +19999,17 @@
             "albumArticle": "Xscape (album)",
             "artistArticle": "Michael Jackson"
           },
-          "at": "2026-12-01T01:01:07.250Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no song item by this artist",
           "at": "2026-12-01T01:01:09.547Z",
+          "reason": "no song item by this artist",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-01T01:01:54.261Z",
           "genres": [
             "pop",
             "1–4 wochen",
@@ -20034,32 +20035,32 @@
             1
           ],
           "ref": "recording/6c9aee0a-ffa7-4ce7-a343-1946addcd8d2",
-          "at": "2026-12-01T01:01:54.261Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-01T01:01:07.164Z",
           "genres": [
             "Pop"
           ],
-          "ref": "track/33909375",
-          "at": "2026-12-01T01:01:07.164Z"
+          "ref": "track/33909375"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-01T01:01:06.992Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-01T01:01:06.992Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-01T01:01:06.992Z"
+          "at": "2026-12-01T01:01:06.992Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-01T01:02:10.029Z",
           "genres": [
             "pop",
             "\"funk / soul\"",
@@ -20093,11 +20094,11 @@
             "discogsMaster": "685646",
             "wikidata": "Q15990452"
           },
-          "at": "2026-12-01T01:02:10.029Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-01T01:02:10.404Z",
           "genres": [
             "Pop",
             "funk",
@@ -20106,20 +20107,20 @@
           "ref": "Xscape (album)",
           "links": {
             "wikidata": "Q15990452"
-          },
-          "at": "2026-12-01T01:02:10.404Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-01T01:02:11.386Z",
           "genres": [
             "pop music",
             "rhythm and blues"
           ],
-          "ref": "Q15990452",
-          "at": "2026-12-01T01:02:11.386Z"
+          "ref": "Q15990452"
         },
         "discogs-album": {
           "status": "found",
+          "at": "2026-12-01T01:02:10.147Z",
           "genres": [
             "Funk",
             "Soul",
@@ -20127,22 +20128,22 @@
             "Funk / Soul",
             "Pop"
           ],
-          "ref": "master/685646 (Xscape)",
-          "at": "2026-12-01T01:02:10.147Z"
+          "ref": "master/685646 (Xscape)"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-01T01:01:10.432Z",
           "genres": [
             "Pop"
           ],
           "ref": "collection/850697616 (XSCAPE (Deluxe))",
           "links": {
             "album": "XSCAPE (Deluxe)"
-          },
-          "at": "2026-12-01T01:01:10.432Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-01T01:02:42.768Z",
           "genres": [
             "pop",
             "dance-pop",
@@ -20191,20 +20192,20 @@
           "links": {
             "mbArtist": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
             "wikidata": "Q2831"
-          },
-          "at": "2026-12-01T01:02:42.768Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-01T01:02:43.527Z",
           "reason": "the artist article lists no genre",
           "ref": "Michael Jackson",
           "links": {
             "wikidata": "Q2831"
-          },
-          "at": "2026-12-01T01:02:43.527Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-01T01:02:44.383Z",
           "genres": [
             "pop music",
             "contemporary R&B",
@@ -20214,25 +20215,24 @@
             "samba",
             "funk"
           ],
-          "ref": "Q2831",
-          "at": "2026-12-01T01:02:44.383Z"
+          "ref": "Q2831"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-01T01:01:09.412Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/112424",
-          "at": "2026-12-01T01:01:09.412Z"
+          "ref": "artist/112424"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-01T01:01:10.432Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/32940 (Michael Jackson)",
-          "at": "2026-12-01T01:01:10.432Z"
+          "ref": "artist/32940 (Michael Jackson)"
         }
       }
     },
@@ -20656,6 +20656,198 @@
             "Pop"
           ],
           "ref": "artist/137057909 (Miley Cyrus)"
+        }
+      }
+    },
+    "nav gunna - turks feat travis scott": {
+      "artist": "NAV & Gunna",
+      "title": "Turks (feat. Travis Scott)",
+      "videoIds": [
+        "xgVuEDAKesM"
+      ],
+      "genres": [
+        "trap",
+        "hip hop"
+      ],
+      "genreLevels": [
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "trap",
+        "cloud rap",
+        "pop rap",
+        "hip hop"
+      ],
+      "complete": true,
+      "at": "2026-12-01T01:07:19.596Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Trap"
+          ],
+          "ref": "Turks (song)",
+          "links": {
+            "albumArticle": "Good Intentions (album)",
+            "artistArticle": "Nav (rapper)"
+          },
+          "at": "2026-12-01T01:06:42.482Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "trap music"
+          ],
+          "ref": "Q89590866",
+          "at": "2026-12-01T01:06:44.700Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "none",
+          "reason": "1 single(s) and 2 recording(s) found, none tagged",
+          "at": "2026-12-01T01:06:44.484Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/35743512",
+          "at": "2026-12-01T01:06:42.549Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "stored",
+          "at": "2026-12-01T01:06:42.404Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-01T01:06:42.404Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "trap"
+          ],
+          "counts": [
+            2,
+            1
+          ],
+          "ref": "release-group/bdc12388-faae-42f5-af0d-b16b82d2b919 (Good Intentions; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "bdc12388-faae-42f5-af0d-b16b82d2b919",
+            "album": "Good Intentions",
+            "wikidata": "Q96238947"
+          },
+          "at": "2026-12-01T01:07:16.304Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Hip hop",
+            "trap"
+          ],
+          "ref": "Good Intentions (album)",
+          "links": {
+            "wikidata": "Q96238947"
+          },
+          "at": "2026-12-01T01:07:16.466Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "hip-hop"
+          ],
+          "ref": "Q96238947",
+          "at": "2026-12-01T01:07:17.430Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-01T01:07:16.304Z"
+        },
+        "itunes-album": {
+          "status": "none",
+          "reason": "the release is the song's single",
+          "ref": "Turks (feat. Travis Scott) - Single",
+          "links": {
+            "album": "Turks (feat. Travis Scott) - Single"
+          },
+          "at": "2026-12-01T01:06:45.912Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "trap",
+            "pop rap",
+            "alternative r&b",
+            "black metal",
+            "canadian hip hop",
+            "cloud rap"
+          ],
+          "counts": [
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/418fe547-4bec-48fe-8df0-ed25e27f4570 (NAV; credited on the song)",
+          "links": {
+            "mbArtist": "418fe547-4bec-48fe-8df0-ed25e27f4570",
+            "wikidata": "Q28831246"
+          },
+          "at": "2026-12-01T01:07:17.564Z"
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-hop",
+            "cloud rap",
+            "trap"
+          ],
+          "ref": "Nav (rapper)",
+          "links": {
+            "wikidata": "Q28831246"
+          },
+          "at": "2026-12-01T01:07:18.561Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "hip-hop",
+            "cloud rap",
+            "trap music",
+            "contemporary R&B"
+          ],
+          "ref": "Q28831246",
+          "at": "2026-12-01T01:07:19.596Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop"
+          ],
+          "ref": "artist/167496",
+          "at": "2026-12-01T01:06:44.754Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "artist/1200089113 (NAV)",
+          "at": "2026-12-01T01:06:45.912Z"
         }
       }
     },
@@ -23391,6 +23583,150 @@
             "Rock"
           ],
           "ref": "artist/3296287 (Queen)"
+        }
+      }
+    },
+    "quinn xcii - flare guns feat chelsea cutler": {
+      "artist": "Quinn XCII",
+      "title": "Flare Guns (feat. Chelsea Cutler)",
+      "videoIds": [
+        "YhQnrY_def8"
+      ],
+      "genres": [
+        "pop"
+      ],
+      "genreLevels": [
+        "song"
+      ],
+      "artistGenres": [
+        "electropop",
+        "pop"
+      ],
+      "complete": true,
+      "at": "2026-12-01T01:06:05.892Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "no article about this song",
+          "at": "2026-12-01T01:05:48.036Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no item with this title",
+          "at": "2026-12-01T01:05:46.889Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "none",
+          "reason": "0 single(s) and 1 recording(s) found, none tagged",
+          "at": "2026-12-01T01:05:48.678Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/35974001",
+          "at": "2026-12-01T01:05:47.000Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "stored",
+          "at": "2026-12-01T01:05:46.801Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-01T01:05:46.801Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "pop"
+          ],
+          "counts": [
+            1
+          ],
+          "ref": "release-group/e320786d-d271-4625-8a4d-ad70b7c55d73 (The Story of Us; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "e320786d-d271-4625-8a4d-ad70b7c55d73",
+            "album": "The Story of Us"
+          },
+          "at": "2026-12-01T01:06:04.193Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "none",
+          "reason": "no article about the album The Story of Us",
+          "at": "2026-12-01T01:06:04.256Z"
+        },
+        "wikidata-album": {
+          "status": "none",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-01T01:06:04.256Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-01T01:06:04.193Z"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "collection/1273353825 (The Story of Us)",
+          "links": {
+            "album": "The Story of Us"
+          },
+          "at": "2026-12-01T01:05:50.472Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "electropop"
+          ],
+          "counts": [
+            1
+          ],
+          "ref": "artist/20749ae2-4e7b-4b12-bf58-4436afe33385 (Quinn XCII; credited on the song)",
+          "links": {
+            "mbArtist": "20749ae2-4e7b-4b12-bf58-4436afe33385",
+            "wikidata": "Q54009959"
+          },
+          "at": "2026-12-01T01:06:05.731Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Quinn XCII",
+          "links": {
+            "wikidata": "Q54009959"
+          },
+          "at": "2026-12-01T01:06:05.892Z"
+        },
+        "wikidata-artist": {
+          "status": "none",
+          "reason": "the artist item has no genre",
+          "ref": "Q54009959",
+          "at": "2026-12-01T01:06:05.892Z"
+        },
+        "theaudiodb-artist": {
+          "status": "none",
+          "reason": "the artist has no genre",
+          "ref": "artist/172856",
+          "at": "2026-12-01T01:05:49.206Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/1048237637 (Quinn XCII)",
+          "at": "2026-12-01T01:05:50.472Z"
         }
       }
     },

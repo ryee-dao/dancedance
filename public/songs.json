@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T01:03:54.161Z",
+  "updatedAt": "2026-12-01T01:07:27.262Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1001,6 +1001,50 @@
         "alt-pop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/6d/4f/c36d4f23-b87f-046d-7a0e-e3e05d180b2a/mzaf_17235999651335214399.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "YhQnrY_def8",
+      "title": "Flare Guns (feat. Chelsea Cutler)",
+      "artist": "Quinn XCII",
+      "addedAt": "2026-12-01T01:05:46.797Z",
+      "durationSec": 240,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "pop"
+      ],
+      "genreLevels": [
+        "song"
+      ],
+      "artistGenres": [
+        "electropop",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview118/v4/6e/00/d8/6e00d877-1e48-c675-752e-9e89347c0711/mzaf_7782592219083383934.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "xgVuEDAKesM",
+      "title": "Turks (feat. Travis Scott)",
+      "artist": "NAV & Gunna",
+      "addedAt": "2026-12-01T01:06:42.404Z",
+      "durationSec": 161,
+      "hasMap": true,
+      "genre": "Hip-Hop/Rap",
+      "genres": [
+        "trap",
+        "hip hop"
+      ],
+      "genreLevels": [
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "trap",
+        "cloud rap",
+        "pop rap",
+        "hip hop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/c2/1c/0fc21c64-5dfb-05fa-fd2a-b8ac0656209b/mzaf_14568541232301132557.plus.aac.p.m4a"
     }
   ]
 }
