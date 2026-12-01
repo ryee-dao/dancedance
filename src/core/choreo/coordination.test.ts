@@ -137,7 +137,7 @@ describe('the coordination limit holds on every routine', () => {
     }
     expect(bad.slice(0, 20)).toEqual([]);
     expect(n).toBeGreaterThan(50000);
-  });
+  }, 300_000); // every published map: grows with the song list, slow on a loaded runner
 });
 
 describe('the coordination limit fixes only what is over it', () => {
@@ -176,5 +176,5 @@ describe('the coordination limit fixes only what is over it', () => {
     expect(changed).toEqual([]);
     expect(same).toBeGreaterThan(300);
     expect(over).toBeGreaterThan(0);
-  });
+  }, 300_000); // every published song (as toneGate.test.ts)
 });
