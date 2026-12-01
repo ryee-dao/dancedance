@@ -34,6 +34,9 @@ export interface Strictness {
   /** The same for the torso's lean (hips -> shoulders): it moves less, so it is judged closer. */
   torsoFullDeg: number;
   torsoZeroDeg: number;
+  /** A lifted leg (score.ts legLift) within this much (leg lengths) of the dancer's lift scores full marks, 0 from liftZero. */
+  liftFull: number;
+  liftZero: number;
   /** Lowest match for Perfect, Good and OK (below: Miss). */
   cuts: readonly [number, number, number];
   /** Longest a judging window reaches before and after its beat (s). */
@@ -53,6 +56,8 @@ export const STRICTNESS: Readonly<Record<Intensity, Strictness>> = {
     zeroDeg: 56,
     torsoFullDeg: 14,
     torsoZeroDeg: 45,
+    liftFull: 0.22,
+    liftZero: 0.42,
     cuts: [0.78, 0.6, 0.47],
     early: 0.2,
     late: 0.5,
@@ -66,6 +71,8 @@ export const STRICTNESS: Readonly<Record<Intensity, Strictness>> = {
     zeroDeg: 50,
     torsoFullDeg: 10,
     torsoZeroDeg: 35,
+    liftFull: 0.18,
+    liftZero: 0.35,
     cuts: [0.8, 0.62, 0.42],
     early: 0.15,
     late: 0.4,
@@ -79,6 +86,8 @@ export const STRICTNESS: Readonly<Record<Intensity, Strictness>> = {
     zeroDeg: 44,
     torsoFullDeg: 7,
     torsoZeroDeg: 28,
+    liftFull: 0.14,
+    liftZero: 0.3,
     cuts: [0.85, 0.67, 0.49],
     early: 0.12,
     late: 0.32,

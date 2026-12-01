@@ -21,6 +21,7 @@ import { HumanPainter, faceDown, faceSide, humanLook } from './humanPainter';
 import { loopPlan, type LoopPlan } from './loop';
 import { FAR_SCALE, cameraLayout, type CameraLayout, type CameraReserve } from './cameraLayout';
 import { cueRingBox, drawCueRing, drawPartCue } from './cueDraw';
+import { drawSideMarks } from './sideMarks';
 import type { CoachCue } from '../camera/cue';
 import { DirtyRects, MAX_SLOTS, makeLayer } from './dirty';
 import { FOOT_TOE_Y, shoeAxis } from './foot';
@@ -1698,7 +1699,7 @@ export class StageRenderer2D {
     this.background(scene);
     this.cueUnder(c, sk);
     this.painter.draw(c, sk, L.figX, L.floorY, L.scale, scene.t);
-    this.cueOver(c);
+    this.cueOver(c, sk);
     if (scene.strip && L.strip) this.strip(scene.strip, scene.t);
   }
 
@@ -1733,12 +1734,15 @@ export class StageRenderer2D {
     c.globalAlpha = 1;
   }
 
-  /** Camera scoring's cue over the dancer just drawn: each wrong part coloured over (cueDraw.ts). */
-  private cueOver(c: CanvasRenderingContext2D): void {
+  /** Camera scoring's cue over the dancer just drawn: each wrong part coloured over (cueDraw.ts), and the side bands. */
+  private cueOver(c: CanvasRenderingContext2D, sk: Skeleton): void {
     const q = this.cue;
-    if (!q || !(q.alpha > 0.01)) return;
-    drawPartCue(c, this.painter, q, this.layout.scale);
-    c.globalAlpha = 1;
+    if (q && q.alpha > 0.01) {
+      drawPartCue(c, this.painter, q, this.layout.scale);
+      c.globalAlpha = 1;
+    }
+    // While camera scoring is on: the side bands at wrists and ankles, over the wash (sideMarks.ts).
+    if (this.camera) drawSideMarks(c, this.painter, sk, this.layout.scale);
   }
 
   /** Back glows + floor spotlight onto `c` at energy `e` and beat pulse `pulse` (0..1). */
@@ -1874,7 +1878,7 @@ export class StageRenderer2D {
     main.globalAlpha = 1;
     this.cueUnder(main, sk);
     this.painter.draw(main, sk, L.figX, L.floorY, L.scale, scene.t);
-    this.cueOver(main);
+    this.cueOver(main, sk);
     if (s) {
       this.pass = MOVING;
       this.strip(s, scene.t);

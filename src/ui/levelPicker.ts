@@ -4,7 +4,7 @@
  * right away; Back / Escape cancels and returns focus to where it came from.
  * Values are the stored intensities ('chill' | 'cardio' | 'sweaty').
  */
-import { store, type Intensity } from '../store';
+import { bestScoreKey, store, type Intensity } from '../store';
 import { h } from './dom';
 import { focusEl, popScope, pushScope, type Scope } from './focusNav';
 
@@ -23,6 +23,8 @@ export interface LevelPickerOptions {
   /** Focus goes back here on cancel. */
   returnFocus: HTMLElement | null;
   onPick(level: Intensity): void;
+  /** The song's best-score key base (play.ts: the video ID, or `file:<title>`): each level then shows this device's high score. Leave out for Shuffle. */
+  scoreSong?: string;
   /** A secondary action under the levels (e.g. "Remove from My added songs"). */
   extra?: { label: string; onSelect(): void };
 }
@@ -40,8 +42,21 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
       },
       h('span', { class: 'level-name' }, l.label),
       h('span', { class: 'level-hint' }, l.hint),
+      o.scoreSong != null && h('span', { class: 'level-best' }),
     ),
   );
+  /** Each level's high score on this device for the chosen number of players (camera scoring; kept in the store). */
+  const showBest = () => {
+    if (o.scoreSong == null) return;
+    const two = store.settings().players === 2;
+    LEVELS.forEach((l, i) => {
+      const best = store.bestScore(bestScoreKey(o.scoreSong!, two, l.value));
+      const line = buttons[i].querySelector<HTMLElement>('.level-best')!;
+      line.textContent = best > 0 ? `Best ${best.toLocaleString()}` : 'No score yet';
+      line.classList.toggle('level-best-none', !(best > 0));
+      buttons[i].setAttribute('aria-label', `${l.label}: ${l.hint}${best > 0 ? `. High score ${best.toLocaleString()}` : ''}`);
+    });
+  };
   // Two-player mode (ui/duoStage.ts): remembered in settings.players.
   const players = ([1, 2] as const).map((n) =>
     h('button', { class: 'btn btn-small players-btn', type: 'button', 'data-players': String(n), 'aria-pressed': 'false' }, n === 1 ? '1 Player' : '2 Players'),
@@ -55,6 +70,7 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
     }
   };
   showPlayers();
+  showBest();
   const card = h(
     'div',
     { class: 'picker-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Choose a level for ${o.title}` },
@@ -85,6 +101,7 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
     if (pb) {
       store.updateSettings({ players: pb.dataset.players === '2' ? 2 : 1 });
       showPlayers();
+      showBest();
       return;
     }
     if ((e.target as HTMLElement).closest('[data-extra]')) {

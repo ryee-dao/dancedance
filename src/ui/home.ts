@@ -568,6 +568,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     from: HTMLElement,
     play: (level: Intensity) => void,
     extra?: { label: string; onSelect(): void },
+    scoreSong?: string,
   ): void {
     closePicker?.();
     // Load the play screen's code while the level is being chosen.
@@ -576,6 +577,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       parent: el,
       title,
       initial,
+      scoreSong,
       returnFocus: from,
       extra: extra && {
         label: extra.label,
@@ -661,6 +663,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
               onSelect: () => void removeAdded(id, song.title ?? 'This song'),
             }
           : undefined,
+        song.videoId,
       );
       return;
     }

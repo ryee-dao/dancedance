@@ -6,6 +6,7 @@
 
 import { BJ, LIMBS, TORSO, torsoLength, type Body2D } from '../../core/camera/body';
 import { WRONG_COLOR, WRONG_EDGE, WRONG_RIM } from '../../core/camera/cue';
+import { SIDE_EDGE, SIDE_LEFT, SIDE_RIGHT } from '../../core/coach/sideMarks';
 
 /** A region of body space (y up) shown in the tile. */
 export interface ViewBox {
@@ -177,4 +178,42 @@ function wrongPart(c: CanvasRenderingContext2D, m: Mapper, b: Body2D, off: Float
   const l = LIMBS[i >> 1];
   c.globalAlpha = base * k;
   seg(c, m, b, l[i & 1], l[(i & 1) + 1], alpha, base * k);
+}
+
+/** How far up the forearm / shin the side colour reaches from the wrist / ankle (fraction), and past it (× shape width). */
+const END_FRAC = 0.38;
+const END_PAST = 0.25;
+
+/**
+ * The hands and feet of a shape drawn with drawShape in the side colours the
+ * dancer wears at its wrists and ankles (coach/sideMarks.ts): the player's
+ * right (LIMBS 0 and 2, the screen right in the mirrored view) and left, each
+ * inside a dark edge. Drawn last, over the wrong parts, so the side always shows.
+ */
+export function drawSideEnds(c: CanvasRenderingContext2D, m: Mapper, b: Body2D, alpha?: Float64Array | null): void {
+  const base = c.globalAlpha;
+  const w = shapeWidth(m, b);
+  const e = Math.max(1.5, w * 0.14);
+  c.lineCap = 'round';
+  for (let i = 0; i < LIMBS.length; i++) {
+    const mid = LIMBS[i][1], tip = LIMBS[i][2];
+    if (!b.ok[mid] || !b.ok[tip]) continue;
+    const tx = px(m, b.x[tip]), ty = py(m, b.y[tip]);
+    const dx = px(m, b.x[mid]) - tx, dy = py(m, b.y[mid]) - ty;
+    const d = Math.hypot(dx, dy);
+    if (d < 1e-6) continue;
+    const ux = dx / d, uy = dy / d;
+    const x0 = tx - ux * w * END_PAST, y0 = ty - uy * w * END_PAST;
+    const x1 = tx + ux * d * END_FRAC, y1 = ty + uy * d * END_FRAC;
+    c.globalAlpha = base * (alpha ? Math.min(alpha[mid], alpha[tip]) : 1);
+    for (let k = 0; k < 2; k++) {
+      c.strokeStyle = k ? (i & 1 ? SIDE_LEFT : SIDE_RIGHT) : SIDE_EDGE;
+      c.lineWidth = k ? w : w + 2 * e;
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y1);
+      c.stroke();
+    }
+  }
+  c.globalAlpha = base;
 }

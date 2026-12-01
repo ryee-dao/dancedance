@@ -18,9 +18,17 @@
  * still is wrong.
  *
  * Left out: a part the coach points at the camera (too foreshortened to read
- * in 2D), and a lower leg the camera can't see on the player (knees-up
- * framing: feet out of the bottom of the picture). Any other part the camera
- * can't see scores 0 (leaving the frame counts as misses).
+ * in 2D), a lower leg the camera can't see on the player (knees-up framing:
+ * feet out of the bottom of the picture), and the part of a limb past the
+ * picture's edge the way the dancer's points (a raised arm past the top). A
+ * limb end just past the edge is followed with the tracker's estimate
+ * (body.ts jointUsable). Any other part the camera can't see scores 0
+ * (leaving the frame counts as misses).
+ *
+ * Leg lifts: a foot off the floor (legLift) is judged with the thigh, by how
+ * much higher one foot is than the other, the dancer's real height against
+ * the player's in the picture: a knee raised toward the camera hardly moves
+ * the thigh in 2D but lifts the foot.
  *
  * The numbers were chosen by simulating players over the whole catalogue
  * (standing still, wrong poses, flailing, correct, late, sloppy, late on
@@ -31,7 +39,7 @@
 
 import { pose } from '../coach/poses';
 import { createSkeleton, solveSkeleton } from '../coach/skeleton';
-import { LIMBS, NUM_PARTS, TORSO, angleGap, bodyFromSkeleton, segAngle, torsoAngle, torsoSeen, type Body2D } from './body';
+import { BJ, EDGE_MARGIN, LIMBS, NUM_PARTS, TORSO, angleGap, bodyFromSkeleton, jointUsable, segAngle, torsoAngle, torsoLength, torsoSeen, type Body2D } from './body';
 import { CARDIO, type Strictness } from './strictness';
 
 /** Cardio's: a segment within this many degrees of the coach's scores full marks (tracking noise, a natural looseness)... */
@@ -95,6 +103,74 @@ export function torsoScore(off: number, strict: Strictness = CARDIO): number {
   return Math.max(0, Math.min(1, 1 - (off - strict.torsoFullDeg) / (strict.torsoZeroDeg - strict.torsoFullDeg)));
 }
 
+/**
+ * Segment a -> b can't be read on the player because its far end is past the
+ * picture's edge, and the tracker's estimate of it (however unsure) points
+ * the way the dancer's does: a raised arm past the top, a leg kicked out past
+ * the side. Not wrong, only not visible: left out of the match rather than
+ * scored 0. (One that points another way, or is lost inside the picture,
+ * still scores 0.)
+ */
+function outTheWay(player: Body2D, target: Body2D, a: number, b: number, strict: Strictness): boolean {
+  if (!jointUsable(player, a)) return false;
+  if (!(player.inside[b] < EDGE_MARGIN) || !Number.isFinite(player.x[b]) || !Number.isFinite(player.y[b])) return false;
+  return angleGap(segAngle(player, a, b), segAngle(target, a, b)) < strict.zeroDeg;
+}
+
+/** A foot (or knee) this much higher than the other (leg lengths) starts to count as a lifted leg... */
+export const LIFT_MIN = 0.1;
+/** ...and fully from this high. */
+export const LIFT_FULL = 0.25;
+/** How much a clearly lifted leg weighs in the match (a limb segment far from rest weighs 1). */
+export const LIFT_WEIGHT = 2.5;
+/** The player's lift counts toward that weight only beyond this (a step, a foot nearer the camera reading a little high or low). */
+export const LIFT_SLACK = 0.15;
+/** The player's leg, hip to ankle, at least this many torso lengths (when the legs are bent or out of the picture). */
+export const LEG_PER_TORSO = 1.6;
+
+/**
+ * Leg l's lift: how much higher its foot is than the other foot, the
+ * dancer's (its real height, so a knee lifted toward the camera counts as
+ * much as one to the side) against the player's (in the picture, in leg
+ * lengths). That is what a 2D angle misses: a knee raised toward the camera
+ * hardly changes the thigh's direction in the picture, but the foot leaves
+ * the floor. With the feet out of the picture (knees-up framing) the knees'
+ * heights are compared instead; with neither, null (not judged).
+ *
+ * Weight: none until the dancer's (or the player's, less LIFT_SLACK) lift
+ * reaches LIFT_MIN, LIFT_WEIGHT from LIFT_FULL. Score: 1 within the level's
+ * liftFull of the dancer's lift, 0 from liftZero.
+ */
+export function legLift(player: Body2D, target: Body2D, l: number, strict: Strictness = CARDIO): { w: number; s: number } | null {
+  const o = l === 2 ? 3 : 2;
+  const tips = [LIMBS[l][2], LIMBS[o][2], LIMBS[l][1], LIMBS[o][1]];
+  let tip = -1, other = -1;
+  if (jointUsable(player, tips[0]) && jointUsable(player, tips[1])) {
+    tip = tips[0];
+    other = tips[1];
+  } else if (jointUsable(player, tips[2]) && jointUsable(player, tips[3])) {
+    tip = tips[2];
+    other = tips[3];
+  } else return null;
+  const dT = target.up[tip] - target.up[other];
+  if (!Number.isFinite(dT)) return null;
+  let scale = torsoLength(player) * LEG_PER_TORSO;
+  for (const [h, an] of [
+    [BJ.HIP_R, BJ.AN_R],
+    [BJ.HIP_L, BJ.AN_L],
+  ]) {
+    if (jointUsable(player, h) && jointUsable(player, an)) scale = Math.max(scale, Math.hypot(player.x[an] - player.x[h], player.y[an] - player.y[h]));
+  }
+  if (!(scale > 1e-6)) return null;
+  const dP = (player.y[tip] - player.y[other]) / scale;
+  const t = Math.max(0, dT), p = Math.max(0, dP);
+  const r = Math.max(t, p - LIFT_SLACK);
+  if (!(r > LIFT_MIN)) return { w: 0, s: 1 };
+  const w = LIFT_WEIGHT * Math.pow(Math.min(1, (r - LIFT_MIN) / (LIFT_FULL - LIFT_MIN)), REST_CURVE);
+  const s = Math.max(0, Math.min(1, 1 - (Math.abs(t - p) - strict.liftFull) / (strict.liftZero - strict.liftFull)));
+  return { w, s };
+}
+
 /** One comparison part by part (body.ts PART_NAMES order). */
 export interface PartMatch {
   /** 0..1 per part; NaN = not judged. */
@@ -132,20 +208,38 @@ export function matchBodies(player: Body2D | null, target: Body2D, out?: Float64
   for (let l = 0; l < LIMBS.length; l++) {
     const limb = LIMBS[l];
     let ls = 0, lw = 0;
+    // The limb goes out of the picture the way the dancer's points: what is past the edge is left out.
+    let goneOut = false;
     for (let k = 0; k < 2; k++) {
       const seg = l * 2 + k;
-      if (target.flat[seg] < FLAT_MIN) continue;
       const a = limb[k], b = limb[k + 1];
-      const seen = !!player && !!player.ok[a] && !!player.ok[b];
+      // A leg's lift (a foot off the floor) is judged with its thigh, even when the thigh points at the camera.
+      const lift = k === 0 && l >= 2 && player ? legLift(player, target, l, strict) : null;
+      if (target.flat[seg] < FLAT_MIN && !lift) continue;
+      const seen = !!player && jointUsable(player, a) && jointUsable(player, b);
+      if (!seen && player && (goneOut || outTheWay(player, target, a, b, strict))) {
+        goneOut = true;
+        if (!lift) continue;
+      }
       if (!seen && player && OPTIONAL_SEGMENT[seg]) continue;
-      const w = segmentWeight(target, l, k, seen ? player : null);
-      const v = seen ? segmentScore(angleGap(segAngle(player!, a, b), segAngle(target, a, b)), strict) : 0;
+      let w = 0, v = 0;
+      if (target.flat[seg] >= FLAT_MIN && (seen || !goneOut)) {
+        w = segmentWeight(target, l, k, seen ? player : null);
+        v = seen ? segmentScore(angleGap(segAngle(player!, a, b), segAngle(target, a, b)), strict) : 0;
+      }
+      if (lift && lift.w > 0) {
+        // Both: the worse of the two counts, as much as the more telling one.
+        v = w > 0 ? Math.min(v, lift.s) : lift.s;
+        w = Math.max(w, lift.w);
+      }
+      if (!(w > 0)) continue;
+      const unseen = !seen && !goneOut;
       ls += w * v;
       lw += w;
       if (parts) {
         parts.score[seg] = v;
         parts.weight[seg] = w;
-        parts.unseen[seg] = seen ? 0 : 1;
+        parts.unseen[seg] = unseen ? 1 : 0;
       }
     }
     if (out) out[l] = lw > 0 ? ls / lw : NaN;

@@ -549,6 +549,8 @@ export function createPlay(
         'div',
         { class: renderer.camera?.players() === 2 ? 'overlay-card cam-gate cam-placed two' : 'overlay-card cam-gate cam-placed' },
         h('p', { class: 'overlay-title' }, 'Get ready'),
+        // Fixed, above the advice (which changes): which arm to lift is the one on the same side, in the same colour.
+        h('p', { class: 'cam-gate-mirror' }, 'Like a mirror: match the ', h('span', { class: 'cam-gate-nowrap' }, 'colours', h('span', { class: 'cam-side cam-side-l', 'aria-hidden': 'true' }), h('span', { class: 'cam-side cam-side-r', 'aria-hidden': 'true' }))),
         lines,
         h('div', { class: 'overlay-buttons' }, btn('cam-start', 'Start now', true), btn('cam-off', 'Play without scoring'), btn('home', 'Back to songs')),
         h('p', { class: 'overlay-hint' }, 'Only your outline is drawn. The camera picture stays on this device.'),

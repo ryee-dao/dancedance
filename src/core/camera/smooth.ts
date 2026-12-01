@@ -4,13 +4,17 @@
  * joints ease toward each new result; a joint (or the whole body) that drops
  * out for a moment is held where it was, then faded, instead of blinking.
  *
+ * A hand or foot just past the picture's edge is drawn where the tracker
+ * estimates it (body.ts jointUsable), so a raised arm reaches out of the
+ * tile instead of stopping at the elbow.
+ *
  * Display only: scoring and the get-ready gate use the tracker's own bodies
  * (players.ts), never these.
  *
  * Pure TypeScript (no DOM). Times in ms.
  */
 
-import { NUM_BODY_JOINTS, copyBody, createBody, type Body2D } from './body';
+import { NUM_BODY_JOINTS, copyBody, createBody, jointUsable, type Body2D } from './body';
 
 /** Easing time constant toward the latest result (the drawn lag). */
 export const EASE_TAU_MS = 50;
@@ -47,14 +51,15 @@ export class ShapeSmoother {
       // showing stays showing (no blink); one that wasn't fades in.
       this.id = id;
       copyBody(src, b);
-      for (let j = 0; j < NUM_BODY_JOINTS; j++) if (!src.ok[j]) this.jointA[j] = 0;
+      for (let j = 0; j < NUM_BODY_JOINTS; j++) if (!jointUsable(src, j)) this.jointA[j] = 0;
       this.okAt.fill(-Infinity);
     }
     const live = !!src && now - seenAt <= holdMs;
     this.bodyAlpha = approach(this.bodyAlpha, live ? 1 : 0, d / (live ? FADE_IN_MS : FADE_OUT_MS));
     if (src) {
       for (let j = 0; j < NUM_BODY_JOINTS; j++) {
-        if (src.ok[j] && Number.isFinite(src.x[j]) && Number.isFinite(src.y[j])) {
+        const has = jointUsable(src, j);
+        if (has && Number.isFinite(src.x[j]) && Number.isFinite(src.y[j])) {
           if (this.jointA[j] <= 0 || !Number.isFinite(b.x[j]) || !Number.isFinite(b.y[j])) {
             b.x[j] = src.x[j];
             b.y[j] = src.y[j];
@@ -64,7 +69,7 @@ export class ShapeSmoother {
           }
           this.okAt[j] = now; // the latest result still has it
         }
-        const on = src.ok[j] === 1 || now - this.okAt[j] <= JOINT_HOLD_MS;
+        const on = has || now - this.okAt[j] <= JOINT_HOLD_MS;
         this.jointA[j] = approach(this.jointA[j], on ? 1 : 0, d / (on ? FADE_IN_MS : FADE_OUT_MS));
       }
       if (Number.isFinite(src.headR)) b.headR = Number.isFinite(b.headR) ? b.headR + (src.headR - b.headR) * ease : src.headR;

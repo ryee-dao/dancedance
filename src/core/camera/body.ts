@@ -19,7 +19,7 @@
  * mirrored view is player 1, as on the duo stage.
  */
 
-import { J, type Skeleton } from '../coach/skeleton';
+import { BODY, J, type Skeleton } from '../coach/skeleton';
 import { depthScale, screenUp } from '../coach/styles';
 
 /** Joints of a Body2D. R = the player's right = the screen-right side (see above). */
@@ -81,6 +81,12 @@ export interface Body2D {
    * camera's steadier (players.ts) keep a joint that is on the edge in.
    */
   inside: Float64Array;
+  /**
+   * The coach only: each joint's real height above the floor, in leg lengths
+   * (hip to ankle standing), whatever the picture's perspective does to it.
+   * NaN for the player (only the picture is known).
+   */
+  up: Float64Array;
 }
 
 export function createBody(): Body2D {
@@ -92,6 +98,7 @@ export function createBody(): Body2D {
     flat: new Float64Array(NUM_PARTS).fill(1),
     vis: new Float64Array(NUM_BODY_JOINTS).fill(1),
     inside: new Float64Array(NUM_BODY_JOINTS).fill(1),
+    up: new Float64Array(NUM_BODY_JOINTS).fill(NaN),
   };
 }
 
@@ -102,8 +109,45 @@ export function copyBody(src: Body2D, out: Body2D = createBody()): Body2D {
   out.flat.set(src.flat);
   out.vis.set(src.vis);
   out.inside.set(src.inside);
+  out.up.set(src.up);
   out.headR = src.headR;
   return out;
+}
+
+/**
+ * Off the picture's edge: the tracker still estimates where a joint that left
+ * the picture is (a hand raised past the top, a foot below the bottom), and
+ * measured with the app's model (MediaPipe Pose Landmarker lite) the estimate
+ * carries on along the limb with the visibility staying high (a wrist 0.1 of
+ * the frame above the top edge: visibility 0.8-0.9), falling as it goes
+ * further out. Such an estimate is used for the limb's direction (scoring,
+ * and drawing the limb toward the edge) up to this far outside (share of the
+ * frame), never for "in the picture" (the get-ready gate keeps `ok`).
+ */
+export const OUT_MAX = 0.2;
+
+/** The joint each limb joint hangs from (-1: a root, the shoulders and hips, which must be seen). */
+export const PARENT: readonly number[] = (() => {
+  const p = new Array<number>(NUM_BODY_JOINTS).fill(-1);
+  for (const [r, m, t] of LIMBS) {
+    p[m] = r;
+    p[t] = m;
+  }
+  return p;
+})();
+
+/**
+ * Joint j's position can be used for a limb's direction: seen in the
+ * picture, or on or just past its edge with the tracker sure of it (visibility
+ * VIS_MIN, at most OUT_MAX out) and hanging from a joint that can be used
+ * too (so a limb is followed out of the picture from a root that is in it).
+ */
+export function jointUsable(b: Body2D, j: number): boolean {
+  if (b.ok[j]) return true;
+  const p = PARENT[j];
+  if (p < 0) return false;
+  // (Inside the picture a joint that isn't seen is hidden or unsure: no estimate.)
+  return b.inside[j] < EDGE_MARGIN && b.inside[j] >= -OUT_MAX && b.vis[j] >= VIS_MIN && Number.isFinite(b.x[j]) && Number.isFinite(b.y[j]) && jointUsable(b, p);
 }
 
 // ---------------------------------------------------------------------------
@@ -207,11 +251,15 @@ export function bodyFromLandmarks(lm: ArrayLike<Landmark>, aspect: number, out: 
   const r = Math.max(earW * 0.7, shoulderW * 0.38, 0.02);
   out.headR = Number.isFinite(r) ? r : 0.02;
   out.flat.fill(1);
+  out.up.fill(NaN);
   return out;
 }
 
 // ---------------------------------------------------------------------------
 // From the coach
+
+/** The coach's leg, hip to ankle (figure units): the unit of Body2D.up. */
+const LEG_LEN = BODY.thigh + BODY.shin;
 
 const FROM_SK: readonly (readonly [number, number])[] = [
   [BJ.HEAD, J.HEAD],
@@ -239,6 +287,7 @@ export function bodyFromSkeleton(sk: Skeleton, out: Body2D = createBody()): Body
     out.x[b] = p[j * 3] * s;
     out.y[b] = screenUp(p[j * 3 + 1], z, s);
     out.ok[b] = 1;
+    out.up[b] = p[j * 3 + 1] / LEG_LEN;
   }
   out.vis.fill(1);
   out.inside.fill(1);

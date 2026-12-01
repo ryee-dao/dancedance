@@ -29,6 +29,7 @@ export const STORE_KEYS = {
   plays: 'dd.plays', // Record<videoId, number>: how many times each song has started playing (least recently played first)
   genreLookups: 'dd.genreLookups', // Record<videoId, GenreSongEntry>: genre lookups of played songs no published source has genres for
   bestScores: 'dd.bestScores', // Record<songKey, number>: best camera-scoring score per song (songKey + '|2p' for two players)
+  cameraTier: 'dd.cameraTier', // 'lite' | 'full': the pose model this device settled on (core/camera/tierPicker.ts)
 } as const;
 
 /**
@@ -408,6 +409,14 @@ export const store = {
     if (localBpm![key] === r) return;
     localBpm![key] = r;
     writeJson(STORE_KEYS.bpm, localBpm);
+  },
+
+  // --- Camera scoring: the pose model this device settled on ------------------
+  cameraTier(): string | null {
+    return rawGet(STORE_KEYS.cameraTier);
+  },
+  setCameraTier(tier: string | null): void {
+    rawSet(STORE_KEYS.cameraTier, tier);
   },
 
   // --- "Add a song": GitHub connection (web) ------------------------------

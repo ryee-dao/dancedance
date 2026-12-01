@@ -40,7 +40,7 @@ import { PLAYER_COLORS } from '../../core/coach/duoRenderer';
 import { createSkeleton } from '../../core/coach/skeleton';
 import { h } from '../dom';
 import type { CameraView, PlayPhase, StageCamera } from '../play';
-import { bodiesBox, drawShape, drawWrongParts, easeBox, mapper, type ViewBox } from './draw';
+import { bodiesBox, drawShape, drawSideEnds, drawWrongParts, easeBox, mapper, type ViewBox } from './draw';
 import { CameraError, PoseTracker, type TrackResult } from './tracker';
 
 /** A camera frame shows the moment a little before it reaches the tracker (s). */
@@ -209,9 +209,36 @@ export class CameraScoring {
   }
 
   /** Tracker diagnostics. */
-  stats(): { fps: number; delegate: string; errors: number; rebuilds: number; timeouts: number; lastError: string } {
+  stats(): {
+    fps: number;
+    delegate: string;
+    errors: number;
+    rebuilds: number;
+    timeouts: number;
+    lastError: string;
+    /** The pose model running ('lite' / 'full'), the one being switched to, and the model's time per frame (ms). */
+    tier: string;
+    switching: string | null;
+    inferMs: number;
+    /** Model changes this session ('up full 4.2s', 'down lite 31.0s', 'failed full 3.1s'). */
+    tierLog: string[];
+    /** The page is under frame pressure (the tracker gets fewer frames). */
+    slow: boolean;
+  } {
     const k = this.tracker;
-    return { fps: k.fps, delegate: k.delegate, errors: k.errors, rebuilds: k.rebuilds, timeouts: k.timeouts, lastError: k.lastError };
+    return {
+      fps: k.fps,
+      delegate: k.delegate,
+      errors: k.errors,
+      rebuilds: k.rebuilds,
+      timeouts: k.timeouts,
+      lastError: k.lastError,
+      tier: k.tier,
+      switching: k.switching,
+      inferMs: Math.round(k.inferMs * 10) / 10,
+      tierLog: [...k.tierLog],
+      slow: k.slow,
+    };
   }
 
   /** What the tile draws per player (diagnostics): the body's opacity and how many joints show. */
@@ -291,6 +318,8 @@ export class CameraScoring {
     this.phase = phase;
     if (this.el.hidden) return;
     this.layout(phase === 'playing' || phase === 'paused');
+    // A better pose model is switched to only while no beat is being judged (building it holds the tracker up a moment).
+    this.tracker.upgradeOk = phase !== 'playing';
     if (this.running) this.tracker.pump(t);
     if (phase === 'playing') {
       this.openBeats(t);
@@ -463,6 +492,9 @@ export class CameraScoring {
         c.globalAlpha = 1;
         drawWrongParts(c, m, b, off, alpha, cue.cue.pulse);
       }
+      // The hands and feet in the colours of the dancer's wrist / ankle bands (match the colours).
+      c.globalAlpha = 1;
+      drawSideEnds(c, m, b, alpha);
       c.globalAlpha = this.shapes[p].bodyAlpha;
       if (this.players === 2) {
         c.fillStyle = color;

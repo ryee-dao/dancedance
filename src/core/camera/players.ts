@@ -19,13 +19,21 @@
  *   the frame stays in until its visibility drops under VIS_KEEP or it is
  *   EDGE_KEEP beyond the edge (it comes in at VIS_MIN / EDGE_MARGIN as before).
  *
- * The raw bodies (`current`) are what scoring samples: only their slots are
- * steadied, never their positions or joints.
+ * - Left / right: a reading the tracker labelled mirror-wise for a moment
+ *   (poseFilter.ts BodyGuard) gets its sides put back, for scoring and the
+ *   drawn shape alike.
+ * - The steadied copy's positions also go through a One-Euro filter
+ *   (poseFilter.ts JointFilter): a held pose doesn't shiver.
+ *
+ * The raw bodies (`current`) are what scoring samples: apart from the
+ * left / right fix only their slots are steadied, never their positions or
+ * joints.
  *
  * Pure TypeScript (no DOM). Times in ms.
  */
 
 import { BJ, NUM_BODY_JOINTS, EDGE_MARGIN, VIS_MIN, bodyCenterX, copyBody, createBody, type Body2D } from './body';
+import { BodyGuard, FLIP_HOLD_MS, JointFilter, type TrackedBody } from './poseFilter';
 
 /** A person not seen for this long is gone (their slot is free again). */
 export const LOST_MS = 500;
@@ -47,10 +55,14 @@ export const EDGE_KEEP = 0.03;
 export interface Track {
   /** Unique per person tracked (a new number when someone is lost and found again). */
   readonly id: number;
-  /** The last detection, as the tracker gave it. */
+  /** The last detection, as the tracker gave it (with a left / right swap put back). */
   readonly body: Body2D;
-  /** The same with steadied joints (`ok` with hysteresis). */
+  /** The same with steadied joints (`ok` with hysteresis) and filtered positions. */
   readonly steady: Body2D;
+  /** Puts back the tracker's left / right swaps. */
+  readonly guard: BodyGuard;
+  /** Smooths the steadied positions. */
+  readonly filter: JointFilter;
   /** Eased visibility per joint. */
   readonly vis: Float64Array;
   cx: number;
@@ -120,7 +132,7 @@ export class PlayerTracker {
     const anySlotted = this.tracks.some((t) => t.slot >= 0);
     for (let i = 0; i < people.length; i++) {
       if (matched.has(i)) continue;
-      const t: Track = { id: this.nextId++, body: createBody(), steady: createBody(), vis: new Float64Array(NUM_BODY_JOINTS), cx: cxs[i], seenAt: now, hits: 0, slot: -1, inResult: false };
+      const t: Track = { id: this.nextId++, body: createBody(), steady: createBody(), guard: new BodyGuard(), filter: new JointFilter(), vis: new Float64Array(NUM_BODY_JOINTS), cx: cxs[i], seenAt: now, hits: 0, slot: -1, inResult: false };
       this.tracks.push(t);
       this.see(t, people[i], cxs[i], now, Infinity);
     }
@@ -184,13 +196,16 @@ export class PlayerTracker {
     const was = this.wasOk;
     was.set(t.steady.ok);
     copyBody(b, t.body);
-    copyBody(b, t.steady);
+    t.guard.step(t.body, now, this.hold(FLIP_HOLD_MS), (b as TrackedBody).world);
+    const body = t.body;
+    copyBody(body, t.steady);
     const k = Number.isFinite(dt) ? 1 - Math.exp(-dt / VIS_TAU_MS) : 1;
     for (let j = 0; j < NUM_BODY_JOINTS; j++) {
-      t.vis[j] = first ? b.vis[j] : t.vis[j] + (b.vis[j] - t.vis[j]) * k;
-      t.steady.ok[j] = steadyJointOk(!first && was[j] === 1, t.vis[j], b.inside[j]) ? 1 : 0;
+      t.vis[j] = first ? body.vis[j] : t.vis[j] + (body.vis[j] - t.vis[j]) * k;
+      t.steady.ok[j] = steadyJointOk(!first && was[j] === 1, t.vis[j], body.inside[j]) ? 1 : 0;
     }
     t.steady.ok[BJ.NECK] = t.steady.ok[BJ.SH_R] & t.steady.ok[BJ.SH_L];
+    t.filter.step(t.steady, now);
     t.cx = cx;
     t.seenAt = now;
     t.hits++;

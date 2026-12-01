@@ -11,6 +11,9 @@
 
 import { bodyFromLandmarks, NUM_LANDMARKS, type Body2D, type Landmark } from '../../core/camera/body';
 import { REPLY_TIMEOUT_MS } from '../../core/camera/health';
+import type { TrackedBody } from '../../core/camera/poseFilter';
+import { TierPicker, networkCap, parseTier, tierIndex, type Tier } from '../../core/camera/tierPicker';
+import { store } from '../../store';
 import { cameraSupported } from './support';
 
 export type CameraFailure = 'unsupported' | 'denied' | 'no-camera' | 'busy' | 'model';
@@ -52,6 +55,21 @@ const FRAME_W = 320;
 /** The model loads within this, or the tracker counts as failed. */
 const MODEL_TIMEOUT_MS = 60_000;
 
+type WorkerMsg = { type: string; delegate?: string; message?: string; tier?: string; n?: number; data?: Float32Array; world?: Float32Array; ms?: number; error?: string; rebuilds?: number };
+
+/** A worker with another model, being built while the current one tracks, then tried beside it. */
+interface NextWorker {
+  w: Worker;
+  tier: Tier;
+  ready: boolean;
+  busy: boolean;
+  sentAt: number;
+  tries: number;
+  timer: ReturnType<typeof setTimeout>;
+}
+/** A new model takes over once it finds the people the current one does, or after this many frames side by side. */
+const SWAP_TRIES = 15;
+
 export interface TrackResult {
   /** The tag given to pump() for the frame (the song time it was taken at). */
   tag: number;
@@ -92,6 +110,26 @@ export class PoseTracker {
   private fpsN = 0;
   private fpsAt = 0;
   onResult: ((r: TrackResult) => void) | null = null;
+  /**
+   * Which pose model: 'auto' (core/camera/tierPicker.ts measures this device and picks; the choice is
+   * remembered per device) or a fixed tier. Set before start().
+   */
+  tierMode: 'auto' | Tier = 'auto';
+  /** A step up to a better model may happen now (the owner says no while a song plays: a new model takes a moment to build). */
+  upgradeOk = true;
+  /** The model running now. */
+  tier: Tier = 'lite';
+  /** The model being switched to, if any. */
+  switching: Tier | null = null;
+  /** The model's time per frame, eased (ms; diagnostics). */
+  inferMs = NaN;
+  /** Model changes this session, latest last (diagnostics): 'up full 4.2s', 'down lite 31.0s', 'failed full ...'. */
+  readonly tierLog: string[] = [];
+  private picker: TierPicker | null = null;
+  private next: NextWorker | null = null;
+  /** People in the current model's latest result. */
+  private lastN = 0;
+  private bornAt = performance.now();
 
   /** Load the tracker (once) and turn the camera on. Rejects with a CameraError. */
   async start(players: 1 | 2): Promise<void> {
@@ -150,6 +188,8 @@ export class PoseTracker {
       throw err instanceof CameraError ? err : new CameraError('model', String(err));
     }
     if (my !== this.gen) throw new CameraError('busy', 'stopped');
+    // (A fresh camera: measure afresh.)
+    this.picker?.restart(performance.now());
   }
 
   /** The camera is on and the tracker loaded. */
@@ -176,6 +216,7 @@ export class PoseTracker {
     this.worker?.terminate();
     this.worker = null;
     this.ready = null;
+    this.dropNext();
     this.onResult = null;
   }
 
@@ -205,9 +246,25 @@ export class PoseTracker {
     this.fresh = !('requestVideoFrameCallback' in v);
     this.busy = true;
     this.pendingTag = tag;
-    const my = this.gen;
     const fw = Math.min(FRAME_W, v.videoWidth);
     const fh = Math.round((fw * v.videoHeight) / v.videoWidth);
+    this.send(w, v, fw, fh, now, () => {
+      this.busy = false;
+    });
+    // A model being switched to sees the same frames, until it takes over.
+    const nx = this.next;
+    if (nx && nx.ready && !nx.busy) {
+      nx.busy = true;
+      nx.sentAt = now;
+      this.send(nx.w, v, fw, fh, now, () => {
+        nx.busy = false;
+      });
+    }
+  }
+
+  /** Hand the video's current frame to worker `w` (`failed` if it couldn't be). */
+  private send(w: Worker, v: HTMLVideoElement, fw: number, fh: number, now: number, failed: () => void): void {
+    const my = this.gen;
     // Where the browser has VideoFrame: hand the frame over as it is (no copy on this thread) and let the
     // worker scale it. Scaling here with createImageBitmap takes ~1 ms of the page's frame (3-4 ms on a slow CPU).
     if (this.videoFrames) {
@@ -221,16 +278,14 @@ export class PoseTracker {
     }
     createImageBitmap(v, { resizeWidth: fw, resizeHeight: fh, resizeQuality: 'low' }).then(
       (bm) => {
-        if (my !== this.gen || !this.worker) {
+        if (my !== this.gen || (w !== this.worker && w !== this.next?.w)) {
           bm.close();
-          this.busy = false;
+          failed();
           return;
         }
-        this.worker.postMessage({ type: 'frame', bitmap: bm, ts: now }, [bm]);
+        w.postMessage({ type: 'frame', bitmap: bm, ts: now }, [bm]);
       },
-      () => {
-        this.busy = false;
-      },
+      failed,
     );
   }
 
@@ -239,6 +294,9 @@ export class PoseTracker {
       if (players !== this.numPoses) {
         this.numPoses = players;
         this.worker?.postMessage({ type: 'poses', numPoses: players });
+        this.next?.w.postMessage({ type: 'poses', numPoses: players });
+        // Two players cost more: measure the mode actually played.
+        this.picker?.restart(performance.now());
       }
       return this.ready;
     }
@@ -252,30 +310,16 @@ export class PoseTracker {
         reject(new CameraError('model', e.message));
       };
       w.onmessage = (e: MessageEvent) => {
-        const m = e.data as { type: string; delegate?: string; message?: string; n?: number; data?: Float32Array; error?: string; rebuilds?: number };
+        const m = e.data as WorkerMsg;
         if (m.type === 'ready') {
           clearTimeout(timer);
+          this.tier = parseTier(m.tier) ?? 'lite';
+          this.picker = new TierPicker(this.tier, this.cap(), performance.now(), m.delegate === 'CPU' ? 'CPU' : 'GPU');
           resolve(m.delegate ?? 'CPU');
         } else if (m.type === 'error') {
           clearTimeout(timer);
           reject(new CameraError('model', m.message));
-        } else if (m.type === 'result') {
-          this.busy = false;
-          this.countFps();
-          if (m.error) {
-            if (!this.errors) console.warn('Pose tracker error', m.error);
-            this.errors++;
-            this.lastError = m.error;
-          }
-          if (m.rebuilds !== undefined && m.rebuilds > this.rebuilds) {
-            console.warn('Pose tracker rebuilt after repeated errors', m.error);
-            this.rebuilds = m.rebuilds;
-          }
-          const v = this.video;
-          if (!v || !this.onResult) return;
-          const aspect = v.videoWidth / Math.max(1, v.videoHeight) || 4 / 3;
-          this.onResult({ tag: this.pendingTag, people: peopleOf(m.n ?? 0, m.data ?? new Float32Array(0), aspect), aspect });
-        }
+        } else this.onMain(m);
       };
     });
     // A failed load can be tried again next song.
@@ -286,8 +330,137 @@ export class PoseTracker {
         this.ready = null;
       }
     });
-    w.postMessage({ type: 'init', numPoses: players });
+    w.postMessage({ type: 'init', numPoses: players, tier: this.startTier() });
     return this.ready;
+  }
+
+  /** A result from the current worker. */
+  private onMain(m: WorkerMsg): void {
+    if (m.type !== 'result') return;
+    this.busy = false;
+    this.countFps();
+    this.lastN = m.n ?? 0;
+    if (typeof m.ms === 'number' && Number.isFinite(m.ms)) this.measured(m.ms);
+    if (m.error) {
+      if (!this.errors) console.warn('Pose tracker error', m.error);
+      this.errors++;
+      this.lastError = m.error;
+    }
+    if (m.rebuilds !== undefined && m.rebuilds > this.rebuilds) {
+      console.warn('Pose tracker rebuilt after repeated errors', m.error);
+      this.rebuilds = m.rebuilds;
+    }
+    const v = this.video;
+    if (!v || !this.onResult) return;
+    const aspect = v.videoWidth / Math.max(1, v.videoHeight) || 4 / 3;
+    this.onResult({ tag: this.pendingTag, people: peopleOf(m.n ?? 0, m.data ?? new Float32Array(0), aspect, m.world), aspect });
+  }
+
+  /** Start a worker with model `tier` beside the current one (it takes over once it tracks). */
+  private startNext(tier: Tier): void {
+    this.dropNext();
+    this.switching = tier;
+    const w = new Worker(new URL('../../workers/pose.worker.ts', import.meta.url), { type: 'module' });
+    const nx: NextWorker = { w, tier, ready: false, busy: false, sentAt: 0, tries: 0, timer: setTimeout(() => fail('timeout'), MODEL_TIMEOUT_MS) };
+    const fail = (why: string) => {
+      if (this.next !== nx) return;
+      this.dropNext();
+      this.onTier(tier, false, why);
+    };
+    w.onerror = (e) => fail(e.message || 'worker error');
+    w.onmessage = (e: MessageEvent) => {
+      const m = e.data as WorkerMsg;
+      if (this.next !== nx) return;
+      if (m.type === 'ready') {
+        clearTimeout(nx.timer);
+        nx.ready = true;
+      } else if (m.type === 'error') fail(m.message ?? 'error');
+      else if (m.type === 'result') {
+        nx.busy = false;
+        if (m.error) return;
+        nx.tries++;
+        // It sees the people the current model does (or has had its chance): it takes over.
+        if ((m.n ?? 0) >= this.lastN || nx.tries >= SWAP_TRIES) this.promote(nx);
+      }
+    };
+    this.next = nx;
+    // strict: a model that can't be had is a failure here, not a quiet lite.
+    w.postMessage({ type: 'init', numPoses: this.numPoses, tier, strict: true });
+  }
+
+  private promote(nx: NextWorker): void {
+    const old = this.worker;
+    this.next = null;
+    this.worker = nx.w;
+    nx.w.onmessage = (e: MessageEvent) => {
+      if (this.worker === nx.w) this.onMain(e.data as WorkerMsg);
+    };
+    nx.w.onerror = null;
+    old?.terminate();
+    // (The old worker's frame in flight is gone with it.)
+    this.busy = false;
+    this.onTier(nx.tier, true);
+  }
+
+  private dropNext(): void {
+    const nx = this.next;
+    if (!nx) return;
+    this.next = null;
+    clearTimeout(nx.timer);
+    nx.w.terminate();
+    this.switching = null;
+  }
+
+  /** The highest model allowed: a fixed choice, or what the network allows downloading. */
+  private cap(): Tier {
+    if (this.tierMode !== 'auto') return this.tierMode;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const remembered = parseTier(store.cameraTier());
+    const net = networkCap(conn);
+    // (A model this device already settled on was downloaded before.)
+    return remembered && tierIndex(remembered) > tierIndex(net) ? remembered : net;
+  }
+
+  /** The model to start on: never one that delays the start beyond what this device has used before. */
+  private startTier(): Tier {
+    if (this.tierMode !== 'auto') return this.tierMode;
+    const remembered = parseTier(store.cameraTier()) ?? 'lite';
+    return tierIndex(remembered) <= tierIndex(this.cap()) ? remembered : 'lite';
+  }
+
+  /** The model's time for a frame came back: measure, and change model when the picker says so. */
+  private measured(ms: number): void {
+    const now = performance.now();
+    this.inferMs = Number.isFinite(this.inferMs) ? this.inferMs + (ms - this.inferMs) * 0.1 : ms;
+    const p = this.picker;
+    if (!p || this.switching) return;
+    p.sample(now, ms, this.frameMs, this.slow);
+    const want = this.tierMode === 'auto' ? p.want(now) : this.tierMode;
+    if (this.tierMode === 'auto' && p.settled && want === this.tier && store.cameraTier() !== this.tier) store.setCameraTier(this.tier);
+    if (want === this.tier) return;
+    const up = tierIndex(want) > tierIndex(this.tier);
+    if (up && !this.upgradeOk) return;
+    this.startNext(want);
+  }
+
+  /** The model changed (ok: the new worker took over) or couldn't. */
+  private onTier(tier: Tier, ok: boolean, message?: string): void {
+    const now = performance.now();
+    const at = ((now - this.bornAt) / 1000).toFixed(1) + 's';
+    this.switching = null;
+    if (ok) {
+      const down = tierIndex(tier) < tierIndex(this.tier);
+      this.tierLog.push(`${down ? 'down' : 'up'} ${tier} ${at}`);
+      this.tier = tier;
+      this.picker?.switched(tier, now);
+      // A step down is remembered at once (a busy machine shouldn't start on the dearer model next time); a step up once it has held a window.
+      if (down && this.tierMode === 'auto') store.setCameraTier(tier);
+    } else {
+      console.warn('Pose model change failed; staying on', this.tier, message);
+      this.tierLog.push(`failed ${tier} ${at}`);
+      this.picker?.failed(tier, now);
+    }
+    if (this.tierLog.length > 8) this.tierLog.shift();
   }
 
   private countFps(): void {
@@ -301,9 +474,9 @@ export class PoseTracker {
   }
 }
 
-/** The worker's flat result -> one Body2D per person. */
-export function peopleOf(n: number, data: Float32Array, aspect: number): Body2D[] {
-  const out: Body2D[] = [];
+/** The worker's flat result -> one Body2D per person (with the tracker's 3D estimate, `world`, when it sent one). */
+export function peopleOf(n: number, data: Float32Array, aspect: number, world?: Float32Array): TrackedBody[] {
+  const out: TrackedBody[] = [];
   const lm: Landmark[] = Array.from({ length: NUM_LANDMARKS }, () => ({ x: 0, y: 0, visibility: 0 }));
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < NUM_LANDMARKS; k++) {
@@ -312,7 +485,10 @@ export function peopleOf(n: number, data: Float32Array, aspect: number): Body2D[
       lm[k].y = data[o + 1];
       lm[k].visibility = data[o + 2];
     }
-    out.push(bodyFromLandmarks(lm, aspect));
+    const b: TrackedBody = bodyFromLandmarks(lm, aspect);
+    const w = NUM_LANDMARKS * 3;
+    if (world && world.length >= (i + 1) * w) b.world = world.slice(i * w, (i + 1) * w);
+    out.push(b);
   }
   return out;
 }

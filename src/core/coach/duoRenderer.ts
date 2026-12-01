@@ -14,6 +14,7 @@
 import { DUO_HOME } from '../choreo/duoMoves';
 import { FAR_SCALE_DUO, cameraLayout, type CameraLayout, type CameraReserve } from './cameraLayout';
 import { drawPartCue } from './cueDraw';
+import { drawSideMarks } from './sideMarks';
 import { cueColor, type CoachCue } from '../camera/cue';
 import { DirtyRects, MAX_SLOTS, makeLayer } from './dirty';
 import { CARD_GAP, COLORS, FigurePainter, SPRITE_BUDGET, TEXT_ASCENT, TEXT_DESCENT, dotsWidth, fitText, lineStep, textFloor, twoLines, type StageQuality } from './renderer';
@@ -392,6 +393,8 @@ export class DuoRenderer2D implements PieceArtist {
         drawPartCue(c, fig, cue, L.scale * k);
         c.globalAlpha = 1;
       }
+      // While camera scoring is on: the side bands at wrists and ankles (sideMarks.ts).
+      if (this.camera) drawSideMarks(c, fig, sk, L.scale * k);
     }
     if (scene.hook) drawHook(c, order[0] === 1 ? this.fig1 : this.fig2, order[0] === 1 ? sk1 : sk2, scene.hook);
     if (scene.prop === 'rope') {

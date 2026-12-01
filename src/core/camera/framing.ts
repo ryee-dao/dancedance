@@ -7,6 +7,12 @@
  * the knees in, the lower legs the camera can't see are left out of the score
  * (score.ts), and the advice suggests stepping back without holding anyone up.
  *
+ * When the body is cut at only one end of the picture and there is room at
+ * the other (a laptop on a low table, its camera looking at the player's
+ * legs), the advice is to tilt the camera rather than step back. Hands may
+ * leave the picture while dancing (score.ts follows a limb past the edge),
+ * but the get-ready check still wants them in.
+ *
  * Pure TypeScript (no DOM).
  */
 
@@ -34,34 +40,51 @@ export interface FrameCheck {
   full: boolean;
   /** Parts out of the frame (in PARTS order). */
   missing: BodyPart[];
+  /** Free picture above the top of the head (and raised hands), frame heights; NaN when the head isn't seen. */
+  topRoom: number;
+  /** Free picture below the feet, frame heights; NaN when the feet aren't seen. */
+  bottomRoom: number;
 }
 
+/** Room (frame heights) at one end of the picture that makes tilting the camera the advice for a body cut at the other. */
+export const TILT_ROOM = 0.15;
+/** A head reaches this many head radii above the nose. */
+const HEAD_TOP = 1.5;
+
 export function checkFrame(b: Body2D | null): FrameCheck {
-  if (!b) return { seen: false, ok: false, full: false, missing: [] };
+  if (!b) return { seen: false, ok: false, full: false, missing: [], topRoom: NaN, bottomRoom: NaN };
   const missing: BodyPart[] = [];
   for (const [name, joints] of PARTS) if (joints.some((j) => !b.ok[j])) missing.push(name);
   let any = false;
   for (let j = 0; j < NUM_BODY_JOINTS; j++) if (b.ok[j]) any = true;
   const ok = missing.every((p) => p === 'feet');
-  return { seen: any, ok, full: missing.length === 0, missing };
+  // (Body2D y is up from the picture's bottom edge, in frame heights.)
+  let top = -Infinity;
+  for (let j = 0; j < NUM_BODY_JOINTS; j++) if (b.ok[j]) top = Math.max(top, b.y[j]);
+  const topRoom = b.ok[BJ.HEAD] ? 1 - Math.max(top, b.y[BJ.HEAD] + HEAD_TOP * b.headR) : NaN;
+  const bottomRoom = b.ok[BJ.AN_R] && b.ok[BJ.AN_L] ? Math.min(b.y[BJ.AN_R], b.y[BJ.AN_L]) : NaN;
+  return { seen: any, ok, full: missing.length === 0, missing, topRoom, bottomRoom };
 }
 
 /** The advice for a player who is in down to the knees (not a blocker). */
 export const KNEES_IN_ADVICE = 'Knees are in. Step back a little more to count your feet too';
+/** ...with room above the head: tilting the camera down brings the feet in. */
+export const KNEES_IN_TILT_ADVICE = 'Knees are in. Tilt the camera down a little (or step back) to count your feet too';
 
 /** What one player should do, or null when they are fully in the frame (a hint, not a blocker, when only the feet are out). */
 export function frameAdvice(c: FrameCheck): string | null {
   if (c.full) return null;
-  if (c.ok) return KNEES_IN_ADVICE;
+  const roomAbove = c.topRoom >= TILT_ROOM, roomBelow = c.bottomRoom >= TILT_ROOM;
+  if (c.ok) return roomAbove ? KNEES_IN_TILT_ADVICE : KNEES_IN_ADVICE;
   if (!c.seen) return 'Step in front of the camera';
   const m = new Set(c.missing);
   const top = m.has('head') || m.has('shoulders');
   const bottom = m.has('knees') || m.has('hips');
   if (top && bottom) return 'Step back so your whole body is in the frame';
   if (bottom) {
-    return `Step back: ${m.has('hips') ? 'your legs are' : 'your knees are'} out of the frame`;
+    return `${roomAbove ? 'Tilt the camera down a little' : 'Step back'}: ${m.has('hips') ? 'your legs are' : 'your knees are'} out of the frame`;
   }
-  if (top) return 'Step back: your head is out of the frame';
+  if (top) return `${roomBelow ? 'Tilt the camera up a little' : 'Step back'}: your head is out of the frame`;
   const hands = c.missing.filter((p) => p === 'right hand' || p === 'left hand');
   if (hands.length === 2) return 'Step back: your hands are out of the frame';
   return `Move toward the middle: your ${hands[0]} is out of the frame`;
