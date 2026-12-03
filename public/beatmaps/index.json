@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-03T03:20:14.353Z",
+  "generatedAt": "2026-12-03T03:23:20.070Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -26,6 +26,7 @@
     "AMNNqQpU-i4",
     "BerNfXSuvJ0",
     "BvJSig2WhnY",
+    "Cxv-h62XLAM",
     "D8j5Fm94_CE",
     "DlSsIKn3HTU",
     "EQzXwcZS-FU",
@@ -94,6 +95,7 @@
     "g9j5UzxEhEM",
     "gx7GyiDZQms",
     "hCLkVrp_4CE",
+    "hUDlxAtC6mc",
     "hZvFGEE26vE",
     "hn6lonvIRsI",
     "hyzGXmPQzEg",
@@ -794,6 +796,34 @@
         "synth-pop"
       ],
       "previewTried": "2026-12-01T00:56:15.183Z"
+    },
+    "Cxv-h62XLAM": {
+      "bpm": 123,
+      "duration": 244,
+      "genre": "Pop",
+      "genres": [
+        "electropop",
+        "dance-pop",
+        "pop",
+        "dance",
+        "reggae",
+        "europop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "reggae fusion",
+        "hip hop",
+        "europop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/81/f8/de81f869-d860-19e5-7ab9-0a2cac9bec39/mzaf_12520808623023470224.plus.aac.p.m4a"
     },
     "D8j5Fm94_CE": {
       "bpm": 104,
@@ -2600,6 +2630,33 @@
         "funktronica"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9d/9f/56/9d9f566f-abf6-5f10-bcdb-09e14dcace42/mzaf_10277018989080903908.plus.aac.p.m4a"
+    },
+    "hUDlxAtC6mc": {
+      "bpm": 112.6,
+      "duration": 167,
+      "genre": "Pop",
+      "genres": [
+        "sunshine pop",
+        "psychedelic pop",
+        "folk rock",
+        "soft rock",
+        "pop",
+        "pop rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "folk rock",
+        "sunshine pop",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/30/9a/21309af6-0458-39c9-f420-22bb0f0ac11b/mzaf_5048935370131739463.plus.aac.p.m4a"
     },
     "hZvFGEE26vE": {
       "bpm": 94,
