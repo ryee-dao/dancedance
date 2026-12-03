@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T01:07:27.262Z",
+  "updatedAt": "2026-12-03T03:17:51.950Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1045,6 +1045,35 @@
         "hip hop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/c2/1c/0fc21c64-5dfb-05fa-fd2a-b8ac0656209b/mzaf_14568541232301132557.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "hZvFGEE26vE",
+      "title": "Cardiac Arrest",
+      "artist": "Bad Suns",
+      "addedAt": "2026-12-03T03:17:12.359Z",
+      "durationSec": 182,
+      "hasMap": true,
+      "note": "music-video",
+      "genre": "Alternative",
+      "genres": [
+        "alternative rock",
+        "pop rock",
+        "alternative",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "alternative rock",
+        "indie rock",
+        "dream pop",
+        "alternative"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/30/43/1d3043c8-a220-b2ec-2e0a-f9fe32c22df1/mzaf_16604324329382857649.plus.aac.p.m4a"
     }
   ]
 }

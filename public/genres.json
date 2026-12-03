@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T07:21:49.111Z",
+  "updatedAt": "2026-12-03T03:17:51.950Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -1716,6 +1716,196 @@
             "Pop"
           ],
           "ref": "artist/217039 (Backstreet Boys)"
+        }
+      }
+    },
+    "bad suns - cardiac arrest": {
+      "artist": "Bad Suns",
+      "title": "Cardiac Arrest",
+      "videoIds": [
+        "hZvFGEE26vE"
+      ],
+      "genres": [
+        "alternative rock",
+        "pop rock",
+        "alternative",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "alternative rock",
+        "indie rock",
+        "dream pop",
+        "alternative"
+      ],
+      "moods": [
+        "fun"
+      ],
+      "complete": true,
+      "at": "2026-12-03T03:17:48.387Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
+          "at": "2026-12-03T03:17:14.530Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no song item by this artist",
+          "at": "2026-12-03T03:17:14.683Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "alternative rock",
+            "rock",
+            "american",
+            "american rock",
+            "pop/rock"
+          ],
+          "counts": [
+            4,
+            2,
+            1,
+            1,
+            1
+          ],
+          "ref": "recording/dc60b4bc-3abd-4667-ac10-637e399555ad,520a4487-3e09-4b91-af51-22ec06f20fd0",
+          "at": "2026-12-03T03:17:44.697Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "found",
+          "genres": [
+            "Alternative Rock"
+          ],
+          "moods": [
+            "Fun"
+          ],
+          "ref": "track/34050556",
+          "at": "2026-12-03T03:17:12.514Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "stored",
+          "at": "2026-12-03T03:17:12.361Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-03T03:17:12.361Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "indie rock",
+            "pop/rock",
+            "rock"
+          ],
+          "counts": [
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/6a79d124-2fca-41c9-a1ca-62d2bfa12d60 (Transpose; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "6a79d124-2fca-41c9-a1ca-62d2bfa12d60",
+            "album": "Transpose"
+          },
+          "at": "2026-12-03T03:17:45.948Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "none",
+          "reason": "no article about the album Transpose",
+          "at": "2026-12-03T03:17:46.010Z"
+        },
+        "wikidata-album": {
+          "status": "none",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-03T03:17:46.010Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-03T03:17:45.948Z"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "collection/1715014170 (Language & Perspective)",
+          "links": {
+            "album": "Language & Perspective"
+          },
+          "at": "2026-12-03T03:17:15.498Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "alternative rock",
+            "indie rock"
+          ],
+          "counts": [
+            1,
+            1
+          ],
+          "ref": "artist/95015b4c-1aef-4e28-9d36-c9546c194f0c (Bad Suns; credited on the song)",
+          "links": {
+            "mbArtist": "95015b4c-1aef-4e28-9d36-c9546c194f0c",
+            "wikidata": "Q17514497"
+          },
+          "at": "2026-12-03T03:17:47.281Z"
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "genres": [
+            "Alternative rock",
+            "indie rock",
+            "dream pop",
+            "post-punk"
+          ],
+          "ref": "Bad Suns",
+          "links": {
+            "wikidata": "Q17514497"
+          },
+          "at": "2026-12-03T03:17:47.406Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "indie rock"
+          ],
+          "ref": "Q17514497",
+          "at": "2026-12-03T03:17:48.387Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Alternative Rock",
+            "Rock/Pop"
+          ],
+          "ref": "artist/132040",
+          "at": "2026-12-03T03:17:14.778Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "artist/623897863 (Bad Suns)",
+          "at": "2026-12-03T03:17:15.498Z"
         }
       }
     },

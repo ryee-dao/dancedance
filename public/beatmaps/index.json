@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-01T01:07:27.262Z",
+  "generatedAt": "2026-12-03T03:17:51.950Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -93,6 +93,7 @@
     "g9j5UzxEhEM",
     "gx7GyiDZQms",
     "hCLkVrp_4CE",
+    "hZvFGEE26vE",
     "hn6lonvIRsI",
     "hyzGXmPQzEg",
     "iFaKc8Bvk4Y",
@@ -2574,6 +2575,30 @@
         "funktronica"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9d/9f/56/9d9f566f-abf6-5f10-bcdb-09e14dcace42/mzaf_10277018989080903908.plus.aac.p.m4a"
+    },
+    "hZvFGEE26vE": {
+      "bpm": 94,
+      "duration": 194,
+      "genre": "Alternative",
+      "genres": [
+        "alternative rock",
+        "pop rock",
+        "alternative",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "alternative rock",
+        "indie rock",
+        "dream pop",
+        "alternative"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/30/43/1d3043c8-a220-b2ec-2e0a-f9fe32c22df1/mzaf_16604324329382857649.plus.aac.p.m4a"
     },
     "hn6lonvIRsI": {
       "bpm": 130,
