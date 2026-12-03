@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:29:23.236Z",
+  "updatedAt": "2026-12-03T03:43:26.973Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1196,6 +1196,25 @@
         "country"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "RMrd0tgb4Ys",
+      "title": "DR4IN (slowed)",
+      "artist": "lagoyo",
+      "addedAt": "2026-12-03T03:42:44.436Z",
+      "durationSec": 142,
+      "hasMap": true,
+      "genre": "Electronic",
+      "genres": [
+        "electronic"
+      ],
+      "genreLevels": [
+        "song"
+      ],
+      "artistGenres": [
+        "dance"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/10/ad/a810adc3-f8e0-b940-d943-1a5b17b0b4a9/mzaf_16794188231684112353.plus.aac.p.m4a"
     }
   ]
 }
