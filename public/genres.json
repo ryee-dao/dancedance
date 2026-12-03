@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:49:12.305Z",
+  "updatedAt": "2026-12-03T05:41:48.869Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:49:06.063Z",
+      "at": "2026-12-03T05:41:46.140Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:49:06.063Z",
+          "at": "2026-12-03T05:41:46.140Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20452,47 +20452,48 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:49:08.689Z",
+      "at": "2026-12-03T05:41:48.825Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Championships (album): not a song article (album: studio); And Justice for None: not a song article (album: studio))",
           "at": "2026-12-03T03:48:18.551Z",
+          "reason": "no article about this song (Championships (album): not a song article (album: studio); And Justice for None: not a song article (album: studio))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no song item by this artist",
           "at": "2026-12-03T03:48:19.599Z",
+          "reason": "no song item by this artist",
           "v": 2
         },
         "musicbrainz": {
           "status": "none",
-          "reason": "0 single(s) and 2 recording(s) found, none tagged",
           "at": "2026-12-03T03:48:33.512Z",
+          "reason": "0 single(s) and 2 recording(s) found, none tagged",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-03T03:48:17.265Z",
           "reason": "the track has no genre",
-          "ref": "track/35100142",
-          "at": "2026-12-03T03:48:17.265Z"
+          "ref": "track/35100142"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-03T03:48:17.053Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "stored",
-          "at": "2026-12-03T03:48:17.053Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-03T03:48:17.053Z"
+          "at": "2026-12-03T03:48:17.053Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-03T03:48:34.927Z",
           "genres": [
             "hip hop",
             "pop"
@@ -20508,11 +20509,11 @@
             "discogsMaster": "1487139",
             "wikidata": "Q59814985"
           },
-          "at": "2026-12-03T03:48:34.927Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-03T03:48:35.263Z",
           "genres": [
             "Hip-hop",
             "trap"
@@ -20520,35 +20521,35 @@
           "ref": "Championships (album)",
           "links": {
             "wikidata": "Q59814985"
-          },
-          "at": "2026-12-03T03:48:35.263Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-03T03:48:36.204Z",
           "genres": [
             "hip-hop"
           ],
-          "ref": "Q59814985",
-          "at": "2026-12-03T03:48:36.204Z"
+          "ref": "Q59814985"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:49:08.689Z",
+          "at": "2026-12-03T05:41:48.825Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-03T03:48:20.290Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
           "ref": "collection/1445101949 (Championships)",
           "links": {
             "album": "Championships"
-          },
-          "at": "2026-12-03T03:48:20.290Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-03T03:48:36.392Z",
           "genres": [
             "hip hop",
             "trap",
@@ -20571,20 +20572,20 @@
           "links": {
             "mbArtist": "31bcadcc-e1da-4cad-bec8-2f4f1d41b095",
             "wikidata": "Q1897911"
-          },
-          "at": "2026-12-03T03:48:36.392Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-03T03:48:37.525Z",
           "reason": "the artist article lists no genre",
           "ref": "Meek Mill",
           "links": {
             "wikidata": "Q1897911"
-          },
-          "at": "2026-12-03T03:48:37.525Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-03T03:49:00.762Z",
           "genres": [
             "East Coast hip-hop",
             "hardcore hip-hop",
@@ -20592,25 +20593,24 @@
             "trap music",
             "hip-hop"
           ],
-          "ref": "Q1897911",
-          "at": "2026-12-03T03:49:00.762Z"
+          "ref": "Q1897911"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-03T03:48:19.511Z",
           "genres": [
             "Hip-Hop",
             "Urban/R&B"
           ],
-          "ref": "artist/113638",
-          "at": "2026-12-03T03:48:19.511Z"
+          "ref": "artist/113638"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-03T03:48:20.290Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "artist/313865761 (Meek Mill)",
-          "at": "2026-12-03T03:48:20.290Z"
+          "ref": "artist/313865761 (Meek Mill)"
         }
       }
     },
@@ -22321,7 +22321,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:49:00.807Z",
+      "at": "2026-12-03T05:41:40.766Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22427,7 +22427,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:49:00.807Z",
+          "at": "2026-12-03T05:41:40.766Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27703,7 +27703,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:49:03.438Z",
+      "at": "2026-12-03T05:41:43.454Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27812,7 +27812,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:49:03.438Z",
+          "at": "2026-12-03T05:41:43.454Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
