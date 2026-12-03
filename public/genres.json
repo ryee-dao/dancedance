@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:23:20.070Z",
+  "updatedAt": "2026-12-03T03:25:19.987Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -21595,7 +21595,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:23:10.319Z",
+      "at": "2026-12-03T03:25:17.270Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21701,7 +21701,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:23:10.319Z",
+          "at": "2026-12-03T03:25:17.270Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -26977,10 +26977,11 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:23:12.991Z",
+      "at": "2026-12-03T03:25:19.960Z",
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-03T03:23:01.339Z",
           "genres": [
             "Electropop",
             "dance-pop"
@@ -26990,20 +26991,20 @@
             "albumArticle": "Tomorrow (Sean Kingston album)",
             "artistArticle": "Sean Kingston"
           },
-          "at": "2026-12-03T03:23:01.339Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-03T03:23:03.590Z",
           "genres": [
             "dance music"
           ],
           "ref": "Q3072779",
-          "at": "2026-12-03T03:23:03.590Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-03T03:23:05.225Z",
           "genres": [
             "fire burning",
             "pop",
@@ -27015,32 +27016,32 @@
             1
           ],
           "ref": "release-group/24b2540f-2b97-4ef8-82c1-9d8da039b3e6",
-          "at": "2026-12-03T03:23:05.225Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-03T03:23:01.388Z",
           "genres": [
             "Reggae"
           ],
-          "ref": "track/33014661",
-          "at": "2026-12-03T03:23:01.388Z"
+          "ref": "track/33014661"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-03T03:23:01.182Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-03T03:23:01.182Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-03T03:23:01.182Z"
+          "at": "2026-12-03T03:23:01.182Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-03T03:23:06.564Z",
           "genres": [
             "pop",
             "dance / electro pop",
@@ -27061,11 +27062,11 @@
             "album": "Tomorrow",
             "discogsMaster": "289060"
           },
-          "at": "2026-12-03T03:23:06.564Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-03T03:23:06.718Z",
           "genres": [
             "Reggae fusion",
             "Europop"
@@ -27073,33 +27074,33 @@
           "ref": "Tomorrow (Sean Kingston album)",
           "links": {
             "wikidata": "Q2605485"
-          },
-          "at": "2026-12-03T03:23:06.718Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-03T03:23:07.948Z",
           "genres": [
             "contemporary R&B"
           ],
-          "ref": "Q2605485",
-          "at": "2026-12-03T03:23:07.948Z"
+          "ref": "Q2605485"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:23:12.991Z",
+          "at": "2026-12-03T03:25:19.960Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-03T03:23:04.327Z",
           "reason": "the release is the song's single",
           "ref": "Fire Burning - Single",
           "links": {
             "album": "Fire Burning - Single"
-          },
-          "at": "2026-12-03T03:23:04.327Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-03T03:23:07.958Z",
           "genres": [
             "pop",
             "r&b",
@@ -27126,11 +27127,11 @@
           "links": {
             "mbArtist": "f7eb3be3-1065-4a53-94d4-e2d0c15c0b33",
             "wikidata": "Q216934"
-          },
-          "at": "2026-12-03T03:23:07.958Z"
+          }
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-03T03:23:09.273Z",
           "genres": [
             "Pop",
             "reggae fusion",
@@ -27140,11 +27141,11 @@
           "ref": "Sean Kingston",
           "links": {
             "wikidata": "Q216934"
-          },
-          "at": "2026-12-03T03:23:09.273Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-03T03:23:10.259Z",
           "genres": [
             "contemporary R&B",
             "reggae fusion",
@@ -27152,25 +27153,24 @@
             "hip-hop",
             "Europop"
           ],
-          "ref": "Q216934",
-          "at": "2026-12-03T03:23:10.259Z"
+          "ref": "Q216934"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-03T03:23:03.646Z",
           "genres": [
             "Reggae",
             "Urban/R&B"
           ],
-          "ref": "artist/114866",
-          "at": "2026-12-03T03:23:03.646Z"
+          "ref": "artist/114866"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-03T03:23:04.327Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/259760619 (Sean Kingston)",
-          "at": "2026-12-03T03:23:04.327Z"
+          "ref": "artist/259760619 (Sean Kingston)"
         }
       }
     },
@@ -29682,6 +29682,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-03T03:22:21.927Z",
           "genres": [
             "Sunshine pop",
             "psychedelic pop",
@@ -29693,47 +29694,47 @@
             "albumArticle": "If You Can Believe Your Eyes and Ears",
             "artistArticle": "the Mamas & the Papas"
           },
-          "at": "2026-12-03T03:22:21.927Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-03T03:22:19.559Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
           "status": "none",
-          "reason": "no recording of this song by this artist",
           "at": "2026-12-03T03:22:21.245Z",
+          "reason": "no recording of this song by this artist",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2026-12-03T03:22:19.646Z"
+          "at": "2026-12-03T03:22:19.646Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-03T03:22:19.339Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-03T03:22:19.339Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-03T03:22:19.339Z"
+          "at": "2026-12-03T03:22:19.339Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
-          "reason": "no recording or album of this song by this artist",
           "at": "2026-12-03T03:22:21.245Z",
+          "reason": "no recording or album of this song by this artist",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-03T03:22:23.032Z",
           "genres": [
             "Folk rock",
             "pop rock",
@@ -29744,43 +29745,43 @@
           "ref": "If You Can Believe Your Eyes and Ears",
           "links": {
             "wikidata": "Q1040127"
-          },
-          "at": "2026-12-03T03:22:23.032Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-03T03:22:24.312Z",
           "genres": [
             "pop rock",
             "sunshine pop",
             "folk rock",
             "psychedelic pop"
           ],
-          "ref": "Q1040127",
-          "at": "2026-12-03T03:22:24.312Z"
+          "ref": "Q1040127"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-03T03:22:21.245Z"
+          "at": "2026-12-03T03:22:21.245Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-03T03:22:22.655Z",
           "genres": [
             "Pop"
           ],
           "ref": "collection/1440795791 (If You Can Believe Your Eyes and Ears)",
           "links": {
             "album": "If You Can Believe Your Eyes and Ears"
-          },
-          "at": "2026-12-03T03:22:22.655Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "none",
-          "reason": "3 artists of this name; the song confirms none",
-          "at": "2026-12-03T03:22:28.786Z"
+          "at": "2026-12-03T03:22:28.786Z",
+          "reason": "3 artists of this name; the song confirms none"
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-03T03:22:28.930Z",
           "genres": [
             "Folk rock",
             "sunshine pop"
@@ -29788,31 +29789,30 @@
           "ref": "The Mamas & the Papas",
           "links": {
             "wikidata": "Q211277"
-          },
-          "at": "2026-12-03T03:22:28.930Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-03T03:22:30.311Z",
           "genres": [
             "folk rock",
             "sunshine pop"
           ],
-          "ref": "Q211277",
-          "at": "2026-12-03T03:22:30.311Z"
+          "ref": "Q211277"
         },
         "theaudiodb-artist": {
           "status": "none",
+          "at": "2026-12-03T03:22:21.918Z",
           "reason": "the artist has no genre",
-          "ref": "artist/179759",
-          "at": "2026-12-03T03:22:21.918Z"
+          "ref": "artist/179759"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-03T03:22:22.655Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/62313 (The Mamas & The Papas)",
-          "at": "2026-12-03T03:22:22.655Z"
+          "ref": "artist/62313 (The Mamas & The Papas)"
         }
       }
     },
