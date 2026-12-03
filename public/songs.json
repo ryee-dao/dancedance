@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:23:20.070Z",
+  "updatedAt": "2026-12-03T03:29:23.236Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1165,6 +1165,37 @@
         "europop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/81/f8/de81f869-d860-19e5-7ab9-0a2cac9bec39/mzaf_12520808623023470224.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "lcOxhH8N3Bo",
+      "title": "Total Eclipse of the Heart",
+      "artist": "Bonnie Tyler",
+      "addedAt": "2026-12-03T03:29:09.503Z",
+      "durationSec": 418,
+      "hasMap": true,
+      "note": "user-video-forced",
+      "genre": "Rock",
+      "genres": [
+        "pop rock",
+        "power pop",
+        "pop",
+        "rock",
+        "adult contemporary"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soft rock",
+        "pop",
+        "country"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:25:19.987Z",
+  "updatedAt": "2026-12-03T03:29:23.236Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -3254,6 +3254,223 @@
             "Hip-Hop/Rap"
           ],
           "ref": "artist/902809133 (Bobby Shmurda)"
+        }
+      }
+    },
+    "bonnie tyler - total eclipse of the heart": {
+      "artist": "Bonnie Tyler",
+      "title": "Total Eclipse of the Heart",
+      "videoIds": [
+        "lcOxhH8N3Bo"
+      ],
+      "genres": [
+        "pop rock",
+        "power pop",
+        "pop",
+        "rock",
+        "adult contemporary"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soft rock",
+        "pop",
+        "country"
+      ],
+      "moods": [
+        "happy"
+      ],
+      "complete": true,
+      "at": "2026-12-03T03:29:16.828Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Pop rock",
+            "power pop"
+          ],
+          "ref": "Total Eclipse of the Heart",
+          "links": {
+            "albumArticle": "Faster Than the Speed of Night",
+            "artistArticle": "Bonnie Tyler"
+          },
+          "at": "2026-12-03T03:29:09.717Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "rock music",
+            "pop music"
+          ],
+          "ref": "Q138410,Q69593608",
+          "at": "2026-12-03T03:29:12.206Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "rock",
+            "classical",
+            "electronic",
+            "europop",
+            "pop rock",
+            "synth-pop"
+          ],
+          "counts": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/713e5bb8-1afd-4230-87f9-f7fa482e1f1f,8308de76-3a20-4637-9d4b-303d6410c80c,eb08be52-996f-4cad-a8a2-273285e56702",
+          "at": "2026-12-03T03:29:11.751Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "moods": [
+            "Happy"
+          ],
+          "ref": "track/32765001",
+          "at": "2026-12-03T03:29:09.758Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Rock"
+          ],
+          "ref": "stored",
+          "at": "2026-12-03T03:29:09.507Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-03T03:29:09.507Z"
+        },
+        "musicbrainz-album": {
+          "status": "none",
+          "reason": "the recordings are on no album or EP",
+          "at": "2026-12-03T03:29:11.751Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Rock"
+          ],
+          "ref": "Faster Than the Speed of Night",
+          "links": {
+            "wikidata": "Q603371"
+          },
+          "at": "2026-12-03T03:29:12.989Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "rock music"
+          ],
+          "ref": "Q603371",
+          "at": "2026-12-03T03:29:15.682Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-03T03:29:11.751Z"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Adult Contemporary"
+          ],
+          "ref": "collection/1504111277 (Faster Than the Speed of Night)",
+          "links": {
+            "album": "Faster Than the Speed of Night"
+          },
+          "at": "2026-12-03T03:29:12.877Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "rock",
+            "pop",
+            "pop rock",
+            "aor",
+            "country rock",
+            "arena rock",
+            "country pop",
+            "female vocals",
+            "soft rock",
+            "wagnerian rock"
+          ],
+          "counts": [
+            6,
+            4,
+            4,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/0aa8294b-6332-4b65-b677-e3a1f8591d3b (Bonnie Tyler; credited on the song)",
+          "links": {
+            "mbArtist": "0aa8294b-6332-4b65-b677-e3a1f8591d3b",
+            "wikidata": "Q156491"
+          },
+          "at": "2026-12-03T03:29:13.225Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Bonnie Tyler",
+          "links": {
+            "wikidata": "Q156491"
+          },
+          "at": "2026-12-03T03:29:14.833Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "pop music",
+            "country music",
+            "soft rock",
+            "pop rock"
+          ],
+          "ref": "Q156491",
+          "at": "2026-12-03T03:29:16.828Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/111588",
+          "at": "2026-12-03T03:29:12.007Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/549450 (Bonnie Tyler)",
+          "at": "2026-12-03T03:29:12.877Z"
         }
       }
     },
@@ -21595,7 +21812,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:25:17.270Z",
+      "at": "2026-12-03T03:29:16.985Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21701,7 +21918,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:25:17.270Z",
+          "at": "2026-12-03T03:29:16.985Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -26977,7 +27194,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:25:19.960Z",
+      "at": "2026-12-03T03:29:19.616Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27086,7 +27303,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:25:19.960Z",
+          "at": "2026-12-03T03:29:19.616Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

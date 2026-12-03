@@ -1,16 +1,6 @@
 {
-  "updatedAt": "2026-12-03T03:25:19.987Z",
+  "updatedAt": "2026-12-03T03:29:23.236Z",
   "requests": {
-    "bonnie tyler - total eclipse of the heart": {
-      "state": "video-mismatch",
-      "artist": "Bonnie Tyler",
-      "title": "Total Eclipse of the Heart",
-      "durationSec": 418,
-      "videoId": "lcOxhH8N3Bo",
-      "message": "This video is 5:34 but the song is 6:58.",
-      "attempts": 2,
-      "lastTried": "2026-12-03T03:25:17.105Z"
-    },
     "nguyen đinh vu neko le flechazowu - lieu thuoc cho trai tim slowed": {
       "state": "not-found",
       "artist": "Nguyễn Đình Vũ, Neko Lê & flechazowu",

@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-03T03:23:20.070Z",
+  "generatedAt": "2026-12-03T03:29:23.236Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -109,6 +109,7 @@
     "jgh8owCuX78",
     "jz7C2W4m26U",
     "k_aQYP8rsgE",
+    "lcOxhH8N3Bo",
     "mgT0N3tMP74",
     "mwL1cohnHNE",
     "niR2qJ3mGEE",
@@ -3013,6 +3014,32 @@
         "dance-pop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/5b/df/065bdfe1-4d16-53c9-f24d-f1ad16983f92/mzaf_15283020811004936626.plus.aac.p.m4a"
+    },
+    "lcOxhH8N3Bo": {
+      "bpm": 132,
+      "duration": 334,
+      "genre": "Rock",
+      "genres": [
+        "pop rock",
+        "power pop",
+        "pop",
+        "rock",
+        "adult contemporary"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soft rock",
+        "pop",
+        "country"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a"
     },
     "mgT0N3tMP74": {
       "bpm": 122,
