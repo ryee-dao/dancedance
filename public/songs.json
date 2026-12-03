@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:17:51.950Z",
+  "updatedAt": "2026-12-03T03:20:14.353Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1074,6 +1074,34 @@
         "alternative"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/30/43/1d3043c8-a220-b2ec-2e0a-f9fe32c22df1/mzaf_16604324329382857649.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "UM3389FUnKo",
+      "title": "Night Changes",
+      "artist": "One Direction",
+      "addedAt": "2026-12-03T03:19:36.325Z",
+      "durationSec": 227,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "pop rock",
+        "pop",
+        "folk pop",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "dance-pop",
+        "teen pop",
+        "power pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/ae/38/f6ae3840-e2c4-ff25-2546-cebe08431326/mzaf_15724118202843096992.plus.aac.p.m4a"
     }
   ]
 }

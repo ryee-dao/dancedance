@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-03T03:17:51.950Z",
+  "generatedAt": "2026-12-03T03:20:14.353Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -58,6 +58,7 @@
     "RwTwd5tAq1U",
     "SRdlnO9gMIY",
     "TIUwLfpufs0",
+    "UM3389FUnKo",
     "UOQlKBlobRY",
     "UfM-nM762ec",
     "V00el7LMHQM",
@@ -1629,6 +1630,30 @@
         "rap rock"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b4/37/77/b43777c1-aa65-2d44-6130-7560392981af/mzaf_10231906724003007738.plus.aac.p.m4a"
+    },
+    "UM3389FUnKo": {
+      "bpm": 120,
+      "duration": 232,
+      "genre": "Pop",
+      "genres": [
+        "pop rock",
+        "pop",
+        "folk pop",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "dance-pop",
+        "teen pop",
+        "power pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/ae/38/f6ae3840-e2c4-ff25-2546-cebe08431326/mzaf_15724118202843096992.plus.aac.p.m4a"
     },
     "UOQlKBlobRY": {
       "bpm": 90.1,

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:17:51.950Z",
+  "updatedAt": "2026-12-03T03:20:14.353Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -1751,18 +1751,19 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
           "at": "2026-12-03T03:17:14.530Z",
+          "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no song item by this artist",
           "at": "2026-12-03T03:17:14.683Z",
+          "reason": "no song item by this artist",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-03T03:17:44.697Z",
           "genres": [
             "alternative rock",
             "rock",
@@ -1778,35 +1779,35 @@
             1
           ],
           "ref": "recording/dc60b4bc-3abd-4667-ac10-637e399555ad,520a4487-3e09-4b91-af51-22ec06f20fd0",
-          "at": "2026-12-03T03:17:44.697Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-03T03:17:12.514Z",
           "genres": [
             "Alternative Rock"
           ],
           "moods": [
             "Fun"
           ],
-          "ref": "track/34050556",
-          "at": "2026-12-03T03:17:12.514Z"
+          "ref": "track/34050556"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-03T03:17:12.361Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "stored",
-          "at": "2026-12-03T03:17:12.361Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-03T03:17:12.361Z"
+          "at": "2026-12-03T03:17:12.361Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-03T03:17:45.948Z",
           "genres": [
             "indie rock",
             "pop/rock",
@@ -1822,37 +1823,37 @@
             "mbReleaseGroup": "6a79d124-2fca-41c9-a1ca-62d2bfa12d60",
             "album": "Transpose"
           },
-          "at": "2026-12-03T03:17:45.948Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no article about the album Transpose",
-          "at": "2026-12-03T03:17:46.010Z"
+          "at": "2026-12-03T03:17:46.010Z",
+          "reason": "no article about the album Transpose"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2026-12-03T03:17:46.010Z"
+          "at": "2026-12-03T03:17:46.010Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-03T03:17:45.948Z"
+          "at": "2026-12-03T03:17:45.948Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-03T03:17:15.498Z",
           "genres": [
             "Alternative"
           ],
           "ref": "collection/1715014170 (Language & Perspective)",
           "links": {
             "album": "Language & Perspective"
-          },
-          "at": "2026-12-03T03:17:15.498Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-03T03:17:47.281Z",
           "genres": [
             "alternative rock",
             "indie rock"
@@ -1865,11 +1866,11 @@
           "links": {
             "mbArtist": "95015b4c-1aef-4e28-9d36-c9546c194f0c",
             "wikidata": "Q17514497"
-          },
-          "at": "2026-12-03T03:17:47.281Z"
+          }
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-03T03:17:47.406Z",
           "genres": [
             "Alternative rock",
             "indie rock",
@@ -1879,33 +1880,32 @@
           "ref": "Bad Suns",
           "links": {
             "wikidata": "Q17514497"
-          },
-          "at": "2026-12-03T03:17:47.406Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-03T03:17:48.387Z",
           "genres": [
             "indie rock"
           ],
-          "ref": "Q17514497",
-          "at": "2026-12-03T03:17:48.387Z"
+          "ref": "Q17514497"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-03T03:17:14.778Z",
           "genres": [
             "Alternative Rock",
             "Rock/Pop"
           ],
-          "ref": "artist/132040",
-          "at": "2026-12-03T03:17:14.778Z"
+          "ref": "artist/132040"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-03T03:17:15.498Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "artist/623897863 (Bad Suns)",
-          "at": "2026-12-03T03:17:15.498Z"
+          "ref": "artist/623897863 (Bad Suns)"
         }
       }
     },
@@ -21567,6 +21567,225 @@
             "Pop"
           ],
           "ref": "artist/979458609 (Olivia Rodrigo)"
+        }
+      }
+    },
+    "one direction - night changes": {
+      "artist": "One Direction",
+      "title": "Night Changes",
+      "videoIds": [
+        "UM3389FUnKo"
+      ],
+      "genres": [
+        "pop rock",
+        "pop",
+        "folk pop",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "dance-pop",
+        "teen pop",
+        "power pop"
+      ],
+      "complete": false,
+      "at": "2026-12-03T03:20:10.683Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "the article lists no genre",
+          "ref": "Night Changes",
+          "links": {
+            "albumArticle": "Four (One Direction album)",
+            "artistArticle": "One Direction"
+          },
+          "at": "2026-12-03T03:19:36.481Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "pop music"
+          ],
+          "ref": "Q18592250",
+          "at": "2026-12-03T03:19:38.727Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "pop"
+          ],
+          "counts": [
+            1
+          ],
+          "ref": "release-group/28b8bcca-b09f-4f77-8f92-acbc772cd04b",
+          "at": "2026-12-03T03:19:38.151Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-03T03:19:36.611Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "stored",
+          "at": "2026-12-03T03:19:36.329Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-03T03:19:36.329Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "pop rock",
+            "folk pop",
+            "5+ wochen",
+            "english",
+            "offizielle charts",
+            "rock",
+            "teen pop"
+          ],
+          "counts": [
+            5,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/1a59a87b-24b1-41fa-8d84-ee7ebcb6f0af (Four; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "1a59a87b-24b1-41fa-8d84-ee7ebcb6f0af",
+            "album": "Four",
+            "discogsMaster": "758813",
+            "wikidata": "Q18003476"
+          },
+          "at": "2026-12-03T03:19:41.644Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "pop rock"
+          ],
+          "ref": "Four (One Direction album)",
+          "links": {
+            "wikidata": "Q18003476"
+          },
+          "at": "2026-12-03T03:19:41.815Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "pop music"
+          ],
+          "ref": "Q18003476",
+          "at": "2026-12-03T03:19:42.795Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-03T03:20:10.683Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "collection/1524680509 (FOUR (Deluxe))",
+          "links": {
+            "album": "FOUR (Deluxe)"
+          },
+          "at": "2026-12-03T03:19:39.660Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "boy band",
+            "pop rock",
+            "teen pop",
+            "dance-pop",
+            "folk pop",
+            "power pop",
+            "contemporary pop/rock",
+            "dance",
+            "pop idol"
+          ],
+          "counts": [
+            9,
+            5,
+            4,
+            4,
+            3,
+            2,
+            2,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/1a425bbd-cca4-4b2c-aeb7-71cb176c828a (One Direction; credited on the song)",
+          "links": {
+            "mbArtist": "1a425bbd-cca4-4b2c-aeb7-71cb176c828a",
+            "wikidata": "Q146027"
+          },
+          "at": "2026-12-03T03:19:43.011Z"
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "pop rock"
+          ],
+          "ref": "One Direction",
+          "links": {
+            "wikidata": "Q146027"
+          },
+          "at": "2026-12-03T03:19:43.956Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "dance-pop",
+            "teen pop",
+            "pop rock"
+          ],
+          "ref": "Q146027",
+          "at": "2026-12-03T03:19:44.927Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/112782",
+          "at": "2026-12-03T03:19:38.840Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/396754057 (One Direction)",
+          "at": "2026-12-03T03:19:39.660Z"
         }
       }
     },
