@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-03T03:43:26.973Z",
+  "generatedAt": "2026-12-03T03:46:11.765Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -102,6 +102,7 @@
     "hyzGXmPQzEg",
     "iFaKc8Bvk4Y",
     "iSF26HsmeRI",
+    "iW3Than5jrs",
     "i_SsnRdgitA",
     "ic8j13piAhQ",
     "id2-K3daNRQ",
@@ -2808,6 +2809,30 @@
         "pop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/53/c6/0053c6f7-6342-7a3d-37c5-60b896948bdb/mzaf_10727579274479911915.plus.aac.p.m4a"
+    },
+    "iW3Than5jrs": {
+      "bpm": 100.1,
+      "duration": 197,
+      "genre": "Pop",
+      "genres": [
+        "house",
+        "R&B",
+        "pop",
+        "funk"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soul",
+        "R&B",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cc/c5/60/ccc560a2-999a-fc78-1f63-5bd57933b0ba/mzaf_3872454488636143316.plus.aac.p.m4a"
     },
     "i_SsnRdgitA": {
       "bpm": 149,

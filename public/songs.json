@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:43:26.973Z",
+  "updatedAt": "2026-12-03T03:46:11.765Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1215,6 +1215,34 @@
         "dance"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/10/ad/a810adc3-f8e0-b940-d943-1a5b17b0b4a9/mzaf_16794188231684112353.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "iW3Than5jrs",
+      "title": "LA Girls",
+      "artist": "Charlie Puth",
+      "addedAt": "2026-12-03T03:45:54.834Z",
+      "durationSec": 197,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "house",
+        "R&B",
+        "pop",
+        "funk"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soul",
+        "R&B",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cc/c5/60/ccc560a2-999a-fc78-1f63-5bd57933b0ba/mzaf_3872454488636143316.plus.aac.p.m4a"
     }
   ]
 }
