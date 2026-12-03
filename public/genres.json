@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:46:11.765Z",
+  "updatedAt": "2026-12-03T03:49:12.305Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,22 +5418,23 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:46:08.221Z",
+      "at": "2026-12-03T03:49:06.063Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Voicenotes: not a song article (album: studio); Mams Taylor: not a song article (musical artist))",
           "at": "2026-12-03T03:45:56.102Z",
+          "reason": "no article about this song (Voicenotes: not a song article (album: studio); Mams Taylor: not a song article (musical artist))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-03T03:45:54.941Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-03T03:45:56.482Z",
           "genres": [
             "house"
           ],
@@ -5441,30 +5442,30 @@
             1
           ],
           "ref": "recording/37d9bb43-d6ba-4bb2-9a54-b49a6ce0c8cb",
-          "at": "2026-12-03T03:45:56.482Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-03T03:45:54.961Z",
           "reason": "the track has no genre",
-          "ref": "track/35012922",
-          "at": "2026-12-03T03:45:54.961Z"
+          "ref": "track/35012922"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-03T03:45:54.838Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-03T03:45:54.838Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-03T03:45:54.838Z"
+          "at": "2026-12-03T03:45:54.838Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-03T03:45:57.913Z",
           "genres": [
             "contemporary r&b",
             "pop",
@@ -5494,11 +5495,11 @@
             "discogsMaster": "1361880",
             "wikidata": "Q37044463"
           },
-          "at": "2026-12-03T03:45:57.913Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-03T03:45:58.343Z",
           "genres": [
             "Pop",
             "R&B"
@@ -5506,35 +5507,35 @@
           "ref": "Voicenotes",
           "links": {
             "wikidata": "Q37044463"
-          },
-          "at": "2026-12-03T03:45:58.343Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-03T03:45:59.339Z",
           "genres": [
             "pop music"
           ],
-          "ref": "Q37044463",
-          "at": "2026-12-03T03:45:59.339Z"
+          "ref": "Q37044463"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:46:08.221Z",
+          "at": "2026-12-03T03:49:06.063Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-03T03:45:58.250Z",
           "genres": [
             "Pop"
           ],
           "ref": "collection/1293229669 (Voicenotes)",
           "links": {
             "album": "Voicenotes"
-          },
-          "at": "2026-12-03T03:45:58.250Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-03T03:46:01.586Z",
           "genres": [
             "pop",
             "contemporary r&b",
@@ -5565,43 +5566,42 @@
           "links": {
             "mbArtist": "525f1f1c-03f0-4bc8-8dfd-e7521f87631b",
             "wikidata": "Q19810390"
-          },
-          "at": "2026-12-03T03:46:01.586Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-03T03:46:01.724Z",
           "reason": "the artist article lists no genre",
           "ref": "Charlie Puth",
           "links": {
             "wikidata": "Q19810390"
-          },
-          "at": "2026-12-03T03:46:01.724Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-03T03:46:02.705Z",
           "genres": [
             "pop music",
             "contemporary R&B"
           ],
-          "ref": "Q19810390",
-          "at": "2026-12-03T03:46:02.705Z"
+          "ref": "Q19810390"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-03T03:45:57.160Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/136663",
-          "at": "2026-12-03T03:45:57.160Z"
+          "ref": "artist/136663"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-03T03:45:58.250Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/336249253 (Charlie Puth)",
-          "at": "2026-12-03T03:45:58.250Z"
+          "ref": "artist/336249253 (Charlie Puth)"
         }
       }
     },
@@ -20431,6 +20431,189 @@
         }
       }
     },
+    "meek mill - stuck in my ways": {
+      "artist": "Meek Mill",
+      "title": "Stuck in My Ways",
+      "videoIds": [
+        "mdHGIv1wZIc"
+      ],
+      "genres": [
+        "hip hop",
+        "trap"
+      ],
+      "genreLevels": [
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "East Coast hip hop",
+        "trap",
+        "gangsta rap",
+        "hardcore hip hop"
+      ],
+      "complete": false,
+      "at": "2026-12-03T03:49:08.689Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "no article about this song (Championships (album): not a song article (album: studio); And Justice for None: not a song article (album: studio))",
+          "at": "2026-12-03T03:48:18.551Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no song item by this artist",
+          "at": "2026-12-03T03:48:19.599Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "none",
+          "reason": "0 single(s) and 2 recording(s) found, none tagged",
+          "at": "2026-12-03T03:48:33.512Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/35100142",
+          "at": "2026-12-03T03:48:17.265Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "stored",
+          "at": "2026-12-03T03:48:17.053Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-03T03:48:17.053Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "pop"
+          ],
+          "counts": [
+            2,
+            1
+          ],
+          "ref": "release-group/ed2044c6-15a8-4f13-95bb-4d9fa39e6d36 (Championships; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "ed2044c6-15a8-4f13-95bb-4d9fa39e6d36",
+            "album": "Championships",
+            "discogsMaster": "1487139",
+            "wikidata": "Q59814985"
+          },
+          "at": "2026-12-03T03:48:34.927Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Hip-hop",
+            "trap"
+          ],
+          "ref": "Championships (album)",
+          "links": {
+            "wikidata": "Q59814985"
+          },
+          "at": "2026-12-03T03:48:35.263Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "hip-hop"
+          ],
+          "ref": "Q59814985",
+          "at": "2026-12-03T03:48:36.204Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-03T03:49:08.689Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "collection/1445101949 (Championships)",
+          "links": {
+            "album": "Championships"
+          },
+          "at": "2026-12-03T03:48:20.290Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "trap",
+            "east coast hip hop",
+            "gangsta rap",
+            "electronic",
+            "uk garage",
+            "underground hip hop"
+          ],
+          "counts": [
+            4,
+            3,
+            2,
+            2,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/31bcadcc-e1da-4cad-bec8-2f4f1d41b095 (Meek Mill; credited on the song)",
+          "links": {
+            "mbArtist": "31bcadcc-e1da-4cad-bec8-2f4f1d41b095",
+            "wikidata": "Q1897911"
+          },
+          "at": "2026-12-03T03:48:36.392Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Meek Mill",
+          "links": {
+            "wikidata": "Q1897911"
+          },
+          "at": "2026-12-03T03:48:37.525Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "East Coast hip-hop",
+            "hardcore hip-hop",
+            "gangsta rap",
+            "trap music",
+            "hip-hop"
+          ],
+          "ref": "Q1897911",
+          "at": "2026-12-03T03:49:00.762Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop",
+            "Urban/R&B"
+          ],
+          "ref": "artist/113638",
+          "at": "2026-12-03T03:48:19.511Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "artist/313865761 (Meek Mill)",
+          "at": "2026-12-03T03:48:20.290Z"
+        }
+      }
+    },
     "michael jackson - billie jean": {
       "artist": "Michael Jackson",
       "title": "Billie Jean",
@@ -22138,7 +22321,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:46:02.846Z",
+      "at": "2026-12-03T03:49:00.807Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22244,7 +22427,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:46:02.846Z",
+          "at": "2026-12-03T03:49:00.807Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27520,7 +27703,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-03T03:46:05.533Z",
+      "at": "2026-12-03T03:49:03.438Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27629,7 +27812,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T03:46:05.533Z",
+          "at": "2026-12-03T03:49:03.438Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

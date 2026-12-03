@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:46:11.765Z",
+  "updatedAt": "2026-12-03T03:49:12.305Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1243,6 +1243,30 @@
         "pop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cc/c5/60/ccc560a2-999a-fc78-1f63-5bd57933b0ba/mzaf_3872454488636143316.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "mdHGIv1wZIc",
+      "title": "Stuck in My Ways",
+      "artist": "Meek Mill",
+      "addedAt": "2026-12-03T03:48:17.050Z",
+      "durationSec": 191,
+      "hasMap": true,
+      "genre": "Hip-Hop/Rap",
+      "genres": [
+        "hip hop",
+        "trap"
+      ],
+      "genreLevels": [
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "East Coast hip hop",
+        "trap",
+        "gangsta rap",
+        "hardcore hip hop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/31/1e/4e311ee0-eef7-cc7a-5553-1db03383a59b/mzaf_17639389751758840042.plus.aac.p.m4a"
     }
   ]
 }
