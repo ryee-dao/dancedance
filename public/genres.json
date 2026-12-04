@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T03:23:49.549Z",
+  "updatedAt": "2026-12-04T06:25:16.592Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-04T03:23:40.506Z",
+      "at": "2026-12-04T06:25:11.243Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-04T03:23:40.506Z",
+          "at": "2026-12-04T06:25:11.243Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20452,7 +20452,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-04T03:23:43.198Z",
+      "at": "2026-12-04T06:25:13.904Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -20533,7 +20533,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-04T03:23:43.198Z",
+          "at": "2026-12-04T06:25:13.904Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21794,10 +21794,11 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-04T03:23:45.889Z",
+      "at": "2026-12-04T06:25:16.559Z",
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-04T03:23:10.885Z",
           "genres": [
             "Trap"
           ],
@@ -21806,20 +21807,20 @@
             "albumArticle": "Pink Friday 2",
             "artistArticle": "Nicki Minaj"
           },
-          "at": "2026-12-04T03:23:10.885Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-04T03:23:13.278Z",
           "genres": [
             "trap music"
           ],
           "ref": "Q123990023",
-          "at": "2026-12-04T03:23:13.278Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-04T03:23:28.920Z",
           "genres": [
             "trap"
           ],
@@ -21827,30 +21828,30 @@
             1
           ],
           "ref": "release-group/7f4ae846-da72-47f0-ab08-11597a92f3dd",
-          "at": "2026-12-04T03:23:28.920Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-04T03:23:11.050Z",
           "reason": "the track has no genre",
-          "ref": "track/36270054",
-          "at": "2026-12-04T03:23:11.050Z"
+          "ref": "track/36270054"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-04T03:23:10.789Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "stored",
-          "at": "2026-12-04T03:23:10.789Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-04T03:23:10.789Z"
+          "at": "2026-12-04T03:23:10.789Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-04T03:23:30.189Z",
           "genres": [
             "hip hop",
             "5+ wochen",
@@ -21882,11 +21883,11 @@
             "discogsMaster": "3330079",
             "wikidata": "Q120084151"
           },
-          "at": "2026-12-04T03:23:30.189Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-04T03:23:30.367Z",
           "genres": [
             "Hip-hop",
             "R&B",
@@ -21895,36 +21896,36 @@
           "ref": "Pink Friday 2",
           "links": {
             "wikidata": "Q120084151"
-          },
-          "at": "2026-12-04T03:23:30.367Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-04T03:23:31.376Z",
           "genres": [
             "country music",
             "hip-hop"
           ],
-          "ref": "Q120084151",
-          "at": "2026-12-04T03:23:31.376Z"
+          "ref": "Q120084151"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-04T03:23:45.889Z",
+          "at": "2026-12-04T06:25:16.559Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-04T03:23:14.939Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
           "ref": "collection/1721450773 (Pink Friday 2 (Gag City Deluxe))",
           "links": {
             "album": "Pink Friday 2 (Gag City Deluxe)"
-          },
-          "at": "2026-12-04T03:23:14.939Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-04T03:23:33.741Z",
           "genres": [
             "hip hop",
             "pop",
@@ -21967,20 +21968,20 @@
           "links": {
             "mbArtist": "1036b808-f58c-4a3e-b461-a2c4492ecf1b",
             "wikidata": "Q162202"
-          },
-          "at": "2026-12-04T03:23:33.741Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-04T03:23:33.980Z",
           "reason": "the artist article lists no genre",
           "ref": "Nicki Minaj",
           "links": {
             "wikidata": "Q162202"
-          },
-          "at": "2026-12-04T03:23:33.980Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-04T03:23:35.007Z",
           "genres": [
             "hip-hop",
             "pop music",
@@ -21988,25 +21989,24 @@
             "pop rap",
             "dance music"
           ],
-          "ref": "Q162202",
-          "at": "2026-12-04T03:23:35.007Z"
+          "ref": "Q162202"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-04T03:23:13.255Z",
           "genres": [
             "Hip-Hop",
             "Urban/R&B"
           ],
-          "ref": "artist/112086",
-          "at": "2026-12-04T03:23:13.255Z"
+          "ref": "artist/112086"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-04T03:23:14.939Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "artist/278464538 (Nicki Minaj)",
-          "at": "2026-12-04T03:23:14.939Z"
+          "ref": "artist/278464538 (Nicki Minaj)"
         }
       }
     },
@@ -22564,7 +22564,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-04T03:23:35.121Z",
+      "at": "2026-12-04T06:25:05.920Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22670,7 +22670,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-04T03:23:35.121Z",
+          "at": "2026-12-04T06:25:05.920Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27946,7 +27946,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-04T03:23:37.814Z",
+      "at": "2026-12-04T06:25:08.588Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28055,7 +28055,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-04T03:23:37.814Z",
+          "at": "2026-12-04T06:25:08.588Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
