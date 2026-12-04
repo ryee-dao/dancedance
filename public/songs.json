@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T03:49:12.305Z",
+  "updatedAt": "2026-12-04T03:23:49.549Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1267,6 +1267,36 @@
         "hardcore hip hop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/31/1e/4e311ee0-eef7-cc7a-5553-1db03383a59b/mzaf_17639389751758840042.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "zE53Otfrr0k",
+      "title": "FTCU",
+      "artist": "Nicki Minaj",
+      "addedAt": "2026-12-04T03:23:10.785Z",
+      "durationSec": 172,
+      "hasMap": true,
+      "genre": "Hip-Hop/Rap",
+      "genres": [
+        "trap",
+        "hip hop",
+        "R&B",
+        "pop",
+        "country"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "pop rap",
+        "hip hop",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/59/b3/7959b3a3-bb73-4c96-3198-cd858a9bc909/mzaf_13150991954579975823.plus.aac.p.m4a"
     }
   ]
 }

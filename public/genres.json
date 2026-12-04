@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T16:40:21.129Z",
+  "updatedAt": "2026-12-04T03:23:49.549Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-03T16:40:18.431Z",
+      "at": "2026-12-04T03:23:40.506Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T16:40:18.431Z",
+          "at": "2026-12-04T03:23:40.506Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20452,7 +20452,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-03T16:40:21.083Z",
+      "at": "2026-12-04T03:23:43.198Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -20533,7 +20533,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T16:40:21.083Z",
+          "at": "2026-12-04T03:23:43.198Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21767,6 +21767,249 @@
         }
       }
     },
+    "nicki minaj - ftcu": {
+      "artist": "Nicki Minaj",
+      "title": "FTCU",
+      "videoIds": [
+        "zE53Otfrr0k"
+      ],
+      "genres": [
+        "trap",
+        "hip hop",
+        "R&B",
+        "pop",
+        "country"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "pop rap",
+        "hip hop",
+        "pop"
+      ],
+      "complete": false,
+      "at": "2026-12-04T03:23:45.889Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Trap"
+          ],
+          "ref": "FTCU",
+          "links": {
+            "albumArticle": "Pink Friday 2",
+            "artistArticle": "Nicki Minaj"
+          },
+          "at": "2026-12-04T03:23:10.885Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "trap music"
+          ],
+          "ref": "Q123990023",
+          "at": "2026-12-04T03:23:13.278Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "trap"
+          ],
+          "counts": [
+            1
+          ],
+          "ref": "release-group/7f4ae846-da72-47f0-ab08-11597a92f3dd",
+          "at": "2026-12-04T03:23:28.920Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/36270054",
+          "at": "2026-12-04T03:23:11.050Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "stored",
+          "at": "2026-12-04T03:23:10.789Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-04T03:23:10.789Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "5+ wochen",
+            "artist on cover",
+            "contemporary r&b",
+            "english",
+            "offizielle charts",
+            "ph_2_stars",
+            "pop",
+            "pop rap",
+            "rap"
+          ],
+          "counts": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/016d0958-01da-4d16-8da1-8328f891a3a1 (Pink Friday 2; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "016d0958-01da-4d16-8da1-8328f891a3a1",
+            "album": "Pink Friday 2",
+            "discogsMaster": "3330079",
+            "wikidata": "Q120084151"
+          },
+          "at": "2026-12-04T03:23:30.189Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Hip-hop",
+            "R&B",
+            "pop"
+          ],
+          "ref": "Pink Friday 2",
+          "links": {
+            "wikidata": "Q120084151"
+          },
+          "at": "2026-12-04T03:23:30.367Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "country music",
+            "hip-hop"
+          ],
+          "ref": "Q120084151",
+          "at": "2026-12-04T03:23:31.376Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-04T03:23:45.889Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "collection/1721450773 (Pink Friday 2 (Gag City Deluxe))",
+          "links": {
+            "album": "Pink Friday 2 (Gag City Deluxe)"
+          },
+          "at": "2026-12-04T03:23:14.939Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "pop",
+            "electronic",
+            "pop rap",
+            "queen of rap",
+            "r&b",
+            "2010s",
+            "best female rapper",
+            "caribbean",
+            "contemporary r&b",
+            "dance",
+            "east coast hip hop",
+            "hardcore hip hop",
+            "late 2000s",
+            "rap",
+            "sxsw",
+            "trap music"
+          ],
+          "counts": [
+            8,
+            6,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/1036b808-f58c-4a3e-b461-a2c4492ecf1b (Nicki Minaj; credited on the song)",
+          "links": {
+            "mbArtist": "1036b808-f58c-4a3e-b461-a2c4492ecf1b",
+            "wikidata": "Q162202"
+          },
+          "at": "2026-12-04T03:23:33.741Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Nicki Minaj",
+          "links": {
+            "wikidata": "Q162202"
+          },
+          "at": "2026-12-04T03:23:33.980Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "hip-hop",
+            "pop music",
+            "contemporary R&B",
+            "pop rap",
+            "dance music"
+          ],
+          "ref": "Q162202",
+          "at": "2026-12-04T03:23:35.007Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop",
+            "Urban/R&B"
+          ],
+          "ref": "artist/112086",
+          "at": "2026-12-04T03:23:13.255Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "artist/278464538 (Nicki Minaj)",
+          "at": "2026-12-04T03:23:14.939Z"
+        }
+      }
+    },
     "nightwish - while your lips are still red": {
       "artist": "Nightwish",
       "title": "While Your Lips Are Still Red",
@@ -22321,7 +22564,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-03T16:40:13.125Z",
+      "at": "2026-12-04T03:23:35.121Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22427,7 +22670,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T16:40:13.125Z",
+          "at": "2026-12-04T03:23:35.121Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27703,7 +27946,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-03T16:40:15.779Z",
+      "at": "2026-12-04T03:23:37.814Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27812,7 +28055,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-03T16:40:15.779Z",
+          "at": "2026-12-04T03:23:37.814Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
