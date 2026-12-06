@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T03:11:42.702Z",
+  "updatedAt": "2026-12-06T03:15:16.359Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:11:33.662Z",
+      "at": "2026-12-06T03:15:07.331Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:11:33.662Z",
+          "at": "2026-12-06T03:15:07.331Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -12758,6 +12758,199 @@
         }
       }
     },
+    "jeanette - el muchacho de los ojos tristes": {
+      "artist": "Jeanette",
+      "title": "El Muchacho de los Ojos Tristes",
+      "videoIds": [
+        "U-CADDBxAnM"
+      ],
+      "genres": [
+        "cancion melodica",
+        "pop",
+        "latin"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "cancion melodica",
+        "pop rock",
+        "pop",
+        "latin ballad"
+      ],
+      "complete": false,
+      "at": "2026-12-06T03:15:01.531Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "no article about this song",
+          "at": "2026-12-06T03:14:26.388Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "pop music",
+            "canción melódica"
+          ],
+          "ref": "Q5825827",
+          "at": "2026-12-06T03:14:27.846Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "latin",
+            "pop",
+            "spanish",
+            "vocal"
+          ],
+          "counts": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "recording/288d2dd4-5a3c-44af-be18-8ec0ede8400a",
+          "at": "2026-12-06T03:14:57.810Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/34026860",
+          "at": "2026-12-06T03:14:25.595Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Latin"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T03:14:25.100Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T03:14:25.100Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "ballad",
+            "latin",
+            "pop"
+          ],
+          "counts": [
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/b26d17cc-befa-3a7b-b8e7-103162d0b137 (Corazón de poeta; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "b26d17cc-befa-3a7b-b8e7-103162d0b137",
+            "album": "Corazón de poeta",
+            "discogsMaster": "457127",
+            "wikidata": "Q5788263"
+          },
+          "at": "2026-12-06T03:14:59.069Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Canción melódica",
+            "pop"
+          ],
+          "ref": "Corazón de poeta",
+          "links": {
+            "wikidata": "Q5788263"
+          },
+          "at": "2026-12-06T03:14:59.214Z"
+        },
+        "wikidata-album": {
+          "status": "none",
+          "reason": "the album item has no genre",
+          "ref": "Q5788263",
+          "at": "2026-12-06T03:14:59.214Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-06T03:14:59.235Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Latin"
+          ],
+          "ref": "collection/187446653 (Jeanette: 20 Éxitos Originales)",
+          "links": {
+            "album": "Jeanette: 20 Éxitos Originales"
+          },
+          "at": "2026-12-06T03:14:28.638Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "latin",
+            "latin ballad",
+            "latin pop"
+          ],
+          "counts": [
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/327a9b38-0817-4cce-858e-84ce8f56864b (Jeanette; credited on the song)",
+          "links": {
+            "mbArtist": "327a9b38-0817-4cce-858e-84ce8f56864b",
+            "wikidata": "Q297548"
+          },
+          "at": "2026-12-06T03:15:00.402Z"
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "genres": [
+            "Canción melódica",
+            "pop"
+          ],
+          "ref": "Jeanette (Spanish singer)",
+          "links": {
+            "wikidata": "Q297548"
+          },
+          "at": "2026-12-06T03:15:00.513Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "ballad",
+            "pop music"
+          ],
+          "ref": "Q297548",
+          "at": "2026-12-06T03:15:01.531Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Dance",
+            "Rock/Pop"
+          ],
+          "ref": "artist/116180",
+          "at": "2026-12-06T03:14:27.778Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/24082769 (Jeanette)",
+          "at": "2026-12-06T03:14:28.638Z"
+        }
+      }
+    },
     "jennifer lopez ft pitbull - on the floor": {
       "artist": "Jennifer Lopez ft. Pitbull",
       "title": "On The Floor",
@@ -19812,6 +20005,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-06T03:11:21.513Z",
           "genres": [
             "Pop rock",
             "funk-pop",
@@ -19823,20 +20017,20 @@
             "albumArticle": "Songs About Jane",
             "artistArticle": "Maroon 5"
           },
-          "at": "2026-12-06T03:11:21.513Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-06T03:11:23.899Z",
           "genres": [
             "pop rock"
           ],
           "ref": "Q1982114",
-          "at": "2026-12-06T03:11:23.899Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-06T03:11:23.532Z",
           "genres": [
             "pop rock",
             "rock"
@@ -19846,35 +20040,35 @@
             1
           ],
           "ref": "release-group/3374f91c-0e3f-3c82-a971-bf9bc99a21c9",
-          "at": "2026-12-06T03:11:23.532Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-06T03:11:21.597Z",
           "genres": [
             "Pop-Rock"
           ],
           "moods": [
             "Gentle"
           ],
-          "ref": "track/32760340",
-          "at": "2026-12-06T03:11:21.597Z"
+          "ref": "track/32760340"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-06T03:11:21.364Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-06T03:11:21.364Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-06T03:11:21.364Z"
+          "at": "2026-12-06T03:11:21.364Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-06T03:11:24.828Z",
           "genres": [
             "pop rock",
             "alternative rock",
@@ -19916,11 +20110,11 @@
             "discogsMaster": "136485",
             "wikidata": "Q217268"
           },
-          "at": "2026-12-06T03:11:24.828Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-06T03:11:25.055Z",
           "genres": [
             "Pop rock",
             "funk rock",
@@ -19930,16 +20124,15 @@
           "ref": "Songs About Jane",
           "links": {
             "wikidata": "Q217268"
-          },
-          "at": "2026-12-06T03:11:25.055Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-06T03:11:26.067Z",
           "genres": [
             "pop rock"
           ],
-          "ref": "Q217268",
-          "at": "2026-12-06T03:11:26.067Z"
+          "ref": "Q217268"
         },
         "discogs-album": {
           "status": "failed",
@@ -19948,17 +20141,18 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-06T03:11:24.713Z",
           "genres": [
             "Pop"
           ],
           "ref": "collection/1440851650 (Songs About Jane)",
           "links": {
             "album": "Songs About Jane"
-          },
-          "at": "2026-12-06T03:11:24.713Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-06T03:11:26.232Z",
           "genres": [
             "pop",
             "pop rock",
@@ -20015,11 +20209,11 @@
           "links": {
             "mbArtist": "0ab49580-c84f-44d4-875f-d83760ea2cfe",
             "wikidata": "Q182223"
-          },
-          "at": "2026-12-06T03:11:26.232Z"
+          }
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-06T03:11:27.230Z",
           "genres": [
             "Pop",
             "pop rock",
@@ -20030,36 +20224,35 @@
           "ref": "Maroon 5",
           "links": {
             "wikidata": "Q182223"
-          },
-          "at": "2026-12-06T03:11:27.230Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-06T03:11:28.243Z",
           "genres": [
             "alternative rock",
             "funk rock",
             "pop rock",
             "pop music"
           ],
-          "ref": "Q182223",
-          "at": "2026-12-06T03:11:28.243Z"
+          "ref": "Q182223"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-06T03:11:23.805Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/111522",
-          "at": "2026-12-06T03:11:23.805Z"
+          "ref": "artist/111522"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-06T03:11:24.713Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/1798556 (Maroon 5)",
-          "at": "2026-12-06T03:11:24.713Z"
+          "ref": "artist/1798556 (Maroon 5)"
         }
       }
     },
@@ -20739,7 +20932,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:11:36.345Z",
+      "at": "2026-12-06T03:15:10.025Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -20820,7 +21013,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:11:36.345Z",
+          "at": "2026-12-06T03:15:10.025Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22081,7 +22274,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:11:39.019Z",
+      "at": "2026-12-06T03:15:12.719Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -22196,7 +22389,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:11:39.019Z",
+          "at": "2026-12-06T03:15:12.719Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23052,7 +23245,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:11:28.319Z",
+      "at": "2026-12-06T03:15:01.936Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -23158,7 +23351,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:11:28.319Z",
+          "at": "2026-12-06T03:15:01.936Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -28434,7 +28627,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:11:30.991Z",
+      "at": "2026-12-06T03:15:04.634Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28543,7 +28736,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:11:30.991Z",
+          "at": "2026-12-06T03:15:04.634Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

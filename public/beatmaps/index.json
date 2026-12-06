@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T03:11:42.702Z",
+  "generatedAt": "2026-12-06T03:15:16.359Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -61,6 +61,7 @@
     "RwTwd5tAq1U",
     "SRdlnO9gMIY",
     "TIUwLfpufs0",
+    "U-CADDBxAnM",
     "UM3389FUnKo",
     "UOQlKBlobRY",
     "UfM-nM762ec",
@@ -1710,6 +1711,28 @@
         "rap rock"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b4/37/77/b43777c1-aa65-2d44-6130-7560392981af/mzaf_10231906724003007738.plus.aac.p.m4a"
+    },
+    "U-CADDBxAnM": {
+      "bpm": 113.1,
+      "duration": 210,
+      "genre": "Latin",
+      "genres": [
+        "cancion melodica",
+        "pop",
+        "latin"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "cancion melodica",
+        "pop rock",
+        "pop",
+        "latin ballad"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c1/92/eb/c192eb1e-c458-4945-8541-d8a276871f0b/mzaf_17586629064250351272.plus.aac.p.m4a"
     },
     "UM3389FUnKo": {
       "bpm": 120,
