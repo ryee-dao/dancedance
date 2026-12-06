@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { BeatMap, SectionType } from '../analysis/beatmap';
 import { GENRE_MAX, GENRE_MIN, generateRoutine, levelFactor, styleGenres, tierBeats, type Intensity, type MoveInstance, type Routine } from './generator';
 import { MOVES, keysOf } from './moves';
+import { genreDepth } from './genres';
 import { publishedSongs } from './published.testutil';
 import { resolveSongStyle, type SongStyle } from './songStyle';
 import { songMap } from './testutil';
@@ -44,7 +45,7 @@ describe('the kit on every published map', () => {
     return x;
   };
 
-  it(`gives genre moves ${GENRE_MIN * 100}-${GENRE_MAX * 100} % of the danced time on songs that open a genre, about half on average, none elsewhere (both routine modes)`, { timeout: 120_000 }, () => {
+  it(`gives genre moves ${GENRE_MIN * 100}-${GENRE_MAX * 100} % of the danced time on songs that open a genre (x its depth when only a flavour theme opened it), about half on average, none elsewhere (both routine modes)`, { timeout: 120_000 }, () => {
     for (const lv of LEVELS) {
       const shares: number[] = [];
       for (const fresh of [undefined, 3]) {
@@ -59,7 +60,11 @@ describe('the kit on every published map', () => {
           }
           // A level can't dance a set at all (all of it jumps, on Easy): no genre time, and that's fine.
           if (![...open].some((g) => DANCE.some((m) => m.genre === g && levelFactor(m, lv) > 0))) continue;
-          const share = t.genre / (t.genre + t.global);
+          // Sets opened only by a flavour theme (a trailing "Reggae": themeW) carry that share of the usual genre time
+          // (genreDepth; songStyle.faults.test.ts), and the generator scales the band by it (assignGenres): the share is
+          // judged as a share of what the song's depth allows. Dec 2026: Fire Burning (reggae fifth of six names, depth
+          // 0.444) dances 23-26 % Caribbean, 51-57 % of its depth; every other published song has depth 1.
+          const share = t.genre / (t.genre + t.global) / genreDepth(s.style);
           // Easy keeps to simple moves (EASY_HARD_CAP), and every set has enough of them since the basics files
           // (Nov 2026: at least 6 per set, capoeira 4); before, a set with fewer than 4 (Latin: 2 of its 21) only
           // had to reach 17 % on Easy.
