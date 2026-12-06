@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-04T03:23:49.549Z",
+  "generatedAt": "2026-12-06T03:09:17.781Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -125,6 +125,7 @@
     "qJ_Tw0w3lLA",
     "qX0cPZT3Lzg",
     "r6ZFvXQBpKk",
+    "rV7zBXq5JsY",
     "s8ZXJ5QUYvQ",
     "sKtl7-_6AjE",
     "sLqdRmwY6vc",
@@ -3431,6 +3432,32 @@
         "art rock"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/e8/b9/bee8b9cc-c37f-ea31-1372-5a77d974200c/mzaf_9120925538604726257.plus.aac.p.m4a"
+    },
+    "rV7zBXq5JsY": {
+      "bpm": 145,
+      "duration": 240,
+      "genre": "Hip-Hop/Rap",
+      "genres": [
+        "trap",
+        "hip hop",
+        "country",
+        "R&B",
+        "pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "pop rap",
+        "hip hop",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/3f/76/3b3f761f-3e24-2347-22c5-bfd95d8e831d/mzaf_6412864320832265351.plus.aac.p.m4a"
     },
     "s8ZXJ5QUYvQ": {
       "bpm": 95.1,

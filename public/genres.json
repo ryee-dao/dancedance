@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T02:50:53.701Z",
+  "updatedAt": "2026-12-06T03:09:17.781Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T02:50:48.153Z",
+      "at": "2026-12-06T03:09:08.820Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T02:50:48.153Z",
+          "at": "2026-12-06T03:09:08.820Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20452,7 +20452,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T02:50:50.978Z",
+      "at": "2026-12-06T03:09:11.496Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -20533,7 +20533,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T02:50:50.978Z",
+          "at": "2026-12-06T03:09:11.496Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21794,7 +21794,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T02:50:53.667Z",
+      "at": "2026-12-06T03:09:14.176Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -21909,7 +21909,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T02:50:53.667Z",
+          "at": "2026-12-06T03:09:14.176Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22007,6 +22007,207 @@
             "Hip-Hop/Rap"
           ],
           "ref": "artist/278464538 (Nicki Minaj)"
+        }
+      }
+    },
+    "nicki minaj - ftcu sleezemix feat travis scott chris brown sexyy red": {
+      "artist": "Nicki Minaj",
+      "title": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red]",
+      "videoIds": [
+        "rV7zBXq5JsY"
+      ],
+      "genres": [
+        "trap",
+        "hip hop",
+        "country",
+        "R&B",
+        "pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "pop rap",
+        "hip hop",
+        "pop"
+      ],
+      "complete": true,
+      "at": "2026-12-06T03:09:03.138Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Trap"
+          ],
+          "ref": "FTCU",
+          "links": {
+            "albumArticle": "Pink Friday 2",
+            "artistArticle": "Nicki Minaj"
+          },
+          "at": "2026-12-06T03:08:52.574Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no item with this title",
+          "at": "2026-12-06T03:08:50.364Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "none",
+          "reason": "0 single(s) and 2 recording(s) found, none tagged",
+          "at": "2026-12-06T03:08:58.355Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-06T03:08:50.438Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T03:08:50.182Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T03:08:50.182Z"
+        },
+        "musicbrainz-album": {
+          "status": "none",
+          "reason": "the recordings are on no album or EP",
+          "at": "2026-12-06T03:08:58.355Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Hip-hop",
+            "R&B",
+            "pop"
+          ],
+          "ref": "Pink Friday 2",
+          "links": {
+            "wikidata": "Q120084151"
+          },
+          "at": "2026-12-06T03:08:58.443Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "country music",
+            "hip-hop"
+          ],
+          "ref": "Q120084151",
+          "at": "2026-12-06T03:08:59.614Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-06T03:08:58.355Z"
+        },
+        "itunes-album": {
+          "status": "none",
+          "reason": "the release is the song's single",
+          "ref": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red] - Single",
+          "links": {
+            "album": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red] - Single"
+          },
+          "at": "2026-12-06T03:08:53.719Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "hip hop",
+            "pop",
+            "electronic",
+            "pop rap",
+            "queen of rap",
+            "r&b",
+            "2010s",
+            "best female rapper",
+            "caribbean",
+            "contemporary r&b",
+            "dance",
+            "east coast hip hop",
+            "hardcore hip hop",
+            "late 2000s",
+            "rap",
+            "sxsw",
+            "trap music"
+          ],
+          "counts": [
+            8,
+            6,
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/1036b808-f58c-4a3e-b461-a2c4492ecf1b (Nicki Minaj; credited on the song)",
+          "links": {
+            "mbArtist": "1036b808-f58c-4a3e-b461-a2c4492ecf1b",
+            "wikidata": "Q162202"
+          },
+          "at": "2026-12-06T03:09:01.948Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Nicki Minaj",
+          "links": {
+            "wikidata": "Q162202"
+          },
+          "at": "2026-12-06T03:09:02.139Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "hip-hop",
+            "pop music",
+            "contemporary R&B",
+            "pop rap",
+            "dance music"
+          ],
+          "ref": "Q162202",
+          "at": "2026-12-06T03:09:03.138Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop",
+            "Urban/R&B"
+          ],
+          "ref": "artist/112086",
+          "at": "2026-12-06T03:08:52.667Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "artist/278464538 (Nicki Minaj)",
+          "at": "2026-12-06T03:08:53.719Z"
         }
       }
     },
@@ -22564,7 +22765,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T02:50:42.776Z",
+      "at": "2026-12-06T03:09:03.298Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22670,7 +22871,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T02:50:42.776Z",
+          "at": "2026-12-06T03:09:03.298Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27946,7 +28147,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T02:50:45.468Z",
+      "at": "2026-12-06T03:09:05.979Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28055,7 +28256,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T02:50:45.468Z",
+          "at": "2026-12-06T03:09:05.979Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

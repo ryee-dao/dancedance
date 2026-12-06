@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T03:23:49.549Z",
+  "updatedAt": "2026-12-06T03:09:17.781Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1297,6 +1297,37 @@
         "pop"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/59/b3/7959b3a3-bb73-4c96-3198-cd858a9bc909/mzaf_13150991954579975823.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "rV7zBXq5JsY",
+      "title": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red]",
+      "artist": "Nicki Minaj",
+      "addedAt": "2026-12-06T03:08:50.178Z",
+      "durationSec": 240,
+      "hasMap": true,
+      "note": "music-video",
+      "genre": "Hip-Hop/Rap",
+      "genres": [
+        "trap",
+        "hip hop",
+        "country",
+        "R&B",
+        "pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "R&B",
+        "pop rap",
+        "hip hop",
+        "pop"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/3f/76/3b3f761f-3e24-2347-22c5-bfd95d8e831d/mzaf_6412864320832265351.plus.aac.p.m4a"
     }
   ]
 }
