@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T03:09:17.781Z",
+  "generatedAt": "2026-12-06T03:11:42.702Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -48,6 +48,7 @@
     "LK9rgGmrH7I",
     "LNq4xox99HY",
     "LhZ5GXCZtEw",
+    "MHU6vvsTnbI",
     "Mr_uHJPUlO8",
     "Mzk6KkyxXC8",
     "NU61CbO9u6o",
@@ -1370,6 +1371,34 @@
         "funk"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/c4/cb/45c4cb28-670f-f1fe-9678-7fa1601bbb5a/mzaf_2006385778979520718.plus.aac.p.m4a"
+    },
+    "MHU6vvsTnbI": {
+      "bpm": 95.1,
+      "duration": 211,
+      "genre": "Pop",
+      "genres": [
+        "pop rock",
+        "alternative rock",
+        "blue-eyed soul",
+        "funk-pop",
+        "funk rock",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "album",
+        "song"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "funk rock",
+        "dance-pop",
+        "alternative rock"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/e3/2a/0ce32a1c-0dfb-e52d-b911-0b9bb686fefd/mzaf_5158935944278741266.plus.aac.p.m4a"
     },
     "Mr_uHJPUlO8": {
       "bpm": 183.3,

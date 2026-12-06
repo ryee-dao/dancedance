@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T03:09:17.781Z",
+  "updatedAt": "2026-12-06T03:11:42.702Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:09:08.820Z",
+      "at": "2026-12-06T03:11:33.662Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:09:08.820Z",
+          "at": "2026-12-06T03:11:33.662Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -19776,6 +19776,293 @@
         }
       }
     },
+    "maroon 5 - this love": {
+      "artist": "Maroon 5",
+      "title": "This Love",
+      "videoIds": [
+        "MHU6vvsTnbI"
+      ],
+      "genres": [
+        "pop rock",
+        "alternative rock",
+        "blue-eyed soul",
+        "funk-pop",
+        "funk rock",
+        "rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "album",
+        "song"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "funk rock",
+        "dance-pop",
+        "alternative rock"
+      ],
+      "moods": [
+        "gentle"
+      ],
+      "complete": false,
+      "at": "2026-12-06T03:11:28.243Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Pop rock",
+            "funk-pop",
+            "alternative rock",
+            "blue-eyed soul"
+          ],
+          "ref": "This Love (Maroon 5 song)",
+          "links": {
+            "albumArticle": "Songs About Jane",
+            "artistArticle": "Maroon 5"
+          },
+          "at": "2026-12-06T03:11:21.513Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "pop rock"
+          ],
+          "ref": "Q1982114",
+          "at": "2026-12-06T03:11:23.899Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "pop rock",
+            "rock"
+          ],
+          "counts": [
+            1,
+            1
+          ],
+          "ref": "release-group/3374f91c-0e3f-3c82-a971-bf9bc99a21c9",
+          "at": "2026-12-06T03:11:23.532Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "found",
+          "genres": [
+            "Pop-Rock"
+          ],
+          "moods": [
+            "Gentle"
+          ],
+          "ref": "track/32760340",
+          "at": "2026-12-06T03:11:21.597Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T03:11:21.364Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T03:11:21.364Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "pop rock",
+            "alternative rock",
+            "pop",
+            "adam levine",
+            "rock",
+            "contemporary r&b",
+            "funk rock",
+            "soft rock",
+            "adult alternative pop",
+            "breakup",
+            "debut",
+            "drm",
+            "love",
+            "melodic",
+            "romantic"
+          ],
+          "counts": [
+            16,
+            9,
+            7,
+            4,
+            4,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/93d5a1d1-73c0-34d3-b7f1-49473c48face (Songs About Jane; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "93d5a1d1-73c0-34d3-b7f1-49473c48face",
+            "album": "Songs About Jane",
+            "discogsMaster": "136485",
+            "wikidata": "Q217268"
+          },
+          "at": "2026-12-06T03:11:24.828Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Pop rock",
+            "funk rock",
+            "alternative rock",
+            "blue-eyed soul"
+          ],
+          "ref": "Songs About Jane",
+          "links": {
+            "wikidata": "Q217268"
+          },
+          "at": "2026-12-06T03:11:25.055Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "pop rock"
+          ],
+          "ref": "Q217268",
+          "at": "2026-12-06T03:11:26.067Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-06T03:11:24.946Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "collection/1440851650 (Songs About Jane)",
+          "links": {
+            "album": "Songs About Jane"
+          },
+          "at": "2026-12-06T03:11:24.713Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "pop rock",
+            "rock",
+            "alternative rock",
+            "dance-pop",
+            "funk rock",
+            "2010s",
+            "adult contemporary",
+            "late 2000s",
+            "automod ng",
+            "dance",
+            "electropop",
+            "fixme label mess",
+            "funk",
+            "grunge",
+            "indie rock",
+            "music for soccer moms",
+            "neo-psychedelia",
+            "pop punk",
+            "pop/rock",
+            "power pop",
+            "psychedelic rock",
+            "rock and indie",
+            "slow pop"
+          ],
+          "counts": [
+            9,
+            6,
+            5,
+            4,
+            3,
+            3,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/0ab49580-c84f-44d4-875f-d83760ea2cfe (Maroon 5; credited on the song)",
+          "links": {
+            "mbArtist": "0ab49580-c84f-44d4-875f-d83760ea2cfe",
+            "wikidata": "Q182223"
+          },
+          "at": "2026-12-06T03:11:26.232Z"
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "pop rock",
+            "funk rock",
+            "blue-eyed soul",
+            "dance-pop"
+          ],
+          "ref": "Maroon 5",
+          "links": {
+            "wikidata": "Q182223"
+          },
+          "at": "2026-12-06T03:11:27.230Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "alternative rock",
+            "funk rock",
+            "pop rock",
+            "pop music"
+          ],
+          "ref": "Q182223",
+          "at": "2026-12-06T03:11:28.243Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/111522",
+          "at": "2026-12-06T03:11:23.805Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/1798556 (Maroon 5)",
+          "at": "2026-12-06T03:11:24.713Z"
+        }
+      }
+    },
     "maroon 5 ft christina aguilera - moves like jagger": {
       "artist": "Maroon 5 ft. Christina Aguilera",
       "title": "Moves Like Jagger",
@@ -20452,7 +20739,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:09:11.496Z",
+      "at": "2026-12-06T03:11:36.345Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -20533,7 +20820,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:09:11.496Z",
+          "at": "2026-12-06T03:11:36.345Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21794,7 +22081,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:09:14.176Z",
+      "at": "2026-12-06T03:11:39.019Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -21909,7 +22196,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:09:14.176Z",
+          "at": "2026-12-06T03:11:39.019Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22041,6 +22328,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-06T03:08:52.574Z",
           "genres": [
             "Trap"
           ],
@@ -22049,47 +22337,47 @@
             "albumArticle": "Pink Friday 2",
             "artistArticle": "Nicki Minaj"
           },
-          "at": "2026-12-06T03:08:52.574Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-06T03:08:50.364Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
           "status": "none",
-          "reason": "0 single(s) and 2 recording(s) found, none tagged",
           "at": "2026-12-06T03:08:58.355Z",
+          "reason": "0 single(s) and 2 recording(s) found, none tagged",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2026-12-06T03:08:50.438Z"
+          "at": "2026-12-06T03:08:50.438Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-06T03:08:50.182Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "stored",
-          "at": "2026-12-06T03:08:50.182Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-06T03:08:50.182Z"
+          "at": "2026-12-06T03:08:50.182Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
-          "reason": "the recordings are on no album or EP",
           "at": "2026-12-06T03:08:58.355Z",
+          "reason": "the recordings are on no album or EP",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-06T03:08:58.443Z",
           "genres": [
             "Hip-hop",
             "R&B",
@@ -22098,34 +22386,34 @@
           "ref": "Pink Friday 2",
           "links": {
             "wikidata": "Q120084151"
-          },
-          "at": "2026-12-06T03:08:58.443Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-06T03:08:59.614Z",
           "genres": [
             "country music",
             "hip-hop"
           ],
-          "ref": "Q120084151",
-          "at": "2026-12-06T03:08:59.614Z"
+          "ref": "Q120084151"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-06T03:08:58.355Z"
+          "at": "2026-12-06T03:08:58.355Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-06T03:08:53.719Z",
           "reason": "the release is the song's single",
           "ref": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red] - Single",
           "links": {
             "album": "FTCU (SLEEZEMIX) [feat. Travis Scott, Chris Brown & Sexyy Red] - Single"
-          },
-          "at": "2026-12-06T03:08:53.719Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-06T03:09:01.948Z",
           "genres": [
             "hip hop",
             "pop",
@@ -22168,20 +22456,20 @@
           "links": {
             "mbArtist": "1036b808-f58c-4a3e-b461-a2c4492ecf1b",
             "wikidata": "Q162202"
-          },
-          "at": "2026-12-06T03:09:01.948Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-06T03:09:02.139Z",
           "reason": "the artist article lists no genre",
           "ref": "Nicki Minaj",
           "links": {
             "wikidata": "Q162202"
-          },
-          "at": "2026-12-06T03:09:02.139Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-06T03:09:03.138Z",
           "genres": [
             "hip-hop",
             "pop music",
@@ -22189,25 +22477,24 @@
             "pop rap",
             "dance music"
           ],
-          "ref": "Q162202",
-          "at": "2026-12-06T03:09:03.138Z"
+          "ref": "Q162202"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-06T03:08:52.667Z",
           "genres": [
             "Hip-Hop",
             "Urban/R&B"
           ],
-          "ref": "artist/112086",
-          "at": "2026-12-06T03:08:52.667Z"
+          "ref": "artist/112086"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-06T03:08:53.719Z",
           "genres": [
             "Hip-Hop/Rap"
           ],
-          "ref": "artist/278464538 (Nicki Minaj)",
-          "at": "2026-12-06T03:08:53.719Z"
+          "ref": "artist/278464538 (Nicki Minaj)"
         }
       }
     },
@@ -22765,7 +23052,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:09:03.298Z",
+      "at": "2026-12-06T03:11:28.319Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22871,7 +23158,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:09:03.298Z",
+          "at": "2026-12-06T03:11:28.319Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -28147,7 +28434,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:09:05.979Z",
+      "at": "2026-12-06T03:11:30.991Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28256,7 +28543,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:09:05.979Z",
+          "at": "2026-12-06T03:11:30.991Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
