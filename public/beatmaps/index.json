@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T20:19:15.528Z",
+  "generatedAt": "2026-12-06T20:31:14.747Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -68,6 +68,7 @@
     "V00el7LMHQM",
     "V1Z586zoeeE",
     "WzsYtW8zyXU",
+    "XO_NF2Z5yZA",
     "XQG89cwhmJU",
     "XZe_pV2rXuk",
     "Y49iv2VZhCk",
@@ -1965,6 +1966,35 @@
       ],
       "primaryArtist": "Bruno Mars",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/05/04/d5050434-1278-6b8e-9cd8-6261ea319fd1/mzaf_9746689865251353718.plus.aac.p.m4a"
+    },
+    "XO_NF2Z5yZA": {
+      "bpm": 89,
+      "duration": 209,
+      "genre": "R&B/Soul",
+      "genres": [
+        "alternative R&B",
+        "R&B",
+        "alt-pop",
+        "pop",
+        "downtempo",
+        "lo fi"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "trip hop",
+        "alternative R&B",
+        "R&B",
+        "lo fi"
+      ],
+      "primaryArtist": "Joji",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/58/34/5a/58345ae3-98c1-3598-4639-4ddeeb6ed138/mzaf_15793714119013160825.plus.aac.p.m4a"
     },
     "XQG89cwhmJU": {
       "bpm": 80,

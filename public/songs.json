@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:19:15.528Z",
+  "updatedAt": "2026-12-06T20:31:14.747Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1494,6 +1494,39 @@
       ],
       "primaryArtist": "Billie Eilish",
       "previewTried": "2026-12-06T20:19:15.528Z"
+    },
+    {
+      "videoId": "XO_NF2Z5yZA",
+      "title": "SLOW DANCING IN THE DARK",
+      "artist": "Joji",
+      "addedAt": "2026-12-06T20:30:30.939Z",
+      "durationSec": 209,
+      "hasMap": true,
+      "genre": "R&B/Soul",
+      "genres": [
+        "alternative R&B",
+        "R&B",
+        "alt-pop",
+        "pop",
+        "downtempo",
+        "lo fi"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "album",
+        "album",
+        "album"
+      ],
+      "artistGenres": [
+        "trip hop",
+        "alternative R&B",
+        "R&B",
+        "lo fi"
+      ],
+      "primaryArtist": "Joji",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/58/34/5a/58345ae3-98c1-3598-4639-4ddeeb6ed138/mzaf_15793714119013160825.plus.aac.p.m4a"
     }
   ]
 }
