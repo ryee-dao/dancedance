@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T03:15:16.359Z",
+  "updatedAt": "2026-12-06T03:17:12.968Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1386,6 +1386,32 @@
         "latin ballad"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c1/92/eb/c192eb1e-c458-4945-8541-d8a276871f0b/mzaf_17586629064250351272.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "bnP6G2sI2xc",
+      "title": "¿Porqué te vas?",
+      "artist": "Jeanette",
+      "addedAt": "2026-12-06T03:16:53.865Z",
+      "durationSec": 201,
+      "hasMap": true,
+      "genre": "Latin",
+      "genres": [
+        "cancion melodica",
+        "pop",
+        "latin"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "cancion melodica",
+        "pop rock",
+        "pop",
+        "latin ballad"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/40/c3/5c40c3ce-efd7-c877-7323-be9cba78a8dd/mzaf_9650557349692583978.plus.aac.p.m4a"
     }
   ]
 }

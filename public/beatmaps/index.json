@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T03:15:16.359Z",
+  "generatedAt": "2026-12-06T03:17:12.968Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -86,6 +86,7 @@
     "b3bkpyNiv8Y",
     "bOq67Poe95w",
     "bSwzZoLCoZ0",
+    "bnP6G2sI2xc",
     "d-JBBNg8YKs",
     "dLl4PZtxia8",
     "dWErisOfeyE",
@@ -2385,6 +2386,28 @@
         "alternative metal"
       ],
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/19/04/1f/19041f96-6046-3d9b-8eb8-3f6c88b1f1ed/mzaf_16802305418710775806.plus.aac.p.m4a"
+    },
+    "bnP6G2sI2xc": {
+      "bpm": 86.3,
+      "duration": 201,
+      "genre": "Latin",
+      "genres": [
+        "cancion melodica",
+        "pop",
+        "latin"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "cancion melodica",
+        "pop rock",
+        "pop",
+        "latin ballad"
+      ],
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/40/c3/5c40c3ce-efd7-c877-7323-be9cba78a8dd/mzaf_9650557349692583978.plus.aac.p.m4a"
     },
     "d-JBBNg8YKs": {
       "bpm": 155,

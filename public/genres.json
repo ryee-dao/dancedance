@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T03:15:16.359Z",
+  "updatedAt": "2026-12-06T03:17:12.968Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5418,7 +5418,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:15:07.331Z",
+      "at": "2026-12-06T03:17:04.031Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5519,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:15:07.331Z",
+          "at": "2026-12-06T03:17:04.031Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -12785,22 +12785,23 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song",
           "at": "2026-12-06T03:14:26.388Z",
+          "reason": "no article about this song",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-06T03:14:27.846Z",
           "genres": [
             "pop music",
             "canción melódica"
           ],
           "ref": "Q5825827",
-          "at": "2026-12-06T03:14:27.846Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-06T03:14:57.810Z",
           "genres": [
             "latin",
             "pop",
@@ -12814,30 +12815,30 @@
             1
           ],
           "ref": "recording/288d2dd4-5a3c-44af-be18-8ec0ede8400a",
-          "at": "2026-12-06T03:14:57.810Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-06T03:14:25.595Z",
           "reason": "the track has no genre",
-          "ref": "track/34026860",
-          "at": "2026-12-06T03:14:25.595Z"
+          "ref": "track/34026860"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-06T03:14:25.100Z",
           "genres": [
             "Latin"
           ],
-          "ref": "stored",
-          "at": "2026-12-06T03:14:25.100Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-06T03:14:25.100Z"
+          "at": "2026-12-06T03:14:25.100Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-06T03:14:59.069Z",
           "genres": [
             "ballad",
             "latin",
@@ -12855,11 +12856,11 @@
             "discogsMaster": "457127",
             "wikidata": "Q5788263"
           },
-          "at": "2026-12-06T03:14:59.069Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-06T03:14:59.214Z",
           "genres": [
             "Canción melódica",
             "pop"
@@ -12867,14 +12868,13 @@
           "ref": "Corazón de poeta",
           "links": {
             "wikidata": "Q5788263"
-          },
-          "at": "2026-12-06T03:14:59.214Z"
+          }
         },
         "wikidata-album": {
           "status": "none",
+          "at": "2026-12-06T03:14:59.214Z",
           "reason": "the album item has no genre",
-          "ref": "Q5788263",
-          "at": "2026-12-06T03:14:59.214Z"
+          "ref": "Q5788263"
         },
         "discogs-album": {
           "status": "failed",
@@ -12883,14 +12883,186 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-06T03:14:28.638Z",
           "genres": [
             "Latin"
           ],
           "ref": "collection/187446653 (Jeanette: 20 Éxitos Originales)",
           "links": {
             "album": "Jeanette: 20 Éxitos Originales"
+          }
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "at": "2026-12-06T03:15:00.402Z",
+          "genres": [
+            "latin",
+            "latin ballad",
+            "latin pop"
+          ],
+          "counts": [
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/327a9b38-0817-4cce-858e-84ce8f56864b (Jeanette; credited on the song)",
+          "links": {
+            "mbArtist": "327a9b38-0817-4cce-858e-84ce8f56864b",
+            "wikidata": "Q297548"
+          }
+        },
+        "wikipedia-artist": {
+          "status": "found",
+          "at": "2026-12-06T03:15:00.513Z",
+          "genres": [
+            "Canción melódica",
+            "pop"
+          ],
+          "ref": "Jeanette (Spanish singer)",
+          "links": {
+            "wikidata": "Q297548"
+          }
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "at": "2026-12-06T03:15:01.531Z",
+          "genres": [
+            "ballad",
+            "pop music"
+          ],
+          "ref": "Q297548"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "at": "2026-12-06T03:14:27.778Z",
+          "genres": [
+            "Dance",
+            "Rock/Pop"
+          ],
+          "ref": "artist/116180"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "at": "2026-12-06T03:14:28.638Z",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "artist/24082769 (Jeanette)"
+        }
+      }
+    },
+    "jeanette - porque te vas": {
+      "artist": "Jeanette",
+      "title": "¿Porqué te vas?",
+      "videoIds": [
+        "bnP6G2sI2xc"
+      ],
+      "genres": [
+        "cancion melodica",
+        "pop",
+        "latin"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "cancion melodica",
+        "pop rock",
+        "pop",
+        "latin ballad"
+      ],
+      "complete": true,
+      "at": "2026-12-06T03:16:58.501Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "canción melódica"
+          ],
+          "ref": "Porque te vas",
+          "links": {
+            "artistArticle": "Jeanette (Spanish singer)"
           },
-          "at": "2026-12-06T03:14:28.638Z"
+          "at": "2026-12-06T03:16:56.123Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "the item has no genre",
+          "ref": "Q111398791",
+          "at": "2026-12-06T03:16:56.182Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "electronic",
+            "folk",
+            "latin",
+            "pop"
+          ],
+          "counts": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/5e76821b-688c-44d0-9114-806d5862ff7c",
+          "at": "2026-12-06T03:16:55.781Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-06T03:16:54.099Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Latin"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T03:16:53.869Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T03:16:53.869Z"
+        },
+        "musicbrainz-album": {
+          "status": "none",
+          "reason": "the recordings are on no album or EP",
+          "at": "2026-12-06T03:16:55.781Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "none",
+          "reason": "no article about the album Las 5 mejores",
+          "at": "2026-12-06T03:16:57.262Z"
+        },
+        "wikidata-album": {
+          "status": "none",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-06T03:16:57.262Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-06T03:16:55.782Z"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "collection/1520451705 (Las 5 mejores - EP)",
+          "links": {
+            "album": "Las 5 mejores - EP"
+          },
+          "at": "2026-12-06T03:16:57.215Z"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -12909,7 +13081,7 @@
             "mbArtist": "327a9b38-0817-4cce-858e-84ce8f56864b",
             "wikidata": "Q297548"
           },
-          "at": "2026-12-06T03:15:00.402Z"
+          "at": "2026-12-06T03:16:57.334Z"
         },
         "wikipedia-artist": {
           "status": "found",
@@ -12921,7 +13093,7 @@
           "links": {
             "wikidata": "Q297548"
           },
-          "at": "2026-12-06T03:15:00.513Z"
+          "at": "2026-12-06T03:16:58.323Z"
         },
         "wikidata-artist": {
           "status": "found",
@@ -12930,7 +13102,7 @@
             "pop music"
           ],
           "ref": "Q297548",
-          "at": "2026-12-06T03:15:01.531Z"
+          "at": "2026-12-06T03:16:58.501Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -12939,7 +13111,7 @@
             "Rock/Pop"
           ],
           "ref": "artist/116180",
-          "at": "2026-12-06T03:14:27.778Z"
+          "at": "2026-12-06T03:16:56.344Z"
         },
         "itunes-artist": {
           "status": "found",
@@ -12947,7 +13119,7 @@
             "Pop"
           ],
           "ref": "artist/24082769 (Jeanette)",
-          "at": "2026-12-06T03:14:28.638Z"
+          "at": "2026-12-06T03:16:57.215Z"
         }
       }
     },
@@ -20932,7 +21104,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:15:10.025Z",
+      "at": "2026-12-06T03:17:06.720Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21013,7 +21185,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:15:10.025Z",
+          "at": "2026-12-06T03:17:06.720Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22274,7 +22446,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:15:12.719Z",
+      "at": "2026-12-06T03:17:09.409Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -22389,7 +22561,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:15:12.719Z",
+          "at": "2026-12-06T03:17:09.409Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23245,7 +23417,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:15:01.936Z",
+      "at": "2026-12-06T03:16:58.645Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -23351,7 +23523,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:15:01.936Z",
+          "at": "2026-12-06T03:16:58.645Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -28627,7 +28799,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T03:15:04.634Z",
+      "at": "2026-12-06T03:17:01.343Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28736,7 +28908,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T03:15:04.634Z",
+          "at": "2026-12-06T03:17:01.343Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
