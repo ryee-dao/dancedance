@@ -14,7 +14,15 @@ export const RELAY_MAX_BODY_BYTES = 2048;
 export const RELAY_MAX_QUEUE = 9;
 /** The first relay version that forwards a chosen video (`video` / `force`); older ones drop it and search. */
 export const RELAY_VIDEO_VERSION = 3;
+/**
+ * The first relay version that forwards `unlisted` ("Only on this device"), counts free adds and
+ * has POST /remove. An older one would drop `unlisted` and list the song for everyone, so the app
+ * never sends an unlisted request to one.
+ */
+export const RELAY_UNLISTED_VERSION = 4;
+export const DELETE_HEADER = 'X-Delete-Passphrase';
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const UNLISTED_RE = /^[A-Za-z0-9_-]{22}$/;
 /** Control characters and line breaks, which the Worker rejects. */
 const CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 
@@ -44,14 +52,17 @@ export interface RelaySong {
   videoId?: string;
   /** With videoId: add it even if it doesn't look like the song. */
   force?: boolean;
+  /** "Only on this device" (relay version 4+): the request's token; the song is never listed. */
+  unlisted?: string;
 }
 
-type Item = { trackId: number; song?: RelayDetails; video?: string; force?: true };
+type Item = { trackId: number; song?: RelayDetails; video?: string; force?: true; unlisted?: string };
 
-/** `video` / `force` for the body (only a well-formed ID; force only with it). */
-function choiceOf(s: RelaySong): { video?: string; force?: true } {
-  if (!s.videoId || !VIDEO_ID_RE.test(s.videoId)) return {};
-  return { video: s.videoId, ...(s.force ? { force: true as const } : {}) };
+/** `video` / `force` / `unlisted` for the body (only a well-formed ID or token; force only with a video). */
+function choiceOf(s: RelaySong): { video?: string; force?: true; unlisted?: string } {
+  const unl = s.unlisted && UNLISTED_RE.test(s.unlisted) ? { unlisted: s.unlisted } : {};
+  if (!s.videoId || !VIDEO_ID_RE.test(s.videoId)) return unl;
+  return { video: s.videoId, ...(s.force ? { force: true as const } : {}), ...unl };
 }
 
 export interface RelayDetails {
@@ -84,6 +95,7 @@ const bytes = (s: string) => new TextEncoder().encode(s).length;
  * The POST /add body: the song (with its details and chosen video) and as many waiting songs
  * as fit in the Worker's size limit (with details, else by ID only). A waiting song with a chosen
  * video never goes by ID only (the job would search instead): it goes with its video, or waits.
+ * Nor does an unlisted one (the job would list it): it goes with its token, or waits.
  */
 export function relayBody(song: RelaySong, queue: RelaySong[]): string {
   const withSong = (s: RelaySong): Item => {
@@ -97,8 +109,9 @@ export function relayBody(song: RelaySong, queue: RelaySong[]): string {
     if (items.length >= RELAY_MAX_QUEUE || q.trackId === song.trackId) continue;
     const full = withSong(q);
     const choice = choiceOf(q);
+    if (q.unlisted && !choice.unlisted) continue; // a malformed token: never sent as a listed song
     if (fits([...items, full])) items.push(full);
-    else if (choice.video) {
+    else if (choice.video || choice.unlisted) {
       const bare = { trackId: q.trackId, ...choice };
       if (fits([...items, bare])) items.push(bare);
     } else if (fits([...items, q.trackId])) items.push(q.trackId);
@@ -110,6 +123,7 @@ export function relayBody(song: RelaySong, queue: RelaySong[]): string {
 export type RelayError =
   | 'bad-origin'
   | 'passphrase'
+  | 'passphrase-needed'
   | 'not-found'
   | 'daily-limit'
   | 'lookup-failed'
@@ -129,6 +143,8 @@ export type RelayResult =
       song: { trackId: number; artist: string; title: string; durationSec?: number; artworkUrl: string };
       /** The chosen video the relay forwarded (version 3+); absent when none was sent, or an older relay dropped it. */
       video?: string;
+      /** The relay forwarded "only on this device" (version 4+). */
+      unlisted?: true;
     }
   | { ok: false; error: RelayError; code: string; detail?: string; message: string };
 
@@ -139,13 +155,22 @@ function cleanDetail(v: unknown): string | undefined {
 
 const withDetail = (message: string, detail?: string) => (detail ? `${message} (Relay detail: ${detail}.)` : message);
 
+/** What someone who has used up the free adds is told. */
+export function freeAddsUsedMessage(free: number | null): string {
+  const used = free === null ? 'the free songs' : free === 1 ? 'your free song' : `your ${free} free songs`;
+  return `You’ve used ${used}. To add more, ask the site’s owner for the passphrase and type it here. This browser remembers it.`;
+}
+
 /** Plain-English message for a relay error code (and its optional detail). */
 export function explainRelayError(code: string, detail?: string): { error: RelayError; message: string } {
   switch (code) {
     case 'bad-origin':
       return { error: 'bad-origin', message: 'The relay doesn’t accept requests from this site. Add this address to ALLOWED_ORIGINS in the Worker’s settings.' };
     case 'passphrase':
+      if (detail === 'delete') return { error: 'passphrase', message: 'That isn’t the delete passphrase. Check it and try again.' };
       return { error: 'passphrase', message: 'The relay needs its passphrase. Type it once and this browser remembers it.' };
+    case 'passphrase-needed':
+      return { error: 'passphrase-needed', message: freeAddsUsedMessage(detail && /^\d{1,3}$/.test(detail) ? Number(detail) : null) };
     case 'not-found':
       return { error: 'not-found', message: withDetail('Apple’s music catalogue no longer lists this song, so the relay can’t add it.', detail) };
     case 'daily-limit':
@@ -159,11 +184,16 @@ export function explainRelayError(code: string, detail?: string): { error: Relay
         ),
       };
     case 'not-configured':
+      if (detail === 'delete-passphrase') return { error: 'not-configured', message: 'Deleting songs isn’t switched on for this site: the relay has no delete passphrase.' };
       return { error: 'not-configured', message: 'The relay isn’t set up yet: it needs GITHUB_REPO and the GITHUB_TOKEN secret.' };
     case 'bad-request':
       if (detail && /^(?:queue-)?(?:video|force)$/.test(detail)) {
         return { error: 'bad-request', message: withDetail('The relay didn’t accept the YouTube link. Paste the video’s link again.', detail) };
       }
+      if (detail && /^(?:queue-)?unlisted$/.test(detail)) {
+        return { error: 'bad-request', message: withDetail('The relay didn’t accept the “Only on this device” request. Try adding the song again.', detail) };
+      }
+      if (detail === 'video-id') return { error: 'bad-request', message: withDetail('The relay didn’t accept this song’s video ID.', detail) };
       if (detail && /^(?:queue-)?song/.test(detail)) {
         return { error: 'bad-request', message: withDetail('The relay didn’t accept this song’s name or length. Search for the song again and pick it from the results.', detail) };
       }
@@ -207,7 +237,7 @@ export async function relayAdd(
     // Also what a CORS rejection looks like from inside the page.
     return { ok: false, error: 'network', code: 'network', message: 'Couldn’t reach the relay. Check your connection and the relay address.' };
   }
-  let body: { ok?: unknown; error?: unknown; song?: unknown; source?: unknown; detail?: unknown; video?: unknown } = {};
+  let body: { ok?: unknown; error?: unknown; song?: unknown; source?: unknown; detail?: unknown; video?: unknown; unlisted?: unknown } = {};
   try {
     body = JSON.parse(await res.text()) as typeof body;
   } catch {
@@ -225,6 +255,7 @@ export async function relayAdd(
         source: body.source === 'client' ? 'client' : 'apple',
         ...(detail ? { detail } : {}),
         ...(typeof body.video === 'string' && VIDEO_ID_RE.test(body.video) ? { video: body.video } : {}),
+        ...(body.unlisted === true ? { unlisted: true as const } : {}),
         song: {
           trackId: song.trackId,
           artist: s.artist,
@@ -239,14 +270,26 @@ export async function relayAdd(
   return { ok: false, code, ...(detail ? { detail } : {}), ...explainRelayError(code, detail) };
 }
 
+/** What GET /health says. */
+export interface RelayHealth {
+  ok: boolean;
+  repo: string | null;
+  passphrase: boolean;
+  version: number;
+  /**
+   * Songs a person may add without the passphrase (version 4+); null when there is no limit (no
+   * passphrase) or the relay is older (then a set passphrase is needed for every add).
+   */
+  freeAdds: number | null;
+  /** Deleting songs for everyone is switched on (version 4+, DELETE_PASSPHRASE set). */
+  remove: boolean;
+}
+
 /**
  * GET /health: whether the relay is set up, needs a passphrase, and which
  * version it is (relays from before the field report none: version 1). Null when unreachable.
  */
-export async function relayHealth(
-  relay: string,
-  fetchFn: FetchFn = (u, i) => fetch(u, i),
-): Promise<{ ok: boolean; repo: string | null; passphrase: boolean; version: number } | null> {
+export async function relayHealth(relay: string, fetchFn: FetchFn = (u, i) => fetch(u, i)): Promise<RelayHealth | null> {
   try {
     const res = await fetchFn(`${relay}/health`, { method: 'GET', credentials: 'omit', cache: 'no-store' });
     if (!res.ok) return null;
@@ -257,6 +300,8 @@ export async function relayHealth(
       repo: typeof b.repo === 'string' ? b.repo : null,
       passphrase: b.passphrase === true,
       version: typeof v === 'number' && Number.isInteger(v) && v >= 1 && v < 1000 ? v : 1,
+      freeAdds: typeof b.freeAdds === 'number' && Number.isInteger(b.freeAdds) && b.freeAdds >= 0 && b.freeAdds <= 100 ? b.freeAdds : b.passphrase === true ? 0 : null,
+      remove: b.remove === true,
     };
   } catch {
     return null;
@@ -340,3 +385,46 @@ export async function relayShareMap(
   const retry = !(code === 'bad-map' || code === 'bad-request' || code === 'bad-origin' || code === 'not-configured' || res.status === 404 || res.status === 413);
   return { ok: false, code, retry };
 }
+
+/**
+ * POST /remove (relay version 4+): delete an added song for everyone, behind the relay's delete
+ * passphrase. `old-relay`: the relay has no such endpoint yet.
+ */
+export async function relayRemove(
+  relay: string,
+  videoId: string,
+  passphrase: string,
+  fetchFn: FetchFn = (u, i) => fetch(u, i),
+): Promise<{ ok: true } | { ok: false; error: RelayError | 'old-relay'; message: string }> {
+  if (!VIDEO_ID_RE.test(videoId)) return { ok: false, error: 'bad-request', message: 'This song can’t be deleted: its video ID looks wrong.' };
+  let res: Awaited<ReturnType<FetchFn>>;
+  try {
+    res = await fetchFn(`${relay}/remove`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [DELETE_HEADER]: passphrase },
+      body: JSON.stringify({ videoId }),
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+    });
+  } catch {
+    return { ok: false, error: 'network', message: 'Couldn’t reach the relay. Check your connection and try again.' };
+  }
+  let body: { ok?: unknown; error?: unknown; detail?: unknown } = {};
+  try {
+    body = JSON.parse(await res.text()) as typeof body;
+  } catch {
+    /* not JSON */
+  }
+  if (!body || typeof body !== 'object') body = {};
+  if (res.ok && body.ok === true) return { ok: true };
+  const code = typeof body.error === 'string' ? body.error.slice(0, 40) : `http-${res.status}`;
+  // An older relay answers 404 bad-request for a path it doesn't know.
+  if (res.status === 404) return { ok: false, error: 'old-relay', message: OLD_RELAY_DELETE_MESSAGE };
+  const detail = cleanDetail(body.detail);
+  const e = explainRelayError(code, detail);
+  if (e.error === 'daily-limit') return { ok: false, error: e.error, message: 'The relay has deleted as many songs as it allows today. Try again tomorrow.' };
+  return { ok: false, ...e };
+}
+
+export const OLD_RELAY_DELETE_MESSAGE = 'Your relay is an older version that can’t delete songs. Redeploy it: npx wrangler deploy in cloudflare/add-song-worker.';

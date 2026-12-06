@@ -131,10 +131,10 @@ export function startApp(root: HTMLElement): void {
       fileInput.value = '';
       fileInput.click();
     },
-    addSong: () => {
+    addSong: (query) => {
       // Search and the GitHub token are web-only; the TV just shows the published list.
       if (tv) show(createHome(nav));
-      else show(createAddSong(nav));
+      else show(createAddSong(nav, query));
     },
     options: (opts) => showLazy((m) => m.createOptions(nav, opts)),
     ...(tv

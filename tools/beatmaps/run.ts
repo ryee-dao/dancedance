@@ -13,7 +13,14 @@
  * --add-video <id> uses the video the person chose (a pasted link) instead of
  * searching: it is checked against the same rules and added when it matches;
  * otherwise songs-status.json says why ('video-mismatch'), and --add-video-force
- * ("Use it anyway") adds it regardless.
+ * ("Use it anyway") adds it regardless. --add-unlisted <token> ("Only on this device"):
+ * the song is found and its map made, but it is not listed in songs.json; the answer
+ * goes to songs-status.json under the token, without the song's name (see songs.ts).
+ *
+ * Remove mode (a song deleted for everyone, started by the relay's POST /remove):
+ *   npm run beatmaps -- --remove <videoId>
+ * takes the song off songs.json and the other published lists (see remove.ts); no
+ * YouTube access at all.
  *
  * Contributed-map mode (a map a player's browser made, forwarded by the relay):
  *   MAP_JSON='<json>' npm run beatmaps -- --contributed-map
@@ -43,7 +50,7 @@ import { genreHttp } from './genreClient';
 import { lookupGenres } from '../../src/genre';
 import { cleanRequest, cleanVideoId, MAX_ADDS, parseQueue, splitArtistTitle } from './pick';
 import { VIDEO_ID_RE } from './select';
-import type { AddRequest } from './songs';
+import { UNLISTED_TOKEN_RE, type AddRequest } from './songs';
 import { renderAnnotations, renderSummary } from './summary';
 import { checkEmbed, decodeWithFfmpeg, downloadAudio, fetchFlatPlaylist, fetchVideoInfo, hasCommand, searchVideos, type YtDlpOptions } from './youtube';
 
@@ -62,6 +69,8 @@ export interface CliArgs {
   contributedMap: boolean;
   /** Ignore the retry backoff of blocked songs (local sync). */
   retryBlocked: boolean;
+  /** Remove mode: the video of the songs.json entry to delete for everyone. */
+  remove?: string;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
@@ -72,6 +81,7 @@ export function parseArgs(argv: string[]): CliArgs {
   let duration: string | undefined;
   let addVideo: string | undefined;
   let addVideoForce = false;
+  let addUnlisted: string | undefined;
   const queue: AddRequest[] = [];
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
@@ -136,6 +146,15 @@ export function parseArgs(argv: string[]): CliArgs {
       case '--add-video-force':
         addVideoForce = true;
         break;
+      case '--add-unlisted': {
+        // Empty = a normal, listed add (the workflow passes its input as it is).
+        const v = val().trim();
+        if (v) addUnlisted = v;
+        break;
+      }
+      case '--remove':
+        a.remove = val().trim();
+        break;
       case '--add-queue':
         queue.push(...parseQueue(val()).map((r) => ({ ...r, explicit: false })));
         break;
@@ -164,11 +183,20 @@ export function parseArgs(argv: string[]): CliArgs {
     a.adds[0].videoId = id;
     if (addVideoForce) a.adds[0].force = true;
   }
+  if (addUnlisted !== undefined) {
+    if (!UNLISTED_TOKEN_RE.test(addUnlisted)) throw new Error('--add-unlisted needs a 22-character token from the app');
+    if (a.adds.length !== 1) throw new Error('--add-unlisted goes with a single --add (or --add-artist / --add-title)');
+    a.adds[0].unlisted = addUnlisted;
+  }
   a.adds.push(...queue);
   if (a.adds.length > MAX_ADDS) a.adds = a.adds.slice(0, MAX_ADDS);
   if (a.adds.length && a.only) throw new Error('--add and --only cannot be combined');
   if (a.contributedMap && (a.adds.length || a.only || a.force)) throw new Error('--contributed-map cannot be combined with --add, --only or --force');
   if (a.only !== undefined && !VIDEO_ID_RE.test(a.only)) throw new Error('--only must be an 11-character YouTube video ID');
+  if (a.remove !== undefined) {
+    if (!VIDEO_ID_RE.test(a.remove)) throw new Error('--remove needs an 11-character YouTube video ID');
+    if (a.adds.length || a.only || a.force || a.contributedMap) throw new Error('--remove cannot be combined with --add, --only, --force or --contributed-map');
+  }
   return a;
 }
 
@@ -180,6 +208,7 @@ const USAGE = `Usage: npm run beatmaps -- [--only <videoId>] [--limit <n>] [--fo
   --playlist url  playlist link (default: $PLAYLIST_URL)
   --retry-blocked retry songs YouTube blocked before right away (ignores their backoff)
   --contributed-map  publish the contributed beat map in $MAP_JSON if it is valid and wanted (no downloads)
+  --remove <id>   delete the added song with this video for everyone (no downloads)
 
 Add a song by search (finds the YouTube video, makes its beat map, lists it in public/songs.json):
   npm run beatmaps -- --add "Artist - Title" [--duration <seconds>] [--dry-run]
@@ -187,6 +216,8 @@ Add a song by search (finds the YouTube video, makes its beat map, lists it in p
   --add-video id  with a single --add: use this YouTube video instead of searching; it is added only
                   if it looks like the song (else songs-status.json says why: 'video-mismatch')
   --add-video-force  add the --add-video video even if it doesn't look like the song
+  --add-unlisted t   with a single --add: "only on this device" (token t from the app): make the map
+                  but don't list the song; songs-status.json answers under the token, without names
   --dry-run       search and pick the video, but download and write nothing`;
 
 async function main(): Promise<number> {
@@ -208,7 +239,7 @@ async function main(): Promise<number> {
   const cookieText = process.env.YT_COOKIES ?? '';
 
   const contributed = args.contributedMap ? (process.env.MAP_JSON ?? '') : undefined;
-  if (contributed === undefined && (!args.dryRun || playlistUrl || args.adds.length)) {
+  if (contributed === undefined && args.remove === undefined && (!args.dryRun || playlistUrl || args.adds.length)) {
     const missing = ['yt-dlp', ...(args.dryRun ? [] : ['ffmpeg'])].filter((c) => !hasCommand(c));
     if (missing.length) {
       const msg = `Missing required tool(s): ${missing.join(', ')}. Install them (e.g. brew install yt-dlp ffmpeg deno) and try again.`;
@@ -302,6 +333,7 @@ async function main(): Promise<number> {
         adds: args.adds,
         retryBlocked: args.retryBlocked,
         ...(contributed !== undefined ? { contributed } : {}),
+        ...(args.remove !== undefined ? { remove: args.remove } : {}),
       },
       deps,
     );

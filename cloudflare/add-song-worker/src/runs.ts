@@ -15,6 +15,8 @@
 export const MAP_RUN_TITLE = 'Contributed beat map';
 /** The run-name prefix beatmaps.yml gives runs started by "add a song". */
 export const ADD_RUN_TITLE = 'Add song:';
+/** The run-name beatmaps.yml gives runs started by the relay's POST /remove. */
+export const REMOVE_RUN_TITLE = 'Remove song';
 
 /** Step names in beatmaps.yml / deploy.yml the flags are worked out from. */
 const STEP_SIGNIN = 'YouTube rejected the sign-in';
@@ -31,7 +33,7 @@ const RUN_WORKFLOWS: Record<string, 'beatmaps' | 'deploy'> = {
 const CONCLUSIONS = new Set(['success', 'failure', 'cancelled', 'skipped', 'timed_out', 'action_required', 'neutral', 'stale', 'startup_failure']);
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/;
 const CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
-const KINDS = ['add', 'map', 'scheduled', 'manual', 'push', 'other'] as const;
+const KINDS = ['add', 'map', 'remove', 'scheduled', 'manual', 'push', 'other'] as const;
 const PARTS = ['update', 'deploy', 'other'] as const;
 const STATUSES = ['queued', 'in_progress', 'completed'] as const;
 const PHASES = ['setup', 'work'] as const;
@@ -95,13 +97,15 @@ export function summarizeRun(raw: unknown): RunSummary | null {
         : 'manual'
       : title.startsWith(MAP_RUN_TITLE)
         ? 'map'
-        : title.startsWith(ADD_RUN_TITLE)
-          ? 'add'
-          : event === 'schedule'
-            ? 'scheduled'
-            : event === 'workflow_dispatch'
-              ? 'manual'
-              : 'other';
+        : title.startsWith(REMOVE_RUN_TITLE)
+          ? 'remove'
+          : title.startsWith(ADD_RUN_TITLE)
+            ? 'add'
+            : event === 'schedule'
+              ? 'scheduled'
+              : event === 'workflow_dispatch'
+                ? 'manual'
+                : 'other';
   return {
     id,
     workflow,
@@ -167,7 +171,7 @@ export function summarizeJobs(raw: unknown): RunJob[] {
  * finished runs never change, so callers keep their jobs.
  */
 export function runsNeedingJobs(runs: readonly RunSummary[]): number[] {
-  const beat = runs.filter((r) => r.workflow === 'beatmaps' && r.kind !== 'map');
+  const beat = runs.filter((r) => r.workflow === 'beatmaps' && r.kind !== 'map' && r.kind !== 'remove');
   const ids = beat.filter((r) => r.status !== 'completed').slice(0, 2).map((r) => r.id);
   const done = beat.find((r) => r.status === 'completed');
   if (done) ids.push(done.id);

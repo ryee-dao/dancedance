@@ -906,12 +906,17 @@ export interface QueuedRequest {
   videoId?: string;
   /** Add `videoId` even if it doesn't look like the song ("Use it anyway"). */
   force?: boolean;
+  /** "Only on this device": the request's token (never listed in songs.json). */
+  unlisted?: string;
 }
 
+const UNLISTED_TOKEN = /^[A-Za-z0-9_-]{22}$/;
+
 /**
- * The app's `add_queue` input: a JSON array of {artist, title, duration, video?, force?}.
+ * The app's `add_queue` input: a JSON array of {artist, title, duration, video?, force?, unlisted?}.
  * Invalid items are dropped; an item whose `video` isn't a video ID is dropped too (it must not
  * fall back to a search the person didn't ask for), and `force` only counts as `true` with a video.
+ * An item whose `unlisted` isn't a well-formed token is dropped as well: it must never be listed.
  */
 export function parseQueue(text: string | undefined): QueuedRequest[] {
   if (!text?.trim()) return [];
@@ -925,8 +930,13 @@ export function parseQueue(text: string | undefined): QueuedRequest[] {
   const out: QueuedRequest[] = [];
   for (const raw of data.slice(0, MAX_ADDS)) {
     const r = (raw ?? {}) as Record<string, unknown>;
-    const c = cleanRequest(r.artist, r.title, r.duration ?? r.durationSec);
-    if (!c) continue;
+    const parsed = cleanRequest(r.artist, r.title, r.duration ?? r.durationSec);
+    if (!parsed) continue;
+    let c: QueuedRequest = parsed;
+    if (r.unlisted !== undefined && r.unlisted !== null && r.unlisted !== '') {
+      if (typeof r.unlisted !== 'string' || !UNLISTED_TOKEN.test(r.unlisted)) continue;
+      c = { ...c, unlisted: r.unlisted };
+    }
     if (r.video === undefined || r.video === null || r.video === '') {
       out.push(c);
       continue;

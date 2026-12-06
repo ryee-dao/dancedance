@@ -84,6 +84,7 @@ class PlayersStage implements CoachStage {
     target: (t, p, out) => this.cur?.camera.target(t, p, out) ?? false,
     moveStart: (t, p) => this.cur?.camera.moveStart(t, p) ?? -Infinity,
     setCue: (p, cue) => this.cur?.camera.setCue(p, cue),
+    setGold: (gold) => this.cur?.camera.setGold(gold),
   };
   constructor(private deps: DuoStageDeps, private makeSingle: () => CoachStage) {}
 
@@ -236,6 +237,9 @@ class DuoStageImpl implements CoachStage {
     },
     setCue: (p, cue) => {
       if (this.r && (p === 0 || p === 1)) this.r.cues[p] = cue;
+    },
+    setGold: (gold) => {
+      if (this.r) this.r.gold = gold;
     },
   };
 

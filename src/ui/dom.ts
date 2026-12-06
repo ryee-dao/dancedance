@@ -62,8 +62,8 @@ export interface Nav {
   prepare?(): void;
   /** Open the file picker ("Play a file"). */
   pickFile(): void;
-  /** "Add a song" search screen (web only). */
-  addSong(): void;
+  /** "Add a song" search screen (web only); `query`: search for this straight away. */
+  addSong(query?: string): void;
   /** Options: coach look, audio offset, beat sync, links. */
   options(opts?: { focusAction?: string }): void;
   /** Android TV: the diagnostics readout (opened from Options; Back returns there). `focusAction`: button to focus. */

@@ -42,6 +42,13 @@ export interface AddResult {
   message?: string;
   /** 'listed': why the download failed (the song's map is retried by later runs). */
   cause?: ResultKind;
+  /** "Only on this device": not listed in songs.json; the summary doesn't name it. */
+  unlisted?: true;
+}
+
+/** How the summary names an added song: never by name when it was added only on one device. */
+export function addName(a: Pick<AddResult, 'artist' | 'title' | 'unlisted'>): string {
+  return a.unlisted ? 'A song added only on one device' : `${a.artist} - ${a.title}`;
 }
 
 export interface RunReport {
@@ -55,6 +62,8 @@ export interface RunReport {
   stoppedEarly?: 'blocked' | 'outdated' | 'withheld';
   /** Contributed-map run (workflow input map_json). */
   contribution?: { videoId?: string; outcome: 'accepted' | 'rejected' | 'ignored'; source?: string; bpm?: number; replaces?: string; message: string };
+  /** Remove run (workflow input remove_video; tools/beatmaps/remove.ts). */
+  removal?: { videoId: string; outcome: 'removed' | 'already-removed' | 'not-listed'; mapDeleted: boolean; keptMap?: string; message: string };
   /** Song preview links looked up on iTunes this run (previews.ts). */
   previews?: PreviewReport;
   fatal: Fatal;
@@ -126,7 +135,7 @@ export const PENDING_HELP =
 export function pendingMaps(r: RunReport): string[] {
   const name = (artist: string | undefined, title: string | undefined, id: string) => (title ? (artist ? `${artist} - ${title}` : title) : id);
   return [
-    ...(r.adds ?? []).filter((a) => a.kind === 'listed' && a.cause === 'withheld').map((a) => name(a.artist, a.title, a.videoId ?? '')),
+    ...(r.adds ?? []).filter((a) => a.kind === 'listed' && a.cause === 'withheld').map((a) => (a.unlisted ? addName(a) : name(a.artist, a.title, a.videoId ?? ''))),
     ...r.results.filter((x) => x.kind === 'withheld' && !x.replacedBy).map((x) => name(x.artist, x.title, x.videoId)),
   ];
 }
@@ -143,6 +152,14 @@ export function renderSummary(r: RunReport): string {
     out.push(`### Contributed beat map${c.videoId ? `: [${c.videoId}](https://www.youtube.com/watch?v=${c.videoId})` : ''}`);
     out.push('');
     out.push(`${label}${c.source ? ` (${c.source}${c.bpm !== undefined ? `, ${c.bpm.toFixed(1)} BPM` : ''}${c.replaces ? `, replaces the ${c.replaces} map` : ''})` : ''}: ${cell(c.message)}`);
+    out.push('');
+    return out.join('\n');
+  }
+  if (r.removal) {
+    const m = r.removal;
+    out.push(`### Song removed for everyone: [${m.videoId}](https://www.youtube.com/watch?v=${m.videoId})`);
+    out.push('');
+    out.push(cell(m.message));
     out.push('');
     return out.join('\n');
   }
@@ -198,9 +215,11 @@ export function renderSummary(r: RunReport): string {
     out.push('| Song | Result | Video | Kind | Length (video / official) | Details |');
     out.push('| --- | --- | --- | --- | --- | --- |');
     for (const a of r.adds) {
-      const video = a.videoId ? `[${a.videoId}](https://www.youtube.com/watch?v=${a.videoId})${a.videoTitle ? ` ${cell(a.videoTitle)}${a.channel ? ` (${cell(a.channel)})` : ''}` : ''}` : '';
+      // An unlisted song's video title would name it: the ID only.
+      const named = a.videoTitle && !a.unlisted;
+      const video = a.videoId ? `[${a.videoId}](https://www.youtube.com/watch?v=${a.videoId})${named ? ` ${cell(a.videoTitle!)}${a.channel ? ` (${cell(a.channel)})` : ''}` : ''}` : '';
       const len = a.videoSeconds !== undefined || a.officialSeconds !== undefined ? `${a.videoSeconds ?? '?'} s / ${a.officialSeconds ?? '?'} s` : '';
-      out.push(`| ${cell(`${a.artist} - ${a.title}`)} | ${ADD_LABEL[a.kind]} | ${video} | ${a.tier ?? ''} | ${len} | ${cell(a.message)} |`);
+      out.push(`| ${cell(addName(a))} | ${ADD_LABEL[a.kind]} | ${video} | ${a.tier ?? ''} | ${len} | ${cell(a.message)} |`);
     }
   }
   if (r.results.length) {
@@ -234,8 +253,8 @@ export function renderAnnotations(r: RunReport): string[] {
     lines.push(annotation('warning', 'Stopped early', 'YouTube offered no audio for several songs in a row; the rest will be tried on later runs.'));
   }
   for (const a of r.adds ?? []) {
-    if (a.kind === 'not-found' || a.kind === 'error') lines.push(annotation('warning', `Could not add ${a.artist} - ${a.title}`, a.message ?? ''));
-    if (a.kind === 'mismatch') lines.push(annotation('notice', `Chosen video doesn't match ${a.artist} - ${a.title}`, `${a.message ?? ''} Not added; the app offers "Use it anyway".`));
+    if (a.kind === 'not-found' || a.kind === 'error') lines.push(annotation('warning', `Could not add ${addName(a)}`, a.message ?? ''));
+    if (a.kind === 'mismatch') lines.push(annotation('notice', `Chosen video doesn't match ${addName(a)}`, `${a.message ?? ''} Not added; the app offers "Use it anyway".`));
   }
   if (!r.dryRun) for (const name of pendingMaps(r)) lines.push(annotation('warning', `Beat map pending: ${name}`, PENDING_HELP));
   for (const x of r.results) {

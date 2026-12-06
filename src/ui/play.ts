@@ -16,6 +16,8 @@
  * every player is in the frame (down to the knees at least) before the
  * 3-2-1, the screen is laid out to read from far back while the score card
  * and rating pops run during the song, and a results card follows its end.
+ * With ?sim=1 (camera/simFlag.ts) it is on for every song with a simulated
+ * player instead of the camera, and its scores are not kept.
  */
 
 import { clampOffset, formatOffset, stageTime, stepOffset } from '../beat/audioOffset';
@@ -40,9 +42,12 @@ import { genresBeforePlay, notePlayedForGenres } from './genreLookups';
 import { liveGraphics } from './graphics';
 import { toast } from './toast';
 import { cameraScoringAvailable } from './camera/support';
+import { simulatedPlayer } from './camera/simFlag';
+import { goldGenreOf, warmGoldGenre } from './camera/goldGenre';
 import type { CameraScoring } from './camera/cameraScoring';
 import { RATING_ORDER, RATINGS, type PlayerScore } from '../core/camera/score';
 import type { CoachCue } from '../core/camera/cue';
+import type { StageGold } from '../core/coach/cueDraw';
 
 // ---------------------------------------------------------------------------
 // Stage renderer hook (public API for later phases)
@@ -105,6 +110,8 @@ export interface StageCamera {
   moveStart(t: number, p: number): number;
   /** The live "how far off" cue to draw on player p's dancer (null: none). Read by the renderer every frame, so keep the object. */
   setCue(p: number, cue: CoachCue | null): void;
+  /** Camera scoring's gold section (null: none): a gold halo round each player's ring and gold panel borders. Read by the renderer every frame, so keep the object. */
+  setGold(gold: StageGold | null): void;
 }
 
 export interface CameraView {
@@ -203,7 +210,9 @@ export function createPlay(
   renderer.mount(stage);
 
   // --- camera scoring --------------------------------------------------------
-  const camWanted = settings.cameraScoring && cameraScoringAvailable() && !!renderer.camera;
+  /** The ?sim=1 demo (camera/simFlag.ts): scoring always on, with a simulated player instead of the camera. */
+  const camSim = simulatedPlayer();
+  const camWanted = (camSim || (settings.cameraScoring && cameraScoringAvailable())) && !!renderer.camera;
   /** "Play without scoring" on the get-ready step: no camera for the rest of this visit. */
   let camOff = false;
   let cam: CameraScoring | null = null;
@@ -521,8 +530,13 @@ export function createPlay(
       try {
         if (!cam) {
           const m = await import('./camera/cameraScoring');
+          const sim = camSim ? await import('./camera/simTracker') : null;
           if (destroyed) return false;
-          cam ??= new m.CameraScoring(stageCam, el);
+          const song = () => ({ key: item.kind === 'youtube' ? item.videoId : `file:${item.title}`, map: session?.source.current().map ?? null, level: intensity });
+          cam ??= new m.CameraScoring(stageCam, el, sim ? sim.simulatedScoring(stageCam, song) : undefined);
+          // The dancers' gold outfits: the song's key and genre heading as each gold section opens (camera/goldGenre.ts).
+          warmGoldGenre();
+          cam.goldSong ??= () => ({ key: song().key, genre: goldGenreOf(item.kind === 'youtube' ? item.videoId : null) });
         }
         await cam.start(intensity);
         return my === token;
@@ -624,6 +638,7 @@ export function createPlay(
     const c = cam;
     if (!c) return;
     const scores = c.results().map((sc) => ({ ...sc, counts: { ...sc.counts } }));
+    const gold = c.goldPoints();
     c.stop();
     camStart = null;
     const two = scores.length === 2;
@@ -632,7 +647,8 @@ export function createPlay(
     const levelName = LEVELS.find((l) => l.value === intensity)?.label ?? '';
     const before = store.bestScore(key);
     const top = Math.max(...scores.map((x) => x.score));
-    const isBest = store.noteScore(key, top);
+    // A simulated run (the ?sim=1 demo) is never a best score.
+    const isBest = !camSim && store.noteScore(key, top);
     const row = (sc: PlayerScore, p: number) =>
       h(
         'div',
@@ -640,6 +656,7 @@ export function createPlay(
         two && h('p', { class: 'cam-result-who' }, `Player ${p + 1}`),
         h('p', { class: 'cam-result-score' }, sc.score.toLocaleString()),
         h('p', { class: 'cam-result-streak' }, `Best streak ${sc.bestCombo}`),
+        (gold[p] ?? 0) > 0 && h('p', { class: 'cam-result-gold' }, `Gold sections ${gold[p].toLocaleString()}`),
         h(
           'p',
           { class: 'cam-result-counts' },
@@ -651,10 +668,10 @@ export function createPlay(
       h(
         'div',
         { class: 'overlay-card cam-results' },
-        h('p', { class: 'overlay-title' }, isBest && before > 0 ? 'New best!' : 'Song complete'),
+        h('p', { class: 'overlay-title' }, camSim ? 'Simulated run complete' : isBest && before > 0 ? 'New best!' : 'Song complete'),
         h('p', { class: 'overlay-song' }, displayTitle(item)),
         h('div', { class: two ? 'cam-result-rows two' : 'cam-result-rows' }, ...scores.map(row)),
-        h('p', { class: 'overlay-status' }, isBest ? (before > 0 ? `Your best on ${levelName} was ${before.toLocaleString()}.` : `Your first score for this song on ${levelName}.`) : `Your best on ${levelName}: ${before.toLocaleString()}`),
+        h('p', { class: 'overlay-status' }, camSim ? 'A simulated player danced this one (no camera), so it is not kept as a best score.' : isBest ? (before > 0 ? `Your best on ${levelName} was ${before.toLocaleString()}.` : `Your first score for this song on ${levelName}.`) : `Your best on ${levelName}: ${before.toLocaleString()}`),
         h('div', { class: 'overlay-buttons' }, hasNext() && btn('skip', 'Next song', true), btn('home', 'Back to songs', !hasNext())),
       ),
       hasNext() ? 'skip' : 'home',
@@ -1053,7 +1070,7 @@ export function createPlay(
       console.error('Stage renderer failed', err);
     }
     try {
-      cam?.frame(stageTime(t, offsetMs), phase);
+      cam?.frame(stageTime(t, offsetMs), phase, session?.source ?? null, t);
     } catch (err) {
       console.error('Camera scoring failed', err);
     }

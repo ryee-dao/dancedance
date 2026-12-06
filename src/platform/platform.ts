@@ -57,7 +57,7 @@ export interface Platform {
    */
   readonly localHelper?: LocalHelper;
 
-  // --- Android TV only (androidtv.ts); absent on web -----------------------
+  // --- Android TV only (androidtv.ts); absent on web, except the local added songs ----------
   /** A player for this item, or null for the default one. TV: audio only, no iframe. */
   createPlayer?(item: PlayItem): MediaPlayer | null;
   /** The song's downloaded audio (encoded), for on-device beat analysis (source 'device'). */
@@ -78,6 +78,11 @@ export interface Platform {
   onLocalAddedSongsChange?(fn: () => void): () => void;
   /** Really remove a song added on this device (TV: through the bridge); true if it was there. */
   removeLocalAddedSong?(videoId: string): boolean | Promise<boolean>;
+  /**
+   * Web: keep songs added "Only on this device" (never listed in songs.json) in this browser's own
+   * list, replacing an entry with the same video. Calls the onLocalAddedSongsChange listeners.
+   */
+  addLocalAddedSongs?(songs: AddedSong[]): void;
   /** Android TV (shell bridge v5+): check for, download and install a new app version. */
   readonly appUpdates?: AppUpdates;
 }

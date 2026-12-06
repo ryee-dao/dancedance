@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T03:17:12.968Z",
+  "updatedAt": "2026-12-06T18:53:15.581Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -31,6 +31,7 @@
         "pop rock",
         "rock"
       ],
+      "primaryArtist": "Bee Gees",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/ed/d6/36edd6a5-2093-3aea-43f3-318f2b75373b/mzaf_14646237435212422067.plus.aac.p.m4a"
     },
     {
@@ -63,6 +64,7 @@
         "R&B",
         "europop"
       ],
+      "primaryArtist": "Spice Girls",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/db/cb/c6/dbcbc688-8277-b365-8deb-1da3c30da079/mzaf_7842872759474974048.plus.aac.p.m4a"
     },
     {
@@ -95,6 +97,7 @@
         "hard rock",
         "symphonic metal"
       ],
+      "primaryArtist": "Evanescence",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d2/b9/60/d2b96000-fd12-4645-106e-48238d264995/mzaf_4464035852986978967.plus.aac.p.m4a"
     },
     {
@@ -127,6 +130,7 @@
         "pop",
         "Latin rock"
       ],
+      "primaryArtist": "Shakira",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ac/c7/61/acc7619f-c1e3-e0a5-df9b-0329a35af062/mzaf_13106936727189536738.plus.aac.p.m4a"
     },
     {
@@ -159,6 +163,7 @@
         "alternative metal",
         "nu metal"
       ],
+      "primaryArtist": "Finger Eleven",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/63/2a/b9632ac5-a741-ba5a-732d-7b46a3bbf63f/mzaf_755865582866747004.plus.aac.p.m4a"
     },
     {
@@ -193,6 +198,7 @@
         "hard rock",
         "symphonic metal"
       ],
+      "primaryArtist": "Evanescence",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/62/b4/9662b4de-05be-a0d2-3195-443a81e7a701/mzaf_9446763787039471035.plus.aac.p.m4a"
     },
     {
@@ -223,6 +229,7 @@
         "indie pop",
         "dark pop"
       ],
+      "primaryArtist": "Billie Eilish",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/27/03/11270372-08f6-fb4d-007f-6fef24922ed4/mzaf_4309652475900024701.plus.aac.p.m4a"
     },
     {
@@ -255,6 +262,7 @@
         "pop rap",
         "alternative hip hop"
       ],
+      "primaryArtist": "Travis Scott",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/91/a1/d391a141-256f-726f-9da1-8aa4e42b3236/mzaf_17761183103753218003.plus.aac.p.m4a"
     },
     {
@@ -287,6 +295,7 @@
         "synth-pop",
         "rock"
       ],
+      "primaryArtist": "Tears for Fears",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/5f/2d/655f2d5e-689f-40f6-b7a7-644872bf5236/mzaf_10898737936425526746.plus.aac.p.m4a"
     },
     {
@@ -319,6 +328,7 @@
         "metal",
         "progressive metal"
       ],
+      "primaryArtist": "Nightwish",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/63/6b/da/636bdacb-9d6f-885f-e8db-fe81e8a1ddfa/mzaf_4593322261370219186.plus.aac.p.m4a"
     },
     {
@@ -335,6 +345,7 @@
       "genreLevels": [
         "song"
       ],
+      "primaryArtist": "LeviathanJPTV",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/d5/89/91d58992-6b1e-cc9d-2c1a-d36411569e28/mzaf_1543085885319710438.plus.aac.p.m4a"
     },
     {
@@ -367,6 +378,7 @@
         "Britpop",
         "rock"
       ],
+      "primaryArtist": "Harry Styles",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/58/37/bd5837c2-3b3b-5f32-c292-fc0af38f6ea6/mzaf_10433939766410649853.plus.aac.p.m4a"
     },
     {
@@ -391,6 +403,7 @@
         "soft rock",
         "pop rock"
       ],
+      "primaryArtist": "Eagles",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/30/06/1730066d-13fb-6803-0e52-46d4762b94e0/mzaf_8068080726527063383.plus.aac.p.m4a"
     },
     {
@@ -423,6 +436,7 @@
         "dance-punk",
         "art rock"
       ],
+      "primaryArtist": "Franz Ferdinand",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/e8/b9/bee8b9cc-c37f-ea31-1372-5a77d974200c/mzaf_9120925538604726257.plus.aac.p.m4a"
     },
     {
@@ -445,6 +459,7 @@
         "Brooklyn drill",
         "gangsta rap"
       ],
+      "primaryArtist": "Bobby Shmurda",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/f6/14/0d/f6140d6b-b95d-deb0-5dc0-4175f6d53274/mzaf_11863383239439697328.plus.aac.p.m4a"
     },
     {
@@ -477,6 +492,7 @@
         "garage rock revival",
         "new wave"
       ],
+      "primaryArtist": "The Strokes",
       "previewTried": "2026-11-30T09:56:46.049Z"
     },
     {
@@ -507,6 +523,7 @@
         "dance",
         "electronic"
       ],
+      "primaryArtist": "Surf Mesa",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/a4/28/eba42830-b374-1669-1fec-319dcb1f1e70/mzaf_64829070590334664.plus.aac.p.m4a"
     },
     {
@@ -539,6 +556,7 @@
         "power pop",
         "pop"
       ],
+      "primaryArtist": "LSD",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/47/18/ed47189e-b415-af97-559b-0973cd5306af/mzaf_1552329393553510340.plus.aac.p.m4a"
     },
     {
@@ -571,6 +589,7 @@
         "future bass",
         "house"
       ],
+      "primaryArtist": "The Chainsmokers",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/f9/b9/bdf9b9b2-eaa4-4461-6079-aaacc6df7316/mzaf_17327312786932455493.plus.aac.p.m4a"
     },
     {
@@ -595,6 +614,7 @@
         "R&B",
         "pop"
       ],
+      "primaryArtist": "Mike WiLL Made-It",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/2f/38/36/2f38369d-74c6-792d-23d5-f37ce835ef77/mzaf_18121063977291524483.plus.aac.p.m4a"
     },
     {
@@ -623,6 +643,7 @@
         "mumble rap",
         "gangsta rap"
       ],
+      "primaryArtist": "21 Savage",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/81/80/15/81801515-e04c-fec6-e4ee-a3b8c1b9d4f8/mzaf_11010840596908136006.plus.aac.p.m4a"
     },
     {
@@ -645,6 +666,7 @@
         "gangsta rap",
         "hardcore hip hop"
       ],
+      "primaryArtist": "Meek Mill",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/32/a5/2f/32a52fa5-3eb1-ed6c-f00b-1798cec44757/mzaf_16250942448985684205.plus.aac.p.m4a"
     },
     {
@@ -677,6 +699,7 @@
         "indie rock",
         "dance-pop"
       ],
+      "primaryArtist": "Foster the People",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/06/5b/df/065bdfe1-4d16-53c9-f24d-f1ad16983f92/mzaf_15283020811004936626.plus.aac.p.m4a"
     },
     {
@@ -709,6 +732,7 @@
         "progressive rock",
         "hard rock"
       ],
+      "primaryArtist": "Queen",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4b/83/09/4b8309c3-e3b2-10bd-ea80-ec017d832503/mzaf_9752264660400108875.plus.aac.p.m4a"
     },
     {
@@ -733,6 +757,7 @@
         "hip hop",
         "urban"
       ],
+      "primaryArtist": "Jack Harlow",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d3/34/96/d33496cd-7a29-7515-7a0a-065ae8eecfb9/mzaf_2657539274373863577.plus.aac.p.m4a"
     },
     {
@@ -752,6 +777,7 @@
       "artistGenres": [
         "dance"
       ],
+      "primaryArtist": "Bryce Vine",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/ad/e6/baade6f8-3598-c133-4d44-be42ffde2e9c/mzaf_15809321158493809982.plus.aac.p.m4a"
     },
     {
@@ -782,6 +808,7 @@
         "drum and bass",
         "breakbeat"
       ],
+      "primaryArtist": "Bassnectar",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/75/c9/92/75c9929b-cf93-3be2-f851-d6a31cb95b33/mzaf_15127950941769624833.plus.aac.p.m4a"
     },
     {
@@ -814,6 +841,7 @@
         "progressive house",
         "electro house"
       ],
+      "primaryArtist": "Edward Maya",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/33/92/63/339263aa-47f1-370a-32a0-76ea4833917f/mzaf_8401201419464099414.plus.aac.p.m4a"
     },
     {
@@ -839,6 +867,7 @@
         "gangsta rap",
         "hardcore hip hop"
       ],
+      "primaryArtist": "Meek Mill",
       "previewTried": "2026-11-30T16:17:29.476Z"
     },
     {
@@ -871,6 +900,7 @@
         "art pop",
         "synth-pop"
       ],
+      "primaryArtist": "Lady Gaga",
       "previewTried": "2026-12-01T00:56:15.183Z"
     },
     {
@@ -904,6 +934,7 @@
         "alternative R&B",
         "indie pop"
       ],
+      "primaryArtist": "Halsey",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/64/de/88/64de884c-af82-fe28-4517-cc25c5842738/mzaf_18021619264852499809.plus.aac.p.m4a"
     },
     {
@@ -936,6 +967,7 @@
         "post britpop",
         "Britpop"
       ],
+      "primaryArtist": "Coldplay",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a"
     },
     {
@@ -968,6 +1000,7 @@
         "soul",
         "dance-pop"
       ],
+      "primaryArtist": "Michael Jackson",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/23/11/8f/23118fbe-d3de-63e7-71e5-0f2b8024b85c/mzaf_427303662240716556.plus.aac.p.m4a"
     },
     {
@@ -1000,6 +1033,7 @@
         "dance-pop",
         "alt-pop"
       ],
+      "primaryArtist": "Chappell Roan",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/6d/4f/c36d4f23-b87f-046d-7a0e-e3e05d180b2a/mzaf_17235999651335214399.plus.aac.p.m4a"
     },
     {
@@ -1020,6 +1054,7 @@
         "electropop",
         "pop"
       ],
+      "primaryArtist": "Quinn XCII",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview118/v4/6e/00/d8/6e00d877-1e48-c675-752e-9e89347c0711/mzaf_7782592219083383934.plus.aac.p.m4a"
     },
     {
@@ -1044,6 +1079,7 @@
         "pop rap",
         "hip hop"
       ],
+      "primaryArtist": "NAV",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0f/c2/1c/0fc21c64-5dfb-05fa-fd2a-b8ac0656209b/mzaf_14568541232301132557.plus.aac.p.m4a"
     },
     {
@@ -1073,6 +1109,7 @@
         "dream pop",
         "alternative"
       ],
+      "primaryArtist": "Bad Suns",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/30/43/1d3043c8-a220-b2ec-2e0a-f9fe32c22df1/mzaf_16604324329382857649.plus.aac.p.m4a"
     },
     {
@@ -1101,6 +1138,7 @@
         "teen pop",
         "power pop"
       ],
+      "primaryArtist": "One Direction",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/ae/38/f6ae3840-e2c4-ff25-2546-cebe08431326/mzaf_15724118202843096992.plus.aac.p.m4a"
     },
     {
@@ -1132,6 +1170,7 @@
         "sunshine pop",
         "pop"
       ],
+      "primaryArtist": "The Mamas & The Papas",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/30/9a/21309af6-0458-39c9-f420-22bb0f0ac11b/mzaf_5048935370131739463.plus.aac.p.m4a"
     },
     {
@@ -1164,6 +1203,7 @@
         "hip hop",
         "europop"
       ],
+      "primaryArtist": "Sean Kingston",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/81/f8/de81f869-d860-19e5-7ab9-0a2cac9bec39/mzaf_12520808623023470224.plus.aac.p.m4a"
     },
     {
@@ -1195,6 +1235,7 @@
         "pop",
         "country"
       ],
+      "primaryArtist": "Bonnie Tyler",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/47/3d/35/473d35b3-b379-12d9-8fbf-88299e3cad7e/mzaf_5191559564499798673.plus.aac.p.m4a"
     },
     {
@@ -1214,6 +1255,7 @@
       "artistGenres": [
         "dance"
       ],
+      "primaryArtist": "lagoyo",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/10/ad/a810adc3-f8e0-b940-d943-1a5b17b0b4a9/mzaf_16794188231684112353.plus.aac.p.m4a"
     },
     {
@@ -1242,6 +1284,7 @@
         "R&B",
         "pop"
       ],
+      "primaryArtist": "Charlie Puth",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cc/c5/60/ccc560a2-999a-fc78-1f63-5bd57933b0ba/mzaf_3872454488636143316.plus.aac.p.m4a"
     },
     {
@@ -1266,6 +1309,7 @@
         "gangsta rap",
         "hardcore hip hop"
       ],
+      "primaryArtist": "Meek Mill",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/31/1e/4e311ee0-eef7-cc7a-5553-1db03383a59b/mzaf_17639389751758840042.plus.aac.p.m4a"
     },
     {
@@ -1296,6 +1340,7 @@
         "hip hop",
         "pop"
       ],
+      "primaryArtist": "Nicki Minaj",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/79/59/b3/7959b3a3-bb73-4c96-3198-cd858a9bc909/mzaf_13150991954579975823.plus.aac.p.m4a"
     },
     {
@@ -1327,6 +1372,7 @@
         "hip hop",
         "pop"
       ],
+      "primaryArtist": "Nicki Minaj",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/3f/76/3b3f761f-3e24-2347-22c5-bfd95d8e831d/mzaf_6412864320832265351.plus.aac.p.m4a"
     },
     {
@@ -1359,6 +1405,7 @@
         "dance-pop",
         "alternative rock"
       ],
+      "primaryArtist": "Maroon 5",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/e3/2a/0ce32a1c-0dfb-e52d-b911-0b9bb686fefd/mzaf_5158935944278741266.plus.aac.p.m4a"
     },
     {
@@ -1385,6 +1432,7 @@
         "pop",
         "latin ballad"
       ],
+      "primaryArtist": "Jeanette",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c1/92/eb/c192eb1e-c458-4945-8541-d8a276871f0b/mzaf_17586629064250351272.plus.aac.p.m4a"
     },
     {
@@ -1411,6 +1459,7 @@
         "pop",
         "latin ballad"
       ],
+      "primaryArtist": "Jeanette",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/40/c3/5c40c3ce-efd7-c877-7323-be9cba78a8dd/mzaf_9650557349692583978.plus.aac.p.m4a"
     }
   ]

@@ -6,6 +6,7 @@
  * working from an in-memory copy for the rest of the session.
  */
 
+import { parseSongsList, type AddedSong } from './beat/cloud';
 import { parseGraphicsPref, type GraphicsPref } from './core/coach/quality';
 import { DEFAULT_COACH_BUILD, DEFAULT_COACH_STYLE, parseCoachBuild, parseCoachStyle, type CoachBuild, type CoachStyle } from './core/coach/styles';
 
@@ -30,6 +31,9 @@ export const STORE_KEYS = {
   genreLookups: 'dd.genreLookups', // Record<videoId, GenreSongEntry>: genre lookups of played songs no published source has genres for
   bestScores: 'dd.bestScores', // Record<songKey, number>: best camera-scoring score per song (songKey + '|2p' for two players)
   cameraTier: 'dd.cameraTier', // 'lite' | 'full': the pose model this device settled on (core/camera/tierPicker.ts)
+  addedHere: 'dd.addedHere', // AddedSong[]: songs added "Only on this device" (web), never listed in songs.json
+  deletePassphrase: 'dd.deletePassphrase', // string: the relay's delete passphrase, kept after a delete worked
+  freeAdds: 'dd.freeAdds', // number[]: iTunes track IDs this browser added through the relay without its passphrase
 } as const;
 
 /**
@@ -70,6 +74,11 @@ export interface PendingAdd {
   autoTriedAt?: number;
   /** An automatic send was refused for the day: it isn't sent again by itself. */
   autoStop?: 'daily-limit';
+  /**
+   * "Only on this device": the request's token (22 URL-safe characters). Every retry of the song
+   * sends it again, so the job never lists the song; its answer is under this token.
+   */
+  unlisted?: string;
 }
 
 export type BlockReason = 'embed' | 'gone';
@@ -118,6 +127,10 @@ export type LiveSyncPref = 'ask' | 'mic' | 'off';
 export type RoutineMode = 'same' | 'fresh';
 export const ROUTINE_MODES: readonly RoutineMode[] = ['same', 'fresh'];
 
+/** Order of the home screen's songs ("Sort by"): 'default' = the shelves (playlist, added songs, starter pack rows). */
+export type HomeSort = 'default' | 'song' | 'artist' | 'genre' | 'bpm';
+export const HOME_SORTS: readonly HomeSort[] = ['default', 'song', 'artist', 'genre', 'bpm'];
+
 /**
  * The key a song's best camera-scoring score is kept under: the song, '|2p'
  * for two players, and the level, since each level judges differently (a
@@ -156,6 +169,10 @@ export interface Settings {
   routineMode: RoutineMode;
   /** Players dancing (level picker): 2 = two-player duo stage (ui/duoStage.ts). */
   players: 1 | 2;
+  /** "Add a song": the "Only on this device" box (songs added with it are never listed for others). Off by default. */
+  addOnlyHere: boolean;
+  /** Order of the home screen's songs (its "Sort by" row; ui/homeSort.ts). */
+  homeSort: HomeSort;
   /** Graphics (Options screen): 'auto' adapts to the device, 'smooth' is simpler, 'full' the full look (core/coach/quality.ts). */
   graphics: GraphicsPref;
   /** Frame rate, graphics tier and resolution in a corner of the play screen (Options screen). */
@@ -172,6 +189,8 @@ export const DEFAULT_SETTINGS: Settings = {
   coachBuild: DEFAULT_COACH_BUILD,
   routineMode: 'same',
   players: 1,
+  addOnlyHere: false,
+  homeSort: 'default',
   graphics: 'auto',
   showFps: false,
   cameraScoring: true,
@@ -192,6 +211,8 @@ function sanitizeSettings(s: Partial<Record<keyof Settings, unknown>>): Settings
   out.coachBuild = parseCoachBuild(s.coachBuild) ?? DEFAULT_COACH_BUILD;
   if (s.routineMode === 'same' || s.routineMode === 'fresh') out.routineMode = s.routineMode;
   if (s.players === 1 || s.players === 2) out.players = s.players;
+  if (typeof s.addOnlyHere === 'boolean') out.addOnlyHere = s.addOnlyHere;
+  if (typeof s.homeSort === 'string' && (HOME_SORTS as readonly string[]).includes(s.homeSort)) out.homeSort = s.homeSort as HomeSort;
   out.graphics = parseGraphicsPref(s.graphics) ?? 'auto';
   if (typeof s.showFps === 'boolean') out.showFps = s.showFps;
   if (typeof s.cameraScoring === 'boolean') out.cameraScoring = s.cameraScoring;
@@ -460,16 +481,19 @@ export const store = {
         typeof p.artist === 'string' &&
         typeof p.title === 'string' &&
         typeof p.durationSec === 'number' &&
-        typeof p.sentAt === 'number',
+        typeof p.sentAt === 'number' &&
+        (p.unlisted === undefined || (typeof p.unlisted === 'string' && /^[A-Za-z0-9_-]{22}$/.test(p.unlisted))),
     ).map((p) => {
       // A chosen video must be a video ID, and force a boolean that goes with one; anything else is dropped.
-      const { videoId, force, autoResends, autoTriedAt, autoStop, ...plain } = p;
+      const { videoId, force, autoResends, autoTriedAt, autoStop, unlisted, ...plain } = p;
       // The automatic-resend bookkeeping: a small whole count, a time, a known reason.
       const rest: PendingAdd = {
         ...plain,
         ...(typeof autoResends === 'number' && Number.isInteger(autoResends) && autoResends > 0 ? { autoResends: Math.min(autoResends, 100) } : {}),
         ...(typeof autoTriedAt === 'number' && Number.isFinite(autoTriedAt) && autoTriedAt > 0 ? { autoTriedAt } : {}),
         ...(autoStop === 'daily-limit' ? { autoStop } : {}),
+        // Only a well-formed token gets here (a malformed one drops the entry: never re-sent as a listed song).
+        ...(typeof unlisted === 'string' ? { unlisted } : {}),
       };
       if (typeof videoId !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return rest;
       return { ...rest, videoId, ...(force === true ? { force: true } : {}) };
@@ -484,6 +508,33 @@ export const store = {
   },
   setHiddenAdded(ids: Set<string>): void {
     writeJson(STORE_KEYS.addedHidden, ids.size ? [...ids] : null);
+  },
+  /** Songs added "Only on this device" (web): kept here, never listed in songs.json. Bad entries are dropped. */
+  addedHere(): AddedSong[] {
+    const arr = readJson<unknown[]>(STORE_KEYS.addedHere, [], Array.isArray);
+    return parseSongsList(JSON.stringify({ songs: arr }));
+  },
+  setAddedHere(list: AddedSong[]): void {
+    writeJson(STORE_KEYS.addedHere, list.length ? list : null);
+  },
+  deletePassphrase(): string | null {
+    const v = rawGet(STORE_KEYS.deletePassphrase);
+    return v ? v : null;
+  },
+  setDeletePassphrase(p: string | null): void {
+    rawSet(STORE_KEYS.deletePassphrase, p ? p : null);
+  },
+  /** iTunes track IDs this browser added through the relay without its passphrase (its free adds). */
+  freeAdds(): number[] {
+    const arr = readJson<unknown[]>(STORE_KEYS.freeAdds, [], Array.isArray);
+    return [...new Set(arr.filter((x): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x > 0))].slice(0, 200);
+  },
+  noteFreeAdd(trackId: number): void {
+    const list = this.freeAdds();
+    if (!list.includes(trackId)) writeJson(STORE_KEYS.freeAdds, [...list, trackId]);
+  },
+  setFreeAdds(list: number[]): void {
+    writeJson(STORE_KEYS.freeAdds, list.length ? list : null);
   },
   /** Last look at GitHub's runs for the song-adding check (raw object; src/ui/songHealth.ts validates it). */
   healthRuns(): Record<string, unknown> | null {

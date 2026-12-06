@@ -8,6 +8,23 @@
  * that tile is patched so focus and scroll stay put while titles stream in.
  * Patching a tile with what it already shows touches nothing.
  *
+ * "Sort by" (a row of four buttons under the header, remembered in
+ * settings.homeSort): Default is the shelves above; Artist, Genre and BPM show
+ * every song in one list under headings (homeSort.ts), with the playlist's
+ * status, the songs being added and "Show N removed" in a small area above.
+ * Tempos and genres arrive while the screen is open (the cloud index): the
+ * list is re-sorted once they stop arriving and the user isn't moving around,
+ * so tiles don't jump away from under the remote.
+ *
+ * Song search (the box at the end of the "Sort by" line; homeSearch.ts):
+ * filters the songs shown as you type, by title and artist, in every order:
+ * the same shelves / headings with only the matching songs (empty ones left
+ * out), so the sort the user picked still reads, plus "N songs match" or a
+ * "No songs match" state (Clear search; on the web, add the song by the same
+ * words). Not kept across visits. Escape / Back clears it, then leaves it;
+ * Enter goes to the first match. On the TV it is read-only until OK, so
+ * passing through it with the remote never brings up the keyboard.
+ *
  * Song previews (songPreview.ts): the tile under the pointer, or the one the
  * user moved focus to with the keys / remote, plays a short clip of its song.
  * Focus the screen sets by itself (on opening, after a re-render) plays nothing.
@@ -17,14 +34,18 @@ import { bpmEvents, knownBpm } from '../beat/bpmIndex';
 import { getPlatform } from '../platform/platform';
 import { updateHint } from '../platform/appUpdate';
 import type { PlayItem } from '../player/types';
-import { store, type Intensity } from '../store';
+import { store, type HomeSort, type Intensity } from '../store';
 import { addedSongs, type PendingView } from './addedSongs';
 import { h, type HomeOptions, type Nav, type Screen } from './dom';
 import { githubConnection, isConnected, OLD_RELAY_MESSAGE, openConnectDialog, relayVersion, resendRequest, sendSong, videoLinkSupport } from './githubConnect';
 import { parseVideoLink } from '../player/playlistReader';
-import { ensureFocus, focusEl, type Scope } from './focusNav';
-import { openLevelPicker } from './levelPicker';
-import { library, songPreviewUrl, thumbnailUrl, type Song, type ThumbSize } from './library';
+import { ensureFocus, focusEl, isBackKey, isOkKey, type Scope } from './focusNav';
+import { openLevelPicker, type PickerExtra } from './levelPicker';
+import { openDeleteDialog } from './deleteSong';
+import { library, type PlaylistStatus, songArtistGenres, songGenre, songGenreLevels, songGenres, songPreviewUrl, songPrimaryArtist, thumbnailUrl, type Song, type ThumbSize } from './library';
+import { matchesTerms, searchIndex, searchTerms } from './homeSearch';
+import { GENRES_SAVED_EVENT } from './genreLookups';
+import { groupByArtist, groupByBpm, groupByGenre, groupBySong, SORT_CHOICES, type SortGroup } from './homeSort';
 import { songPreview } from './songPreview';
 import { toast } from './toast';
 import { fullscreenButton } from './fullscreen';
@@ -40,6 +61,8 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
   let closePicker: (() => void) | null = null;
   /** What was typed into each pending card's link field (by song key), so a re-render keeps it. */
   const linkDrafts = new Map<string, string>();
+  /** The screen was closed (late async work must not render). */
+  let destroyed = false;
   /** Relays whose version is being asked (to know whether a pasted link can be sent). */
   const askingRelay = new Set<string>();
 
@@ -86,6 +109,39 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     h('div', { class: 'brand' }, brandMark(), h('h1', { class: 'brand-name' }, 'DanceDance')),
     actions,
   );
+  const sortButtons = SORT_CHOICES.map((c) =>
+    h('button', { class: 'btn btn-small sort-btn', type: 'button', 'data-action': `sort-${c.value}`, 'data-sort': c.value, 'aria-pressed': 'false' }, c.label),
+  );
+  const sortRow = h('div', { class: 'home-sort', role: 'group', 'aria-label': 'Sort songs by' }, h('span', { class: 'home-sort-label' }, 'Sort by'), h('div', { class: 'sort-tabs' }, ...sortButtons));
+  const showSort = (mode: HomeSort) => {
+    for (const b of sortButtons) {
+      const on = b.dataset.sort === mode;
+      b.classList.toggle('sort-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  };
+
+  // Song search: filters the songs shown as you type (homeSearch.ts); not kept across visits. On the TV the box is
+  // read-only until OK is pressed on it, so moving through it with the remote never opens the on-screen keyboard.
+  const searchInput = h('input', {
+    class: 'home-search-input',
+    type: 'search',
+    placeholder: 'Search songs',
+    'aria-label': 'Search your songs by title or artist',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    autocorrect: 'off',
+    spellcheck: 'false',
+    enterkeyhint: 'search',
+    'data-action': 'search-input',
+  });
+  const searchClear = h('button', { class: 'home-search-clear', type: 'button', 'data-action': 'search-clear', 'aria-label': 'Clear search', title: 'Clear search', hidden: true }, '×');
+  const searchBox = h('div', { class: 'home-search', role: 'search' }, searchIcon(), searchInput, searchClear);
+  const tvLocked = platform.isTV;
+  if (tvLocked) searchInput.readOnly = true;
+  /** What is typed in the search box. */
+  let query = '';
+  const tools = h('div', { class: 'home-tools' }, sortRow, searchBox);
   const body = h('div', { class: 'home-body' });
   const hint = h(
     'p',
@@ -94,7 +150,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       ? 'Arrows to move · OK or Enter to play · drop an MP3 or M4A anywhere to dance to it'
       : 'Arrows to move · OK to play',
   );
-  const el = h('main', { class: 'screen home' }, header, body, hint);
+  const el = h('main', { class: 'screen home' }, header, tools, body, hint);
 
   // --- rendering -------------------------------------------------------------
 
@@ -104,17 +160,35 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     const keepId = el.contains(active) ? active?.dataset.id : undefined;
     const keepAction = el.contains(active) ? active?.dataset.action : undefined;
 
+    const mode = store.settings().homeSort;
+    showSort(mode);
+    clearTimeout(resortTimer);
     const status = library.playlistStatus();
-    const playlist = status.kind !== 'none' ? library.playlistSongs() : [];
-    const added = library.addedSongs();
-    const pending = platform.isTV ? [] : addedSongs.pending();
-    const hiddenCount = addedSongs.hiddenCount();
-    const groups = library.starterGroups();
+    const terms = searchTerms(query);
+    const searching = terms.length > 0;
+    // While searching: only the songs that match, under the same shelves / headings (empty ones left out), and none
+    // of the notes (playlist status, songs being added, "Show N removed").
+    const keep = (songs: Song[]) => (searching ? songs.filter((s) => matchesTerms(terms, indexOf(s))) : songs);
+    const allPlaylist = status.kind !== 'none' ? library.playlistSongs() : [];
+    const allAdded = library.addedSongs();
+    const playlist = keep(allPlaylist);
+    const added = keep(allAdded);
+    const pending = platform.isTV || searching ? [] : addedSongs.pending();
+    const hiddenCount = searching ? 0 : addedSongs.hiddenCount();
+    const groups =
+      mode === 'default'
+        ? library.starterGroups().map((g) => ({ ...g, songs: keep(g.songs) })).filter((g) => g.songs.length > 0)
+        : sortedGroups(mode, keep([...allPlaylist, ...allAdded, ...library.starterSongs()]));
     const linkLabel = platform.isTV ? 'Add songs from your phone' : library.link() ? 'Change playlist' : 'Link playlist';
     const ids = (songs: Song[]) => songs.map((s) => s.videoId);
+    const sorting = mode === 'genre' && !genreRule;
+    const matched = searching ? new Set([...ids(playlist), ...ids(added), ...groups.flatMap((g) => ids(g.songs))]).size : 0;
     const layout = JSON.stringify([
+      mode,
+      sorting ? 'loading' : '',
+      terms,
       linkLabel,
-      status,
+      searching ? '' : status,
       ids(playlist),
       ids(added),
       // Progress ticks don't relayout the shelves: patchPending updates those cards in place.
@@ -134,42 +208,33 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     linkBtn.replaceChildren(icon(platform.isTV ? 'add' : 'link'), linkLabel);
     placed = new Map();
     const sections: HTMLElement[] = [];
+    if (searching && matched) {
+      sections.push(h('p', { class: 'search-summary', role: 'status' }, `${matched} song${matched === 1 ? ' matches' : 's match'} “${query.trim()}”`));
+    }
+    if (searching && !matched && !sorting) sections.push(noMatch(query.trim()));
+    else if (mode !== 'default') sections.push(...sortedSections(mode, status, added.length, pending, hiddenCount, groups, searching));
 
-    if (status.kind !== 'none') {
+    if (mode === 'default' && status.kind !== 'none' && (!searching || playlist.length)) {
       const songs = playlist;
       const heading = h(
         'h2',
         { class: 'shelf-title' },
         'My playlist',
-        songs.length > 0 && h('span', { class: 'shelf-count' }, `${songs.length} songs`),
-        status.kind === 'ready' && status.refreshing && h('span', { class: 'shelf-note' }, 'Updating…'),
+        !searching && status.kind === 'ready' && status.refreshing && h('span', { class: 'shelf-note' }, 'Updating…'),
       );
       const parts: (HTMLElement | false)[] = [heading];
-      if (status.kind === 'loading') {
+      if (searching) {
+        // just the matching songs
+      } else if (status.kind === 'loading') {
         parts.push(h('p', { class: 'shelf-status' }, 'Reading your playlist…'));
       } else if (status.kind === 'error') {
-        parts.push(
-          h(
-            'div',
-            { class: 'shelf-status shelf-error' },
-            h(
-              'p',
-              {},
-              status.showingCache
-                ? `${status.message} Showing the songs from last time.`
-                : status.message,
-            ),
-            h('button', { class: 'btn btn-small', 'data-action': 'retry', type: 'button' }, 'Try again'),
-            !status.showingCache &&
-              h('button', { class: 'btn btn-small', 'data-action': 'link', type: 'button' }, 'Change playlist'),
-          ),
-        );
+        parts.push(playlistError(status));
       }
       if (songs.length) parts.push(grid(songs));
       sections.push(h('section', { class: 'shelf', 'aria-label': 'My playlist' }, ...parts));
     }
 
-    if (added.length || pending.length || hiddenCount) {
+    if (mode === 'default' && (added.length || pending.length || hiddenCount)) {
       sections.push(
         h(
           'section',
@@ -178,25 +243,17 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
             'h2',
             { class: 'shelf-title' },
             'My added songs',
-            added.length > 0 && h('span', { class: 'shelf-count' }, `${added.length} song${added.length === 1 ? '' : 's'}`),
             hiddenCount > 0 &&
               h('button', { class: 'btn btn-small btn-quiet', 'data-action': 'unhide', type: 'button' }, `Show ${hiddenCount} removed`),
           ),
           pending.length > 0 && h('div', { class: 'pending-list' }, ...pending.map(pendingCard)),
           added.length > 0 && grid(added),
-          added.length > 0 &&
-            h(
-              'p',
-              { class: 'shelf-foot' },
-              platform.removeLocalAddedSong
-                ? 'Removing a song added from your phone deletes it from this projector. Songs in your cloud song list are only hidden here.'
-                : 'Removing a song hides it on this device only. It stays in your song list in the cloud.',
-            ),
+          added.length > 0 && !searching && removeNote(),
         ),
       );
     }
 
-    sections.push(
+    if (mode === 'default' && groups.length) sections.push(
       h(
         'section',
         { class: 'shelf', 'aria-label': 'Starter pack' },
@@ -205,22 +262,265 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
           h(
             'div',
             { class: 'group', 'data-group': g.id },
-            h('h3', { class: 'group-title' }, g.title, h('span', { class: 'shelf-count' }, String(g.songs.length))),
+            h('h3', { class: 'group-title' }, g.title),
             grid(g.songs),
           ),
         ),
       ),
     );
     body.replaceChildren(...sections);
-    tiles = placed;
+    // While the genre rule loads no tile is placed, and while searching only the matches are: keep the other tiles
+    // for when they're shown again (moved, not rebuilt: no reloaded thumbnails).
+    if (searching || sorting) for (const [id, b] of placed) tiles.set(id, b);
+    else tiles = placed;
     useThumbs();
 
     const restore =
-      (keepId && tiles.get(keepId)) ||
+      (keepId && placed.get(keepId)) ||
       (keepAction && el.querySelector<HTMLElement>(`[data-action="${keepAction}"]`));
     if (!el.isConnected) return; // first render: the app focuses after mounting
     if (restore) focusEl(restore, { instant: true });
     else ensureFocus();
+  }
+
+  /** The playlist couldn't be read: what went wrong, "Try again" and (with nothing cached) "Change playlist". */
+  function playlistError(status: Extract<PlaylistStatus, { kind: 'error' }>): HTMLElement {
+    return h(
+      'div',
+      { class: 'shelf-status shelf-error' },
+      h(
+        'p',
+        {},
+        status.showingCache
+          ? `${status.message} Showing the songs from last time.`
+          : status.message,
+      ),
+      h('button', { class: 'btn btn-small', 'data-action': 'retry', type: 'button' }, 'Try again'),
+      !status.showingCache &&
+        h('button', { class: 'btn btn-small', 'data-action': 'link', type: 'button' }, 'Change playlist'),
+    );
+  }
+
+  /** What removing an added song does (under the added songs). */
+  function removeNote(): HTMLElement {
+    return h(
+      'p',
+      { class: 'shelf-foot' },
+      platform.removeLocalAddedSong
+        ? 'Removing a song added from your phone deletes it from this projector. Songs in your cloud song list are only hidden here.'
+        : 'Removing a song hides it on this device only. It stays in your song list in the cloud.',
+    );
+  }
+
+  // --- sorted orders (Artist, Genre, BPM) ----------------------------------------
+
+  /** This screen is waiting for the genre rule (loadGenreRule). */
+  let genreRuleWaiting = false;
+  /** Pending re-sort after tempos / genres arrived (scheduleResort). */
+  let resortTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Every song in one list, grouped for the chosen order (homeSort.ts). */
+  function sortedGroups(mode: Exclude<HomeSort, 'default'>, songs: Song[]): SortGroup[] {
+    if (mode === 'song') return groupBySong(songs);
+    if (mode === 'artist') return groupByArtist(songs, songPrimaryArtist);
+    if (mode === 'bpm') return groupByBpm(songs, (s) => knownBpm(s.videoId));
+    if (!genreRule) {
+      loadGenreRule();
+      return [];
+    }
+    const rule = genreRule;
+    return groupByGenre(songs, (s) =>
+      rule.genreHeading({
+        genres: songGenres(s.videoId),
+        levels: songGenreLevels(s.videoId),
+        tag: songGenre(s.videoId) ?? s.genre,
+        artistGenres: songArtistGenres(s.videoId),
+      }),
+    );
+  }
+
+  /** The genre rule is loaded on demand (its genre vocabulary is large); the screen re-renders once it is here. */
+  function loadGenreRule(): void {
+    if (genreRuleWaiting) return;
+    genreRuleWaiting = true;
+    genreRuleP ??= import('./homeGenre').then(
+      (m) => {
+        genreRule = m;
+      },
+      () => {
+        // Couldn't load (offline, an old cached page): every song shows under "Genre not known yet".
+        genreRule = { genreHeading: () => null };
+      },
+    );
+    void genreRuleP.then(() => {
+      genreRuleWaiting = false;
+      if (!destroyed) render();
+    });
+  }
+
+  /**
+   * The sorted list: a small status area (the playlist being read or failing,
+   * songs being added, "Show N removed"), then every song under the order's headings.
+   */
+  function sortedSections(
+    mode: Exclude<HomeSort, 'default'>,
+    status: PlaylistStatus,
+    addedCount: number,
+    pending: PendingView[],
+    hiddenCount: number,
+    groups: SortGroup[],
+    searching = false,
+  ): HTMLElement[] {
+    const notes: (HTMLElement | false)[] = [];
+    if (searching) {
+      // only the matching songs (the notes come back with the search cleared)
+    } else if (status.kind === 'loading') notes.push(h('p', { class: 'shelf-status' }, 'Reading your playlist…'));
+    else if (status.kind === 'error') notes.push(playlistError(status));
+    else if (status.kind === 'ready' && status.refreshing) notes.push(h('p', { class: 'shelf-status' }, 'Updating your playlist…'));
+    if (hiddenCount > 0) {
+      notes.push(
+        h(
+          'p',
+          { class: 'shelf-status' },
+          h('button', { class: 'btn btn-small btn-quiet', 'data-action': 'unhide', type: 'button' }, `Show ${hiddenCount} removed song${hiddenCount === 1 ? '' : 's'}`),
+        ),
+      );
+    }
+    if (pending.length) notes.push(h('div', { class: 'pending-list' }, ...pending.map(pendingCard)));
+    const out: HTMLElement[] = [];
+    if (notes.some(Boolean)) out.push(h('section', { class: 'shelf sort-status', 'aria-label': 'Your songs' }, ...notes));
+    const label = SORT_CHOICES.find((c) => c.value === mode)?.label ?? '';
+    out.push(
+      h(
+        'section',
+        { class: 'shelf', 'aria-label': `All songs by ${label}` },
+        h('h2', { class: 'shelf-title' }, searching ? 'Matching songs' : 'All songs'),
+        !groups.length && h('p', { class: 'shelf-status' }, mode === 'genre' ? 'Sorting by genre…' : 'No songs yet.'),
+        ...groups.map((g) =>
+          h(
+            'div',
+            { class: 'group', 'data-group': g.id },
+            h('h3', { class: 'group-title' }, g.title),
+            grid(g.songs),
+          ),
+        ),
+        addedCount > 0 && !searching && removeNote(),
+      ),
+    );
+    return out;
+  }
+
+  // --- song search ---------------------------------------------------------------
+
+  /** Each song's searchable form (title, credit, primary artist), rebuilt when one of them changes. */
+  const searchIndexes = new Map<string, { key: string; index: string[] }>();
+  function indexOf(song: Song): string[] {
+    const primary = song.artist ? songPrimaryArtist(song) : null;
+    const key = `${song.title}\u0000${song.artist}\u0000${primary}`;
+    let e = searchIndexes.get(song.videoId);
+    if (!e || e.key !== key) searchIndexes.set(song.videoId, (e = { key, index: searchIndex([song.title, song.artist, primary]) }));
+    return e.index;
+  }
+
+  /** Nothing in the library matches: say so, a way to clear, and (web) adding the song by the same words. */
+  function noMatch(text: string): HTMLElement {
+    const short = text.length > 40 ? `${text.slice(0, 40)}…` : text;
+    return h(
+      'section',
+      { class: 'shelf search-empty', 'aria-label': 'Search results' },
+      h('h2', { class: 'shelf-title' }, 'No songs match'),
+      h('p', { class: 'shelf-status', role: 'status' }, `Nothing in your songs matches “${short}”. Check the spelling, or try fewer words.`),
+      h(
+        'p',
+        { class: 'search-empty-actions' },
+        h('button', { class: 'btn btn-small', type: 'button', 'data-action': 'search-reset' }, 'Clear search'),
+        !platform.isTV && h('button', { class: 'btn btn-small btn-primary', type: 'button', 'data-action': 'search-add' }, icon('add'), `Add “${short}” as a new song`),
+      ),
+    );
+  }
+
+  /** Set the search text (from typing or clearing) and show what matches. */
+  function setQuery(text: string): void {
+    if (searchInput.value !== text) searchInput.value = text;
+    searchClear.hidden = !text;
+    if (text === query) return;
+    query = text;
+    preview.hover(null);
+    render();
+    // The results start at the top of the list.
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Leave the box for the first song shown (Enter, or Back / Escape on an empty box). */
+  function toFirstSong(): boolean {
+    const first = body.querySelector<HTMLElement>('.tile');
+    if (!first) return false;
+    focusEl(first, { block: 'center', instant: true });
+    return true;
+  }
+
+  /** TV: make the box editable (OK on it), which brings up the on-screen keyboard. */
+  let unlocking = false;
+  function unlockSearch(): void {
+    if (!searchInput.readOnly) return;
+    searchInput.readOnly = false;
+    unlocking = true;
+    searchInput.blur();
+    searchInput.focus({ preventScroll: true });
+    unlocking = false;
+  }
+
+  searchInput.addEventListener('input', () => setQuery(searchInput.value));
+  searchInput.addEventListener('click', () => {
+    if (tvLocked) unlockSearch();
+  });
+  searchInput.addEventListener('blur', () => {
+    if (tvLocked && !unlocking) searchInput.readOnly = true;
+  });
+  // Keys in the box are the box's: Escape / Back clear it (then leave it), Enter goes to the first match, and nothing
+  // reaches the screen's own keys (focusNav's Back would leave the app on the TV).
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (searchInput.readOnly && isOkKey(e) && e.key !== ' ') {
+      e.preventDefault();
+      if (!e.repeat) unlockSearch();
+      return;
+    }
+    // TV, not editing: Right reaches the clear button (the arrows move the caret inside the box otherwise).
+    if (searchInput.readOnly && e.key === 'ArrowRight' && !searchClear.hidden) {
+      e.preventDefault();
+      focusEl(searchClear, { instant: true });
+      return;
+    }
+    // A keyboard on the TV: typing a character starts editing at once.
+    if (searchInput.readOnly && e.key.length === 1) searchInput.readOnly = false;
+    if (e.key === 'Escape' || (isBackKey(e) && e.key !== 'Backspace')) {
+      e.preventDefault();
+      if (searchInput.value) setQuery('');
+      else toFirstSong();
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!e.repeat) toFirstSong();
+    }
+  });
+
+  /**
+   * Tempos or genres arrived (the cloud index, a beat map cached): in a sorted
+   * order, sort again once they have stopped arriving (RESORT_SETTLE_MS) and
+   * the user hasn't pressed a key or moved the pointer for RESORT_IDLE_MS, so
+   * tiles don't move while someone is choosing. Focus stays on the same tile.
+   */
+  function scheduleResort(): void {
+    if (store.settings().homeSort === 'default') return;
+    clearTimeout(resortTimer);
+    const tryNow = () => {
+      const idle = performance.now() - lastInput;
+      if (idle < RESORT_IDLE_MS) resortTimer = setTimeout(tryNow, RESORT_IDLE_MS - idle);
+      else render();
+    };
+    resortTimer = setTimeout(tryNow, RESORT_SETTLE_MS);
   }
 
   function pendingCard(p: PendingView): HTMLElement {
@@ -554,9 +854,15 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     const song = library.find(id);
     if (btn && song) patchTile(btn, song);
   };
-  const onBpm = () => refreshTiles();
+  const onBpm = () => {
+    refreshTiles();
+    scheduleResort();
+  };
   library.addEventListener('change', onChange);
   library.addEventListener('song', onSong);
+  // This device's own genre lookup stored a result (a playlist song's genres and primary artist): sort again.
+  const onGenresSaved = () => scheduleResort();
+  window.addEventListener(GENRES_SAVED_EVENT, onGenresSaved);
   // Polling finds new songs while the app sits on the home screen.
   void addedSongs.refresh();
   bpmEvents.addEventListener('change', onBpm);
@@ -567,7 +873,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     initial: Intensity,
     from: HTMLElement,
     play: (level: Intensity) => void,
-    extra?: { label: string; onSelect(): void },
+    extra?: PickerExtra | PickerExtra[],
     scoreSong?: string,
   ): void {
     closePicker?.();
@@ -579,13 +885,13 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       initial,
       scoreSong,
       returnFocus: from,
-      extra: extra && {
-        label: extra.label,
+      extra: extra && (Array.isArray(extra) ? extra : [extra]).map((x) => ({
+        label: x.label,
         onSelect: () => {
           closePicker = null;
-          extra.onSelect();
+          x.onSelect();
         },
-      },
+      })),
       onPick: (level) => {
         closePicker = null;
         leaving = true;
@@ -606,11 +912,12 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     const next = from?.isConnected ? neighbourOf(from) : null;
     if (next) focusEl(next, { instant: true });
     const r = await addedSongs.remove(id);
+    const here = platform.isTV ? 'this projector' : 'this browser';
     toast(
       r.removedLocal && r.hidden
-        ? `Removed “${title}” from this projector and hid it here. It stays in your song list in the cloud.`
+        ? `Removed “${title}” from ${here} and hid it here. It stays in your song list in the cloud.`
         : r.removedLocal
-          ? `Removed “${title}” from this projector.`
+          ? `Removed “${title}” from ${here}.`
           : `Hidden “${title}” on this device. It stays in your song list in the cloud.`,
       6000,
     );
@@ -658,10 +965,13 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
           nav.play([toItem(song)], { intensity: level });
         },
         song.source === 'added'
-          ? {
-              label: 'Remove from My added songs',
-              onSelect: () => void removeAdded(id, song.title ?? 'This song'),
-            }
+          ? [
+              { label: 'Remove from My added songs', onSelect: () => void removeAdded(id, song.title ?? 'This song') },
+              // A song on the shared list (web): delete it for everyone, behind the relay's delete passphrase.
+              ...(!platform.isTV && addedSongs.isShared(id) && isConnected()
+                ? [{ label: 'Delete for everyone…', onSelect: () => void openDeleteDialog({ parent: el, returnFocus: target, videoId: id, title: song.title ?? 'This song' }) }]
+                : []),
+            ]
           : undefined,
         song.videoId,
       );
@@ -692,6 +1002,18 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       case 'unhide':
         addedSongs.unhideAll();
         break;
+      case 'sort-default':
+      case 'sort-song':
+      case 'sort-artist':
+      case 'sort-genre':
+      case 'sort-bpm': {
+        const mode = target.dataset.sort as HomeSort;
+        if (mode === store.settings().homeSort) break;
+        preview.stop();
+        store.updateSettings({ homeSort: mode });
+        render();
+        break;
+      }
       case 'add-retry':
         if (target.dataset.key) {
           const p = addedSongs.pending().find((x) => x.key === target.dataset.key);
@@ -721,6 +1043,17 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       case 'retry':
         void library.refresh();
         break;
+      case 'search-clear':
+        setQuery('');
+        searchInput.focus({ preventScroll: true });
+        break;
+      case 'search-reset':
+        setQuery('');
+        ensureFocus();
+        break;
+      case 'search-add':
+        nav.addSong(query.trim());
+        break;
     }
   });
 
@@ -733,7 +1066,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     defaultFocus: () => {
       if (opts.focusId) {
         const t = tiles.get(opts.focusId);
-        if (t) return t;
+        if (t?.isConnected) return t;
       }
       if (opts.focusAction) {
         const b = el.querySelector<HTMLElement>(`[data-action="${opts.focusAction}"]`);
@@ -748,6 +1081,8 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
     scope,
     mounted: useThumbs,
     destroy() {
+      destroyed = true;
+      clearTimeout(resortTimer);
       preview.stop();
       window.removeEventListener('keydown', onInputKey, { capture: true });
       window.removeEventListener('mousemove', onPointerMove, { capture: true });
@@ -756,6 +1091,7 @@ export function createHome(nav: Nav, opts: HomeOptions = {}): Screen {
       bpmEvents.removeEventListener('change', onBpm);
       library.removeEventListener('change', onChange);
       library.removeEventListener('song', onSong);
+      window.removeEventListener(GENRES_SAVED_EVENT, onGenresSaved);
     },
   };
 }
@@ -766,6 +1102,15 @@ function hash(s: string): number {
   for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0;
   return x;
 }
+
+/** A sorted order re-sorts this long after the last tempo / genre arrived ... */
+const RESORT_SETTLE_MS = 500;
+/** ... and only once the user has left the keys and pointer alone this long. */
+const RESORT_IDLE_MS = 2000;
+
+/** The genre heading rule (homeGenre.ts), once loaded; kept for the app's lifetime. */
+let genreRule: Pick<typeof import('./homeGenre'), 'genreHeading'> | null = null;
+let genreRuleP: Promise<void> | null = null;
 
 /** Thumbnail size, decided from the first laid-out tile (see useThumbs). */
 let thumbSize: ThumbSize | null = null;
@@ -805,6 +1150,13 @@ function brandMark(): HTMLElement {
       `<path d="M10 26a14 14 0 0 1 28 0" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>` +
       `<path d="M4 22a20 20 0 0 1 40 0" fill="none" stroke="var(--accent-2)" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>`,
     'brand-mark',
+  );
+}
+
+function searchIcon(): HTMLElement {
+  return svg(
+    '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'home-search-icon',
   );
 }
 

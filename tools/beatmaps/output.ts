@@ -54,7 +54,7 @@ export interface MapInfo {
 }
 
 /**
- * index.json: `{ analyzerVersion, generatedAt, ids, songs: { [id]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres?, previewUrl? | previewTried? } } }`.
+ * index.json: `{ analyzerVersion, generatedAt, ids, songs: { [id]: { bpm, duration, genre?, genres?, genreLevels?, artistGenres?, primaryArtist?, previewUrl? | previewTried? } } }`.
  * IDs and song keys are sorted; bpm has 1 decimal, duration whole seconds.
  * `genre` (iTunes primary genre) is only present for songs listed in `genres`,
  * `genres` (the multi-source list, src/genre) for songs listed in `genreLists`,
@@ -66,6 +66,8 @@ export interface MapInfo {
 export interface GenreMeta {
   genreLevels?: readonly string[];
   artistGenres?: readonly string[];
+  /** The song's primary artist (src/genre/primaryArtist.ts), for the home screen's artist headings. */
+  primaryArtist?: string;
 }
 
 export function renderIndex(
@@ -81,7 +83,7 @@ export function renderIndex(
 ): string {
   const ids = [...maps.keys()].sort();
   const pv = previews ?? previewsFromIndex(prevText);
-  const songs: Record<string, { bpm: number; duration: number; genre?: string; genres?: string[]; genreLevels?: string[]; artistGenres?: string[]; previewUrl?: string; previewTried?: string }> = {};
+  const songs: Record<string, { bpm: number; duration: number; genre?: string; genres?: string[]; genreLevels?: string[]; artistGenres?: string[]; primaryArtist?: string; previewUrl?: string; previewTried?: string }> = {};
   for (const id of ids) {
     const m = maps.get(id)!;
     const genre = genres?.get(id);
@@ -95,6 +97,7 @@ export function renderIndex(
       ...(list?.length ? { genres: [...list] } : {}),
       ...(list?.length && meta?.genreLevels?.length === list.length ? { genreLevels: [...meta.genreLevels] } : {}),
       ...(meta?.artistGenres?.length ? { artistGenres: [...meta.artistGenres] } : {}),
+      ...(meta?.primaryArtist ? { primaryArtist: meta.primaryArtist } : {}),
       ...(p?.url ? { previewUrl: p.url } : p?.tried ? { previewTried: p.tried } : {}),
     };
   }

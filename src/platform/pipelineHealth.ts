@@ -27,7 +27,7 @@ export type { RunJob, RunSummary };
  * RELAY_VERSION, kept equal by a test). Older relays still add songs; the
  * check then says to redeploy it.
  */
-export const RELAY_VERSION = 3;
+export const RELAY_VERSION = 4;
 /**
  * Committed song data normally reaches the site within a few minutes: a data-only
  * deploy takes under a minute (measured 19 s), it may wait behind a code push's
@@ -109,7 +109,7 @@ function byNewest(runs: readonly RunSummary[]): RunSummary[] {
 
 /** Beat maps runs that can add songs (not contributed-map runs), newest first. */
 export function songRuns(runs: readonly RunSummary[]): RunSummary[] {
-  return byNewest(runs).filter((r) => r.workflow === 'beatmaps' && r.kind !== 'map');
+  return byNewest(runs).filter((r) => r.workflow === 'beatmaps' && r.kind !== 'map' && r.kind !== 'remove');
 }
 
 const BAD = new Set(['failure', 'timed_out', 'startup_failure']);
@@ -423,7 +423,8 @@ export function youtubeState(
   }
   for (const r of Object.values(requests ?? {})) {
     const t = Date.parse(r.lastTried);
-    if (!Number.isFinite(t) || r.state === 'not-found') continue;
+    // A deleted song's tombstone says nothing about YouTube; an unlisted song's answer is a song found.
+    if (!Number.isFinite(t) || r.state === 'not-found' || r.state === 'removed') continue;
     if (r.state === 'map-pending') {
       if (!r.videoId || !known.has(r.videoId)) tries.push({ state: 'error', reason: 'withheld', t, at: r.lastTried });
       continue;

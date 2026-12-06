@@ -6,19 +6,35 @@
  *           from VITE_ADD_SONG_URL at build time, or is typed once (dd.addRelay).
  *   token - a fine-grained GitHub token pasted into this browser
  *           (dd.githubToken), sent only to api.github.com.
+ *
+ * Also: "Only on this device" (PendingAdd.unlisted; never sent to a relay older than
+ * RELAY_UNLISTED_VERSION, which would list the song), the relay's free adds (a few songs
+ * without its passphrase; this browser keeps its own count to ask before sending, the relay's
+ * answer is the truth), and deleting a song for everyone (deleteForEveryone).
  */
 
 import { songKey } from '../beat/cloud';
 import {
   checkTokenShape,
   dispatchAddSong,
+  dispatchRemove,
   parseRepo,
   repoString,
   resolveRepo,
   type RepoRef,
   type RepoSource,
 } from '../platform/github';
-import { parseRelayUrl, relayAdd, relayHealth, RELAY_VIDEO_VERSION } from '../platform/relay';
+import {
+  freeAddsUsedMessage,
+  OLD_RELAY_DELETE_MESSAGE,
+  parseRelayUrl,
+  relayAdd,
+  relayHealth,
+  relayRemove,
+  RELAY_UNLISTED_VERSION,
+  RELAY_VIDEO_VERSION,
+  type RelayHealth,
+} from '../platform/relay';
 import { store, type PendingAdd } from '../store';
 import { addedSongs } from './addedSongs';
 import { h } from './dom';
@@ -78,19 +94,25 @@ export type SendResult =
       needs?: 'connect' | 'passphrase';
     };
 
+/** What a relay too old to keep a song off the shared list should be told. */
+export const OLD_RELAY_UNLISTED_MESSAGE =
+  'Your relay is an older version that would add this song for everyone. Untick “Only on this device”, or redeploy the relay: npx wrangler deploy in cloudflare/add-song-worker.';
+
 /** What a relay too old to forward a pasted link should be told. */
 export const OLD_RELAY_MESSAGE =
   'Your relay is an older version that can’t send a YouTube link. Redeploy it: npx wrangler deploy in cloudflare/add-song-worker.';
 
 /** Relay versions seen this session (GET /health), by address. */
 const relayVersions = new Map<string, number | 'unreachable'>();
-const relayChecks = new Map<string, Promise<number | null>>();
+/** What GET /health said this session, by address. */
+const relayInfos = new Map<string, RelayHealth>();
+const relayChecks = new Map<string, Promise<RelayHealth | null>>();
 
 /**
- * The relay's version (GET /health, once per session per address); null when it couldn't be asked.
+ * What the relay's GET /health says (once per session per address); null when it couldn't be asked.
  * A failed look is asked again next time.
  */
-export function relayVersion(relay: string): Promise<number | null> {
+export function relayInfo(relay: string): Promise<RelayHealth | null> {
   let p = relayChecks.get(relay);
   if (!p) {
     p = relayHealth(relay).then((hh) => {
@@ -100,11 +122,49 @@ export function relayVersion(relay: string): Promise<number | null> {
         return null;
       }
       relayVersions.set(relay, hh.version);
-      return hh.version;
+      relayInfos.set(relay, hh);
+      return hh;
     });
     relayChecks.set(relay, p);
   }
   return p;
+}
+
+/** The relay's version (relayInfo); null when it couldn't be asked. */
+export function relayVersion(relay: string): Promise<number | null> {
+  return relayInfo(relay).then((hh) => (hh ? hh.version : null));
+}
+
+/** Tests: forget what the relays said. */
+export function resetRelayInfo(): void {
+  relayVersions.clear();
+  relayInfos.clear();
+  relayChecks.clear();
+}
+
+/**
+ * Free adds (relay version 4+): how many songs this browser may still add without the passphrase,
+ * as far as it knows. null: no limit, or not known (no relay, a passphrase is stored, /health not read).
+ * The relay keeps the real count; this only lets the app ask before sending.
+ */
+export function freeAddsLeft(c: Connection = githubConnection()): { left: number; of: number } | null {
+  if (!c.relay || store.addPassphrase()) return null;
+  const hh = relayInfos.get(c.relay);
+  if (!hh || !hh.passphrase || hh.freeAdds === null) return null;
+  return { left: Math.max(0, hh.freeAdds - store.freeAdds().length), of: hh.freeAdds };
+}
+
+/**
+ * Pure: whether a new song must wait for the passphrase before it is sent. 'free' (send it: the
+ * relay has no passphrase, one is stored, or a free add is left / this song already counted),
+ * 'used' (this browser's free adds are used up), 'always' (the relay needs it for every add).
+ */
+export function passphraseGate(o: { info: Pick<RelayHealth, 'passphrase' | 'freeAdds'> | null; stored: string | null; counted: readonly number[]; trackId: number | undefined }): 'free' | 'used' | 'always' {
+  if (!o.info || !o.info.passphrase || o.stored) return 'free';
+  const free = o.info.freeAdds ?? 0;
+  if (free <= 0) return 'always';
+  if (o.trackId !== undefined && o.counted.includes(o.trackId)) return 'free';
+  return o.counted.length >= free ? 'used' : 'free';
 }
 
 /**
@@ -125,27 +185,46 @@ export async function sendSong(song: Omit<PendingAdd, 'sentAt'>): Promise<SendRe
   const others = addedSongs.queueFor(song.key);
   if (c.relay) {
     if (!song.trackId) return { ok: false, error: 'no-track', message: 'Search for this song again to add it through the relay.' };
+    const passphrase = store.addPassphrase();
     // A relay older than version 3 drops a chosen video and searches instead: never send one there.
+    // One older than version 4 drops "only on this device" and lists the song: never send that there either.
     const needsVideo = !!song.videoId || others.some((p) => p.videoId);
-    const version = needsVideo ? await relayVersion(c.relay) : null;
+    const needsUnlisted = !!song.unlisted || others.some((p) => p.unlisted);
+    const info = needsVideo || needsUnlisted || !passphrase ? await relayInfo(c.relay) : null;
+    const version = info ? info.version : null;
     const videoOk = version !== null && version >= RELAY_VIDEO_VERSION;
-    if (song.videoId && !videoOk) {
-      return version === null
-        ? { ok: false, error: 'network', message: 'Couldn’t reach the relay. Check your connection and the relay address.' }
-        : { ok: false, error: 'old-relay', message: OLD_RELAY_MESSAGE };
-    }
+    const unlistedOk = version !== null && version >= RELAY_UNLISTED_VERSION;
+    const unreachable = { ok: false as const, error: 'network', message: 'Couldn’t reach the relay. Check your connection and the relay address.' };
+    if (song.videoId && !videoOk) return version === null ? unreachable : { ok: false, error: 'old-relay', message: OLD_RELAY_MESSAGE };
+    if (song.unlisted && !unlistedOk) return version === null ? unreachable : { ok: false, error: 'old-relay', message: OLD_RELAY_UNLISTED_MESSAGE };
+    // Free adds used up (as far as this browser knows): ask for the passphrase before sending.
+    const gate = passphraseGate({ info, stored: passphrase, counted: store.freeAdds(), trackId: song.trackId });
+    if (gate === 'used') return { ok: false, error: 'passphrase-needed', message: freeAddsUsedMessage(info?.freeAdds ?? null), needs: 'passphrase' };
     // The details from our own iTunes search ride along; the relay uses them only if its Apple lookup fails.
-    // Waiting songs with a chosen video ride along only when the relay forwards it.
+    // Waiting songs with a chosen video (or "only on this device") ride along only when the relay forwards it.
     const queue = others
-      .filter((p): p is PendingAdd & { trackId: number } => !!p.trackId && (!p.videoId || videoOk))
-      .map((p) => ({ trackId: p.trackId, artist: p.artist, title: p.title, durationSec: p.durationSec, ...(p.videoId ? { videoId: p.videoId, force: p.force } : {}) }));
+      .filter((p): p is PendingAdd & { trackId: number } => !!p.trackId && (!p.videoId || videoOk) && (!p.unlisted || unlistedOk))
+      .map((p) => ({ trackId: p.trackId, artist: p.artist, title: p.title, durationSec: p.durationSec, ...(p.videoId ? { videoId: p.videoId, force: p.force } : {}), ...(p.unlisted ? { unlisted: p.unlisted } : {}) }));
     const res = await relayAdd(
       c.relay,
-      { trackId: song.trackId, artist: song.artist, title: song.title, durationSec: song.durationSec, ...(song.videoId ? { videoId: song.videoId, force: song.force } : {}) },
+      { trackId: song.trackId, artist: song.artist, title: song.title, durationSec: song.durationSec, ...(song.videoId ? { videoId: song.videoId, force: song.force } : {}), ...(song.unlisted ? { unlisted: song.unlisted } : {}) },
       queue,
-      store.addPassphrase(),
+      passphrase,
     );
-    if (!res.ok) return { ok: false, error: res.error, message: res.message, ...(res.error === 'passphrase' ? { needs: 'passphrase' as const } : {}) };
+    if (!res.ok) {
+      const ask = res.error === 'passphrase' || res.error === 'passphrase-needed';
+      // A stored passphrase the relay refuses is forgotten, so the prompt starts empty.
+      if (res.error === 'passphrase' && passphrase) store.setAddPassphrase(null);
+      return { ok: false, error: res.error, message: res.message, ...(ask ? { needs: 'passphrase' as const } : {}) };
+    }
+    // Sent without the passphrase to a relay that has one: one of this browser's free adds (the relay counts too).
+    if (!passphrase && info?.passphrase) store.noteFreeAdd(song.trackId);
+    if (song.unlisted && !res.unlisted) {
+      // Its /health said version 4+, but it didn't forward "only on this device": the job lists the song for everyone.
+      relayVersions.set(c.relay, 1);
+      addedSongs.addPending({ ...song, unlisted: undefined, key: songKey(res.song.artist, res.song.title), artist: res.song.artist, title: res.song.title, durationSec: res.song.durationSec ?? song.durationSec, sentAt: Date.now() });
+      return { ok: false, error: 'old-relay', message: 'Your relay is an older version: it added this song for everyone. Redeploy it (npx wrangler deploy in cloudflare/add-song-worker) before adding songs only on this device.' };
+    }
     if (song.videoId && res.video !== song.videoId) {
       // Its /health said version 3+, but it didn't forward the link: the job searches as before.
       relayVersions.set(c.relay, 1);
@@ -188,7 +267,43 @@ export function resendRequest(p: PendingAdd, choice: 'search' | 'same' | { video
           ? { videoId: p.videoId, ...(p.force ? { force: true } : {}) }
           : {}
         : { videoId: choice.videoId, ...(choice.force ? { force: true } : {}) };
-  return { key: p.key, artist: p.artist, title: p.title, durationSec: p.durationSec, artworkUrl: p.artworkUrl, trackId: p.trackId, ...video };
+  // "Only on this device" stays with every retry: a song is never sent again as a listed one.
+  return { key: p.key, artist: p.artist, title: p.title, durationSec: p.durationSec, artworkUrl: p.artworkUrl, trackId: p.trackId, ...video, ...(p.unlisted ? { unlisted: p.unlisted } : {}) };
+}
+
+/**
+ * Whether "Delete for everyone…" can be offered: 'relay' (the relay has a delete passphrase),
+ * 'token' (a GitHub token: no passphrase needed), 'old-relay' (redeploy first), 'off' (the relay
+ * has no delete passphrase), 'unknown' (not connected, or /health not read yet: relayInfo()).
+ */
+export function deleteSupport(c: Connection = githubConnection()): 'relay' | 'token' | 'old-relay' | 'off' | 'unknown' {
+  if (!c.relay) return c.repo && c.token ? 'token' : 'unknown';
+  const hh = relayInfos.get(c.relay);
+  if (!hh) return 'unknown';
+  if (hh.version < RELAY_UNLISTED_VERSION) return 'old-relay';
+  return hh.remove ? 'relay' : 'off';
+}
+
+export type DeleteResult = { ok: true } | { ok: false; error: string; message: string };
+
+/** Delete an added song for everyone (relay: with the delete passphrase; token: directly). Keeps the passphrase after a success. */
+export async function deleteForEveryone(videoId: string, passphrase: string | null): Promise<DeleteResult> {
+  const c = githubConnection();
+  if (c.relay) {
+    if (!passphrase) return { ok: false, error: 'passphrase', message: 'Type the delete passphrase first.' };
+    const hh = await relayInfo(c.relay);
+    if (hh && hh.version < RELAY_UNLISTED_VERSION) return { ok: false, error: 'old-relay', message: OLD_RELAY_DELETE_MESSAGE };
+    const res = await relayRemove(c.relay, videoId, passphrase);
+    if (!res.ok) {
+      if (res.error === 'passphrase') store.setDeletePassphrase(null);
+      return res;
+    }
+    store.setDeletePassphrase(passphrase);
+    return { ok: true };
+  }
+  if (!c.repo || !c.token) return { ok: false, error: 'not-connected', message: 'Connect to GitHub first.' };
+  const res = await dispatchRemove(c.token, c.repo, videoId);
+  return res.ok ? { ok: true } : { ok: false, error: res.error, message: res.message };
 }
 
 /**

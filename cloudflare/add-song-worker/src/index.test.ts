@@ -281,7 +281,7 @@ describe('add-song relay', () => {
     const PROBE = { ...TRACK, trackId: PROBE_TRACK_ID };
     const ok = upstream({ lookup: { results: [PROBE] } });
     const h = await read(await handle(new Request('https://relay.example/health?probe=1', { headers: { Origin: ORIGIN } }), env, ok, NOW));
-    expect(h.body).toEqual({ ok: true, repo: 'jo/dancedance', passphrase: false, dailyLimit: 30, mapDailyLimit: 60, version: RELAY_VERSION, apple: 'ok' });
+    expect(h.body).toEqual({ ok: true, repo: 'jo/dancedance', passphrase: false, freeAdds: null, freeAddsStore: false, remove: false, dailyLimit: 30, mapDailyLimit: 60, removeDailyLimit: 10, version: RELAY_VERSION, apple: 'ok' });
     expect(ok.calls.map((c) => c.url)).toEqual([`https://itunes.apple.com/lookup?id=${PROBE_TRACK_ID}&entity=song`]);
     expect((ok.calls[0].init?.headers as Record<string, string>).Authorization).toBeUndefined();
     const probe = async (f: ReturnType<typeof upstream>) =>
@@ -314,7 +314,7 @@ describe('add-song relay', () => {
 
   it('health shows the repo and whether a passphrase is needed, never secrets; missing config is reported', async () => {
     const h = await read(await handle(new Request('https://relay.example/health', { headers: { Origin: ORIGIN } }), { ...env, ADD_PASSPHRASE: 'p' }, upstream(), NOW));
-    expect(h).toEqual({ status: 200, cors: ORIGIN, body: { ok: true, repo: 'jo/dancedance', passphrase: true, dailyLimit: 30, mapDailyLimit: 60, version: RELAY_VERSION } });
+    expect(h).toEqual({ status: 200, cors: ORIGIN, body: { ok: true, repo: 'jo/dancedance', passphrase: true, freeAdds: 0, freeAddsStore: false, remove: false, dailyLimit: 30, mapDailyLimit: 60, removeDailyLimit: 10, version: RELAY_VERSION } });
     expect(JSON.stringify(h.body)).not.toContain('"p"');
     const bare = await read(await handle(add({ trackId: 1 }), { ALLOWED_ORIGINS: ORIGIN }, upstream(), NOW));
     expect(bare.body.error).toBe('not-configured');
@@ -449,7 +449,7 @@ describe('a chosen video (relay version 3)', () => {
     }
   });
 
-  it('reports version 3', () => {
-    expect(RELAY_VERSION).toBe(3);
+  it('reports version 3 or later', () => {
+    expect(RELAY_VERSION).toBeGreaterThanOrEqual(3);
   });
 });

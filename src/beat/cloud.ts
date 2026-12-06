@@ -168,6 +168,12 @@ export interface AddedSong {
    */
   artistGenres?: string[];
   /**
+   * The song's primary artist (one act, in the music databases' spelling: "Mark Ronson" for "Mark Ronson ft.
+   * Bruno Mars", "Earth, Wind & Fire" whole), from the genre lookup's credit (src/genre/primaryArtist.ts).
+   * Absent until looked up or when the databases didn't confirm one. Only the home screen's artist headings use it.
+   */
+  primaryArtist?: string;
+  /**
    * A licensed 30-second audio preview of the song (the iTunes Search API's `previewUrl`, an
    * https link on Apple's audio servers), played when the song's tile is hovered or focused on
    * the home screen. Looked up once by the cloud job (tools/beatmaps/previews.ts); absent when
@@ -180,6 +186,13 @@ export interface AddedSong {
    * menu ignores it.
    */
   previewTried?: string;
+}
+
+/** A stored `primaryArtist`: a trimmed name of at most 200 characters; else undefined. */
+export function cleanPrimaryArtist(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const t = v.replace(/\s+/g, ' ').trim();
+  return t && t.length <= 200 ? t : undefined;
 }
 
 /** Hosts a stored preview link may point at: Apple's (audio-ssl.itunes.apple.com, *.mzstatic.com). */
@@ -249,12 +262,22 @@ export function cleanGenreList(v: unknown): string[] | undefined {
  *                 the song; `message` says why. Nothing was added. Final until the
  *                 person sends it again with `force` ("Use it anyway") or another video.
  *
+ *   'added'     - only for an unlisted request ("Only on this device"; key unlistedKey(token)):
+ *                 the job found the song's video (`videoId`) but did not list it in songs.json.
+ *                 `hasMap` false: YouTube refused the download, later runs retry the map.
+ *                 Kept for UNLISTED_KEEP_DAYS so the browser that asked can pick it up.
+ *   'removed'   - the song was deleted for everyone (key: its song key, `videoId`): later runs
+ *                 drop it from songs.json again and don't add it back by themselves.
+ *
  * A request sent with a chosen video keeps it: 'blocked' / 'error' carry `videoId`
  * (and `force`) so the automatic retry uses that video, not a search; 'not-found'
  * carries the `videoId` it refused (removed, not embeddable, live, not a song's length).
+ *
+ * Entries of unlisted requests (every state) have empty `artist` / `title`: nothing in the
+ * published files names an unlisted song.
  */
 export interface SongRequestStatus {
-  state: 'not-found' | 'blocked' | 'error' | 'map-pending' | 'video-mismatch';
+  state: 'not-found' | 'blocked' | 'error' | 'map-pending' | 'video-mismatch' | 'added' | 'removed';
   artist: string;
   title: string;
   /** Official length that was requested (lets later runs retry on their own). */
@@ -267,7 +290,34 @@ export interface SongRequestStatus {
   attempts: number;
   /** ISO timestamp. */
   lastTried: string;
+  /** 'added': whether the video's beat map exists yet. */
+  hasMap?: boolean;
+  /** 'added': why a fallback video was used (as songs.json `note`). */
+  note?: SongNote;
 }
+
+/**
+ * An unlisted request's token: 22 URL-safe characters (128 random bits) the browser makes for
+ * one song and sends with every retry of it. The job keys the request's songs-status.json entry
+ * by it (unlistedKey), so the browser can find its answer while the file names no song.
+ */
+export const UNLISTED_TOKEN_RE = /^[A-Za-z0-9_-]{22}$/;
+
+/** songs-status.json key of an unlisted request. Never a song key (those have no '~'). */
+export function unlistedKey(token: string): string {
+  return `~${token}`;
+}
+
+/** A new unlisted token (crypto random). */
+export function newUnlistedToken(rand: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  const bytes = rand(16);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** How long the job keeps an unlisted request's 'added' answer (days). */
+export const UNLISTED_KEEP_DAYS = 30;
 
 /** Lowercase, accents and punctuation removed, single spaces (any script). */
 export function normalizeName(s: string): string {
@@ -314,6 +364,7 @@ export function parseSongsList(text: string): AddedSong[] {
     const genres = cleanGenreList(s.genres);
     const genreLevels = cleanGenreLevels(s.genreLevels, genres);
     const artistGenres = cleanGenreList(s.artistGenres);
+    const primaryArtist = cleanPrimaryArtist(s.primaryArtist);
     const durationSec = typeof s.durationSec === 'number' && Number.isFinite(s.durationSec) ? Math.round(s.durationSec) : 0;
     const previewUrl = cleanPreviewUrl(s.previewUrl);
     const previewTried = !previewUrl && typeof s.previewTried === 'string' && Number.isFinite(Date.parse(s.previewTried)) ? s.previewTried : undefined;
@@ -329,6 +380,7 @@ export function parseSongsList(text: string): AddedSong[] {
       ...(genres ? { genres } : {}),
       ...(genreLevels ? { genreLevels } : {}),
       ...(artistGenres ? { artistGenres } : {}),
+      ...(primaryArtist ? { primaryArtist } : {}),
       ...(previewUrl ? { previewUrl } : {}),
       ...(previewTried ? { previewTried } : {}),
     });
@@ -349,10 +401,10 @@ export function parseSongsStatus(text: string): Record<string, SongRequestStatus
   if (!reqs || typeof reqs !== 'object' || Array.isArray(reqs)) return out;
   for (const [key, raw] of Object.entries(reqs as Record<string, unknown>)) {
     const r = (raw ?? {}) as Record<string, unknown>;
-    if (r.state !== 'not-found' && r.state !== 'blocked' && r.state !== 'error' && r.state !== 'map-pending' && r.state !== 'video-mismatch') continue;
+    if (!REQUEST_STATES.includes(r.state as SongRequestStatus['state'])) continue;
     if (typeof r.artist !== 'string' || typeof r.title !== 'string') continue;
     out[key] = {
-      state: r.state,
+      state: r.state as SongRequestStatus['state'],
       artist: r.artist.slice(0, 200),
       title: r.title.slice(0, 200),
       ...(typeof r.durationSec === 'number' && Number.isFinite(r.durationSec) ? { durationSec: Math.round(r.durationSec) } : {}),
@@ -361,7 +413,11 @@ export function parseSongsStatus(text: string): Record<string, SongRequestStatus
       ...(typeof r.message === 'string' ? { message: r.message.slice(0, 300) } : {}),
       attempts: typeof r.attempts === 'number' && r.attempts >= 0 ? Math.floor(r.attempts) : 0,
       lastTried: typeof r.lastTried === 'string' ? r.lastTried : '',
+      ...(r.state === 'added' && typeof r.hasMap === 'boolean' ? { hasMap: r.hasMap } : {}),
+      ...(r.state === 'added' && typeof r.note === 'string' && SONG_NOTES.includes(r.note) ? { note: r.note as SongNote } : {}),
     };
   }
   return out;
 }
+
+const REQUEST_STATES: readonly SongRequestStatus['state'][] = ['not-found', 'blocked', 'error', 'map-pending', 'video-mismatch', 'added', 'removed'];

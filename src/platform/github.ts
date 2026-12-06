@@ -91,9 +91,12 @@ export interface SongInput {
   videoId?: string;
   /** With videoId: add it even if it doesn't look like the song ("Use it anyway"). */
   force?: boolean;
+  /** "Only on this device": the request's token (the job never lists the song). */
+  unlisted?: string;
 }
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const UNLISTED_RE = /^[A-Za-z0-9_-]{22}$/;
 
 export type DispatchError =
   | 'auth' // 401: bad, expired or revoked token
@@ -114,7 +117,9 @@ export const MAX_QUEUE = 9;
 /**
  * The exact request the app sends (exported for tests). The same inputs as the relay's
  * dispatchBody (cloudflare/add-song-worker): add_video / add_video_force only when a video was
- * chosen, so an older workflow without them still accepts plain adds.
+ * chosen, add_unlisted only for "Only on this device", so an older workflow without them still
+ * accepts plain adds (and refuses an unlisted one rather than list it: "Unexpected inputs").
+ * A waiting song whose token is malformed is left out (it must never go as a listed one).
  */
 export function dispatchRequest(token: string, repo: RepoRef, song: SongInput, queue: SongInput[]): { url: string; init: RequestInit } {
   const inputs: Record<string, string> = {
@@ -128,10 +133,23 @@ export function dispatchRequest(token: string, repo: RepoRef, song: SongInput, q
     inputs.add_video = v;
     if (song.force) inputs.add_video_force = 'true';
   }
-  const others = queue.slice(0, MAX_QUEUE).map((q) => {
-    const qv = video(q);
-    return { artist: q.artist, title: q.title, duration: Math.round(q.durationSec), ...(qv ? { video: qv, ...(q.force ? { force: true } : {}) } : {}) };
-  });
+  if (song.unlisted) {
+    if (!UNLISTED_RE.test(song.unlisted)) throw new Error('malformed unlisted token');
+    inputs.add_unlisted = song.unlisted;
+  }
+  const others = queue
+    .filter((q) => !q.unlisted || UNLISTED_RE.test(q.unlisted))
+    .slice(0, MAX_QUEUE)
+    .map((q) => {
+      const qv = video(q);
+      return {
+        artist: q.artist,
+        title: q.title,
+        duration: Math.round(q.durationSec),
+        ...(qv ? { video: qv, ...(q.force ? { force: true } : {}) } : {}),
+        ...(q.unlisted ? { unlisted: q.unlisted } : {}),
+      };
+    });
   // Only sent when non-empty, so an older workflow without this input still accepts single adds.
   if (others.length) inputs.add_queue = JSON.stringify(others);
   return {
@@ -190,6 +208,24 @@ export function explainDispatchError(status: number, apiMessage: string, repo: R
   return { error: 'invalid', message: `GitHub answered with an unexpected error (${status}). Try again later.` };
 }
 
+/** The request that deletes an added song for everyone (the workflow input remove_video; no passphrase: the token holder may run jobs anyway). */
+export function removeRequest(token: string, repo: RepoRef, videoId: string): { url: string; init: RequestInit } {
+  if (!VIDEO_ID_RE.test(videoId)) throw new Error('malformed video ID');
+  const add = dispatchRequest(token, repo, { artist: 'x', title: 'x', durationSec: 0 }, []);
+  return { url: add.url, init: { ...add.init, body: JSON.stringify({ ref: WORKFLOW_REF, inputs: { remove_video: videoId } }) } };
+}
+
+/** Delete an added song for everyone through the token (forks without a relay). */
+export async function dispatchRemove(token: string, repo: RepoRef, videoId: string, fetchFn: FetchFn = (u, i) => fetch(u, i)): Promise<DispatchResult> {
+  let req: { url: string; init: RequestInit };
+  try {
+    req = removeRequest(token, repo, videoId);
+  } catch {
+    return { ok: false, error: 'invalid', message: 'This song can’t be deleted: its video ID looks wrong.' };
+  }
+  return send(req, repo, fetchFn);
+}
+
 /** Ask GitHub to run the Beat maps workflow for this song (plus others still waiting). */
 export async function dispatchAddSong(
   token: string,
@@ -198,7 +234,16 @@ export async function dispatchAddSong(
   queue: SongInput[] = [],
   fetchFn: FetchFn = (u, i) => fetch(u, i),
 ): Promise<DispatchResult> {
-  const { url, init } = dispatchRequest(token, repo, song, queue);
+  let req: { url: string; init: RequestInit };
+  try {
+    req = dispatchRequest(token, repo, song, queue);
+  } catch {
+    return { ok: false, error: 'invalid', message: 'This request couldn’t be sent. Search for the song again and add it.' };
+  }
+  return send(req, repo, fetchFn);
+}
+
+async function send({ url, init }: { url: string; init: RequestInit }, repo: RepoRef, fetchFn: FetchFn): Promise<DispatchResult> {
   let res: Awaited<ReturnType<FetchFn>>;
   try {
     res = await fetchFn(url, init);

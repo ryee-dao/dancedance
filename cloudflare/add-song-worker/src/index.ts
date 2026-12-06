@@ -6,17 +6,44 @@
  *   POST /add      { "trackId": 1440936016,
  *                    "song"?:  { "artist": "...", "title": "...", "durationSec"?: 219 },
  *                    "video"?: "8O7yWgX6--4", "force"?: true,
- *                    "queue"?: [123, { "trackId": 456, "song"?: { ... }, "video"?: "...", "force"?: true }] }
+ *                    "unlisted"?: "<22-character token>",
+ *                    "queue"?: [123, { "trackId": 456, "song"?: { ... }, "video"?: "...", "force"?: true, "unlisted"?: "..." }] }
  *                  headers: Content-Type: application/json
- *                           X-Add-Passphrase: <passphrase>   (only when ADD_PASSPHRASE is set)
- *     200 { ok: true, source: 'apple' | 'client', song: { trackId, artist, title, durationSec?, artworkUrl }, video?, detail? }
+ *                           X-Add-Passphrase: <passphrase>   (see "Free adds" below)
+ *     200 { ok: true, source: 'apple' | 'client', song: { trackId, artist, title, durationSec?, artworkUrl }, video?, unlisted?: true, detail? }
+ *                  `unlisted` (version 4+): "Only on this device": the job makes the beat map but
+ *                  never lists the song; it answers in songs-status.json under "~<token>" (no names).
+ *                  Strict: [A-Za-z0-9_-]{22} (else bad-request, detail unlisted / queue-unlisted);
+ *                  forwarded as the workflow input add_unlisted (queue items: `unlisted` in add_queue).
+ *                  The answer echoes `unlisted: true` when it was forwarded.
  *                  `video` (version 3+): a YouTube video the person chose (pasted link) for the
  *                  song, instead of a search; `force`: add it even if it doesn't look like the
  *                  song. Strict: video an 11-character ID, force a boolean and only with a video
  *                  (else bad-request, detail video / force / queue-video / queue-force). The answer
  *                  echoes `video` when it was forwarded, so the app can tell a relay that ignored it.
  *     4xx/5xx { ok: false, error: <code>, detail? }   codes: bad-origin, bad-request, passphrase,
- *         not-found, daily-limit, lookup-failed, not-configured, github-<status>
+ *         passphrase-needed (detail = the free allowance, e.g. "3"), not-found, daily-limit,
+ *         lookup-failed, not-configured, github-<status>
+ *
+ *                  Free adds (version 4+): when ADD_PASSPHRASE is set, a request without the
+ *                  passphrase header may still add FREE_ADDS different songs (default 3) per
+ *                  client, counted in the FREE_ADDS_KV namespace under an HMAC of the client's
+ *                  address (keyed with ADD_PASSPHRASE; never the address itself; IPv6 by /64).
+ *                  A song already counted for the client (same track ID: a retry, "Send again",
+ *                  "Use it anyway", a pasted link) is free again; queue items not counted for the
+ *                  client are dropped. Beyond the allowance: 401 passphrase-needed. A wrong
+ *                  passphrase is always refused (401 passphrase). A right one is never counted.
+ *                  FREE_ADDS=0, or no FREE_ADDS_KV binding: the passphrase is needed for every
+ *                  add, as before version 4. Without ADD_PASSPHRASE there is no limit at all.
+ *   POST /remove   { "videoId": "8O7yWgX6--4" }   (version 4+) delete an added song for everyone
+ *                  headers: Content-Type: application/json, X-Delete-Passphrase: <DELETE_PASSPHRASE>
+ *                  Same origin check as /add. Refused unless the DELETE_PASSPHRASE secret is set
+ *                  (503 not-configured, detail delete-passphrase); a wrong one is 401 passphrase
+ *                  (detail delete). Starts the workflow with the input remove_video (run name
+ *                  "Remove song"); soft limit REMOVE_DAILY_LIMIT a day.
+ *     200 { ok: true, videoId }
+ *     4xx/5xx { ok: false, error, detail? }  codes: bad-origin, bad-request (detail video-id / json /
+ *                  content-type / too-large), not-configured, passphrase, daily-limit, github-<status>
  *   POST /map      a beat map a player's browser made (source 'tab': heard via
  *                  tab audio; 'device': analysed from a local download), as the
  *                  JSON body itself (max MAP_MAX_BYTES). Same origin check and
@@ -26,7 +53,9 @@
  *     200 { ok: true, videoId }
  *     4xx/5xx { ok: false, error, detail? }  codes as /add, plus bad-map (detail = the rule broken)
  *                  and daily-limit (MAP_DAILY_LIMIT contributed maps per 24 h)
- *   GET /health           { ok, repo, passphrase: <required?>, dailyLimit, mapDailyLimit, version }
+ *   GET /health           { ok, repo, passphrase: <set?>, freeAdds: <adds without it, null = no limit>,
+ *                           freeAddsStore: <KV bound?>, remove: <DELETE_PASSPHRASE set?>, dailyLimit,
+ *                           mapDailyLimit, removeDailyLimit, version }   (never a secret)
  *   GET /health?probe=1   the same plus { apple: 'ok' | 'apple-<status>' | 'apple-timeout' | ... }
  *   GET /runs             read-only: the latest Beat maps and Deploy site runs on main, for the app's
  *                         "song adding" health check and progress (GitHub allows a browser without a
@@ -58,24 +87,38 @@
  *   DAILY_LIMIT      var     optional, default 30 (soft: counts workflow_dispatch runs in the last 24 h,
  *                            other than contributed-map runs)
  *   MAP_DAILY_LIMIT  var     optional, default 60 (soft: counts "Contributed beat map" runs in the last 24 h)
+ *   REMOVE_DAILY_LIMIT var   optional, default 10 (soft: counts "Remove song" runs in the last 24 h)
+ *   FREE_ADDS        var     optional, default 3: adds per client without ADD_PASSPHRASE (0 = always needed)
+ *   FREE_ADDS_KV     KV      binding that keeps the per-client counts (wrangler.toml [[kv_namespaces]])
  *   GITHUB_TOKEN     secret  fine-grained token, this repository only, Actions: Read and write
- *   ADD_PASSPHRASE   secret  optional shared passphrase
+ *   ADD_PASSPHRASE   secret  optional shared passphrase (needed beyond the free adds, and for /map)
+ *   DELETE_PASSPHRASE secret optional; without it POST /remove is refused
  *
  * The token is only sent to api.github.com and never appears in a response;
  * upstream error bodies are never passed through.
  */
 
-import { MAP_RUN_TITLE, runsNeedingJobs, summarizeJobs, summarizeRuns, type RunJob, type RunSummary } from './runs';
+import { MAP_RUN_TITLE, REMOVE_RUN_TITLE, runsNeedingJobs, summarizeJobs, summarizeRuns, type RunJob, type RunSummary } from './runs';
 
-export { MAP_RUN_TITLE };
+export { MAP_RUN_TITLE, REMOVE_RUN_TITLE };
+
+/** The part of a Workers KV namespace the relay uses. */
+export interface KvLike {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
+}
 
 export interface Env {
   GITHUB_TOKEN?: string;
   GITHUB_REPO?: string;
   ALLOWED_ORIGINS?: string;
   ADD_PASSPHRASE?: string;
+  DELETE_PASSPHRASE?: string;
   DAILY_LIMIT?: string;
   MAP_DAILY_LIMIT?: string;
+  REMOVE_DAILY_LIMIT?: string;
+  FREE_ADDS?: string;
+  FREE_ADDS_KV?: KvLike;
 }
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
@@ -90,11 +133,17 @@ export interface HandleOptions {
  * relies on; the app (RELAY_VERSION in src/platform/pipelineHealth.ts, kept equal by a test)
  * says "redeploy the relay" while the live one reports less. Relays from before this field = 1.
  */
-export const RELAY_VERSION = 3;
+export const RELAY_VERSION = 4;
+/** The first version that forwards `unlisted`, counts free adds and has POST /remove. */
+export const RELAY_UNLISTED_VERSION = 4;
 export const WORKFLOW_FILE = 'beatmaps.yml';
 export const WORKFLOW_REF = 'main';
 export const DEFAULT_DAILY_LIMIT = 30;
 export const DEFAULT_MAP_DAILY_LIMIT = 60;
+export const DEFAULT_REMOVE_DAILY_LIMIT = 10;
+export const DEFAULT_FREE_ADDS = 3;
+/** How long a client's free-add count is kept (s): about a year. */
+export const FREE_ADDS_TTL_S = 400 * 24 * 3600;
 export const MAX_BODY_BYTES = 2048;
 export const MAX_QUEUE = 9;
 export const APPLE_TIMEOUT_MS = 4000;
@@ -108,6 +157,8 @@ const APPLE_HEADERS: Record<string, string> = {
 };
 const REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
 const PASS_HEADER = 'X-Add-Passphrase';
+const DELETE_HEADER = 'X-Delete-Passphrase';
+const UNLISTED_RE = /^[A-Za-z0-9_-]{22}$/;
 /** C0/C1 control characters (incl. tab, CR, LF) and Unicode line/paragraph separators. */
 const CTRL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 
@@ -139,7 +190,7 @@ function corsHeaders(origin: string | null, env: Env): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': `Content-Type, ${PASS_HEADER}`,
+    'Access-Control-Allow-Headers': `Content-Type, ${PASS_HEADER}, ${DELETE_HEADER}`,
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -192,18 +243,24 @@ export function parseClientDetails(v: unknown): { ok: true; details?: ClientDeta
   return { ok: true, details: { artist, title, durationSec: d } };
 }
 
-/** A video the person chose for a song (version 3+). */
+/** A video the person chose for a song (version 3+), and "only on this device" (version 4+). */
 export interface Choice {
   video?: string;
   force?: boolean;
+  /** The request's token: the song is never listed (see the header). */
+  unlisted?: string;
 }
 
-/** Strictly validated `video` / `force`; the name of the bad field otherwise. */
-export function parseChoice(video: unknown, force: unknown): { ok: true; choice: Choice } | { ok: false; field: string } {
+/** Strictly validated `video` / `force` / `unlisted`; the name of the bad field otherwise. */
+export function parseChoice(video: unknown, force: unknown, unlisted?: unknown): { ok: true; choice: Choice } | { ok: false; field: string } {
   if (video !== undefined && (typeof video !== 'string' || !VIDEO_ID_RE.test(video))) return { ok: false, field: 'video' };
   if (force !== undefined && typeof force !== 'boolean') return { ok: false, field: 'force' };
   if (force === true && video === undefined) return { ok: false, field: 'force' };
-  return { ok: true, choice: video === undefined ? {} : { video, ...(force ? { force: true } : {}) } };
+  if (unlisted !== undefined && (typeof unlisted !== 'string' || !UNLISTED_RE.test(unlisted))) return { ok: false, field: 'unlisted' };
+  return {
+    ok: true,
+    choice: { ...(video === undefined ? {} : { video, ...(force ? { force: true } : {}) }), ...(unlisted !== undefined ? { unlisted } : {}) },
+  };
 }
 
 type AppleGet = { ok: true; data: unknown } | { ok: false; detail: string };
@@ -492,7 +549,7 @@ export function mapDispatchBody(map: SharedMap): string {
  * contributed-map runs (by run name) and all others. Soft: runs beyond the
  * first page of 100 count as add runs.
  */
-async function countRuns(base: string, headers: Record<string, string>, fetchFn: FetchFn, now: Date): Promise<{ ok: true; adds: number; maps: number } | { ok: false; error: string }> {
+async function countRuns(base: string, headers: Record<string, string>, fetchFn: FetchFn, now: Date): Promise<{ ok: true; adds: number; maps: number; removes: number } | { ok: false; error: string }> {
   const since = new Date(now.getTime() - 24 * 3600_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   try {
     const res = await fetchFn(`${base}/runs?event=workflow_dispatch&per_page=100&created=${encodeURIComponent(`>=${since}`)}`, { headers });
@@ -501,8 +558,10 @@ async function countRuns(base: string, headers: Record<string, string>, fetchFn:
     const total = Number(body.total_count);
     if (!Number.isFinite(total)) return { ok: false, error: 'github-count' };
     const runs = Array.isArray(body.workflow_runs) ? body.workflow_runs : [];
-    const maps = runs.filter((r) => typeof (r as { display_title?: unknown })?.display_title === 'string' && (r as { display_title: string }).display_title.startsWith(MAP_RUN_TITLE)).length;
-    return { ok: true, maps, adds: Math.max(0, total - maps) };
+    const titled = (t: string) => runs.filter((r) => typeof (r as { display_title?: unknown })?.display_title === 'string' && (r as { display_title: string }).display_title.startsWith(t)).length;
+    const maps = titled(MAP_RUN_TITLE);
+    const removes = titled(REMOVE_RUN_TITLE);
+    return { ok: true, maps, removes, adds: Math.max(0, total - maps - removes) };
   } catch {
     return { ok: false, error: 'github-unreachable' };
   }
@@ -609,9 +668,16 @@ export function dispatchBody(song: Song & Choice, queue: (Song & Choice)[]): str
     inputs.add_video = song.video;
     if (song.force) inputs.add_video_force = 'true';
   }
+  if (song.unlisted) inputs.add_unlisted = song.unlisted;
   if (queue.length) {
     inputs.add_queue = JSON.stringify(
-      queue.map((q) => ({ artist: q.artist, title: q.title, duration: q.durationSec, ...(q.video ? { video: q.video, ...(q.force ? { force: true } : {}) } : {}) })),
+      queue.map((q) => ({
+        artist: q.artist,
+        title: q.title,
+        duration: q.durationSec,
+        ...(q.video ? { video: q.video, ...(q.force ? { force: true } : {}) } : {}),
+        ...(q.unlisted ? { unlisted: q.unlisted } : {}),
+      })),
     );
   }
   return JSON.stringify({ ref: WORKFLOW_REF, inputs });
@@ -648,8 +714,13 @@ export async function handle(
       ok: configured,
       repo: REPO_RE.test(repo) ? repo : null,
       passphrase: !!env.ADD_PASSPHRASE,
+      // Adds without the passphrase per client: null = no limit (no passphrase set at all).
+      freeAdds: env.ADD_PASSPHRASE ? freeAllowance(env) : null,
+      freeAddsStore: !!env.FREE_ADDS_KV,
+      remove: !!env.DELETE_PASSPHRASE,
       dailyLimit: limit,
       mapDailyLimit: Math.max(1, Math.floor(Number(env.MAP_DAILY_LIMIT) || DEFAULT_MAP_DAILY_LIMIT)),
+      removeDailyLimit: removeLimit(env),
       version: RELAY_VERSION,
     };
     if (url.searchParams.get('probe') === '1') health.apple = await probeApple(fetchFn, timeoutMs);
@@ -660,11 +731,17 @@ export async function handle(
     if (!configured) return fail(500, 'not-configured', cors);
     return handleRuns(env, fetchFn, now(), cors, repo);
   }
-  if (url.pathname !== '/add' && url.pathname !== '/map') return fail(404, 'bad-request', cors);
+  if (url.pathname !== '/add' && url.pathname !== '/map' && url.pathname !== '/remove') return fail(404, 'bad-request', cors);
   if (req.method !== 'POST') return fail(405, 'bad-request', cors);
   if (!originOk) return fail(403, 'bad-origin', {});
   if (!/^application\/json\b/i.test(req.headers.get('Content-Type') ?? '')) return fail(415, 'bad-request', cors, 'content-type');
-  if (env.ADD_PASSPHRASE && !safeEqual(req.headers.get(PASS_HEADER) ?? '', env.ADD_PASSPHRASE)) return fail(401, 'passphrase', cors);
+  if (url.pathname === '/remove') return handleRemove(req, env, fetchFn, now(), cors, repo, configured);
+  // The add passphrase: a wrong one is always refused; none at all may still add a few songs (free adds, below).
+  const sentPass = req.headers.get(PASS_HEADER) ?? '';
+  const passOk = !env.ADD_PASSPHRASE || (sentPass !== '' && safeEqual(sentPass, env.ADD_PASSPHRASE));
+  if (env.ADD_PASSPHRASE && sentPass !== '' && !passOk) return fail(401, 'passphrase', cors);
+  const free = passOk ? null : freeAllowance(env);
+  if (!passOk && (url.pathname !== '/add' || !free)) return fail(401, 'passphrase', cors);
   if (!configured) return fail(500, 'not-configured', cors);
   if (url.pathname === '/map') return handleMap(req, env, fetchFn, now(), cors, repo);
   if (Number(req.headers.get('Content-Length') ?? '0') > MAX_BODY_BYTES) return fail(413, 'bad-request', cors, 'too-large');
@@ -676,7 +753,7 @@ export async function handle(
     return fail(400, 'bad-request', cors, 'body');
   }
   if (text.length > MAX_BODY_BYTES) return fail(413, 'bad-request', cors, 'too-large');
-  let body: { trackId?: unknown; song?: unknown; queue?: unknown; video?: unknown; force?: unknown };
+  let body: { trackId?: unknown; song?: unknown; queue?: unknown; video?: unknown; force?: unknown; unlisted?: unknown };
   try {
     body = JSON.parse(text) as typeof body;
   } catch {
@@ -687,7 +764,7 @@ export async function handle(
   if (!trackId) return fail(400, 'bad-request', cors, 'track-id');
   const main = parseClientDetails(body.song);
   if (!main.ok) return fail(400, 'bad-request', cors, main.field);
-  const mainChoice = parseChoice(body.video, body.force);
+  const mainChoice = parseChoice(body.video, body.force, body.unlisted);
   if (!mainChoice.ok) return fail(400, 'bad-request', cors, mainChoice.field);
   if (body.queue !== undefined && !Array.isArray(body.queue)) return fail(400, 'bad-request', cors, 'queue');
 
@@ -698,10 +775,20 @@ export async function handle(
     const r = isObj ? (raw as Record<string, unknown>) : {};
     const d = parseClientDetails(r.song);
     if (!d.ok) return fail(400, 'bad-request', cors, `queue-${d.field}`);
-    const c = parseChoice(r.video, r.force);
+    const c = parseChoice(r.video, r.force, r.unlisted);
     if (!c.ok) return fail(400, 'bad-request', cors, `queue-${c.field}`);
     if (id === null || id === trackId || queued.some((q) => q.trackId === id)) continue;
     if (queued.length < MAX_QUEUE) queued.push({ trackId: id, details: d.details, choice: c.choice });
+  }
+
+  // Free adds: a song new to this client uses one up; beyond the allowance the passphrase is needed.
+  let counted: FreeCount | null = null;
+  if (free) {
+    counted = await readFreeCount(env, req);
+    if (!counted) return fail(401, 'passphrase', cors); // the count can't be read: as without free adds
+    if (!counted.ids.includes(trackId) && counted.ids.length >= free) return fail(401, 'passphrase-needed', cors, String(free));
+    // Waiting songs ride along only when this client's own free adds already counted them.
+    for (let i = queued.length - 1; i >= 0; i--) if (!counted.ids.includes(queued[i].trackId)) queued.splice(i, 1);
   }
 
   const looked = await lookupTracks([trackId, ...queued.map((q) => q.trackId)], fetchFn, timeoutMs);
@@ -746,8 +833,124 @@ export async function handle(
   } catch {
     return fail(502, 'github-unreachable', cors);
   }
+  if (counted && !counted.ids.includes(trackId)) await writeFreeCount(env, counted, trackId);
   const video = mainChoice.choice.video;
-  return json(200, { ok: true, source, song, ...(video ? { video } : {}), ...(detail ? { detail } : {}) }, cors);
+  const unlisted = !!mainChoice.choice.unlisted;
+  return json(200, { ok: true, source, song, ...(video ? { video } : {}), ...(unlisted ? { unlisted: true } : {}), ...(detail ? { detail } : {}) }, cors);
+}
+
+// ---------------------------------------------------------------------------
+// Free adds: how many songs a client may add without the passphrase.
+
+/** FREE_ADDS (default 3, 0..100) when its store is bound; 0 without one (the passphrase is then always needed). */
+export function freeAllowance(env: Env): number {
+  if (!env.FREE_ADDS_KV) return 0;
+  const raw = (env.FREE_ADDS ?? '').trim();
+  const n = raw === '' ? DEFAULT_FREE_ADDS : Number(raw);
+  return Number.isInteger(n) && n >= 0 ? Math.min(n, 100) : DEFAULT_FREE_ADDS;
+}
+
+/**
+ * The part of the client's address that identifies it: an IPv4 address as it is, an IPv6 one
+ * by its /64 (devices on one network change the rest at will). Never stored as it is.
+ */
+export function clientNet(ip: string): string {
+  const s = ip.trim().toLowerCase();
+  if (!s.includes(':')) return s;
+  const [head, tail = ''] = s.split('::');
+  const a = head ? head.split(':') : [];
+  const b = tail ? tail.split(':') : [];
+  const groups = s.includes('::') ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+/** The KV key for a client: an HMAC of its network keyed with ADD_PASSPHRASE (hex, 32 characters). */
+export async function freeKey(env: Env, ip: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(`dancedance-free-adds:${env.ADD_PASSPHRASE ?? ''}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(clientNet(ip))));
+  return `free:${[...mac.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+interface FreeCount {
+  key: string;
+  /** Track IDs this client has added without the passphrase. */
+  ids: number[];
+}
+
+async function readFreeCount(env: Env, req: Request): Promise<FreeCount | null> {
+  const kv = env.FREE_ADDS_KV;
+  if (!kv) return null;
+  try {
+    const key = await freeKey(env, req.headers.get('CF-Connecting-IP') ?? 'unknown');
+    const raw = await kv.get(key);
+    let ids: number[] = [];
+    if (raw) {
+      const v = JSON.parse(raw) as { ids?: unknown };
+      if (Array.isArray(v?.ids)) ids = v.ids.filter((x): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x > 0).slice(0, 200);
+    }
+    return { key, ids };
+  } catch {
+    return null;
+  }
+}
+
+async function writeFreeCount(env: Env, c: FreeCount, trackId: number): Promise<void> {
+  try {
+    await env.FREE_ADDS_KV?.put(c.key, JSON.stringify({ ids: [...c.ids, trackId] }), { expirationTtl: FREE_ADDS_TTL_S });
+  } catch {
+    // The song was sent; at worst this client gets one more free add.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// POST /remove: delete an added song for everyone (behind DELETE_PASSPHRASE).
+
+export const REMOVE_MAX_BYTES = 256;
+
+function removeLimit(env: Env): number {
+  return Math.max(1, Math.floor(Number(env.REMOVE_DAILY_LIMIT) || DEFAULT_REMOVE_DAILY_LIMIT));
+}
+
+/** The workflow_dispatch body for a removal. */
+export function removeDispatchBody(videoId: string): string {
+  return JSON.stringify({ ref: WORKFLOW_REF, inputs: { remove_video: videoId } });
+}
+
+async function handleRemove(req: Request, env: Env, fetchFn: FetchFn, now: Date, cors: Record<string, string>, repo: string, configured: boolean): Promise<Response> {
+  // Never open: without its own secret, deleting is switched off.
+  if (!env.DELETE_PASSPHRASE) return fail(503, 'not-configured', cors, 'delete-passphrase');
+  if (!safeEqual(req.headers.get(DELETE_HEADER) ?? '', env.DELETE_PASSPHRASE)) return fail(401, 'passphrase', cors, 'delete');
+  if (!configured) return fail(500, 'not-configured', cors);
+  if (Number(req.headers.get('Content-Length') ?? '0') > REMOVE_MAX_BYTES) return fail(413, 'bad-request', cors, 'too-large');
+  let text: string;
+  try {
+    text = await req.text();
+  } catch {
+    return fail(400, 'bad-request', cors, 'body');
+  }
+  if (text.length > REMOVE_MAX_BYTES) return fail(413, 'bad-request', cors, 'too-large');
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return fail(400, 'bad-request', cors, 'json');
+  }
+  if (!obj(body) || Object.keys(body).some((k) => k !== 'videoId')) return fail(400, 'bad-request', cors, 'json');
+  const videoId = body.videoId;
+  if (typeof videoId !== 'string' || !VIDEO_ID_RE.test(videoId)) return fail(400, 'bad-request', cors, 'video-id');
+  const base = `${GITHUB_API}/repos/${repo}/actions/workflows/${WORKFLOW_FILE}`;
+  const headers = githubHeaders(env.GITHUB_TOKEN!);
+  const count = await countRuns(base, headers, fetchFn, now);
+  if (!count.ok) return fail(502, count.error, cors);
+  if (count.removes >= removeLimit(env)) return fail(429, 'daily-limit', cors);
+  try {
+    const res = await fetchFn(`${base}/dispatches`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: removeDispatchBody(videoId) });
+    if (res.status !== 204 && !res.ok) return fail(502, `github-${res.status}`, cors);
+  } catch {
+    return fail(502, 'github-unreachable', cors);
+  }
+  return json(200, { ok: true, videoId }, cors);
 }
 
 export default {

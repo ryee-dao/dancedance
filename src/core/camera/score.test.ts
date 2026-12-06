@@ -7,7 +7,7 @@ import { createPose, createSkeleton, solveSkeleton } from '../coach/skeleton';
 import { BJ, bodyFromLandmarks, bodyFromSkeleton, copyBody, type Body2D } from './body';
 import { cameraLandmarks } from './camera.fixtures';
 import { KNEES_IN_ADVICE, checkFrame, frameAdvice, gateAdvice } from './framing';
-import { BeatJudge, REST_WEIGHT, WRONG_SCORE, addRating, createPartMatch, judgeBeats, matchBodies, multiplier, newPlayerScore, partsToLight, rate, segmentScore, segmentWeight, streakFill, torsoWeight, unseenShare, windowFor, type Judgement, type Rating } from './score';
+import { BeatJudge, GOLD_BONUS, REST_WEIGHT, WRONG_SCORE, addRating, earnsGold, createPartMatch, judgeBeats, matchBodies, multiplier, newPlayerScore, partsToLight, rate, segmentScore, segmentWeight, streakFill, torsoWeight, unseenShare, windowFor, type Judgement, type Rating } from './score';
 import { STRICTNESS } from './strictness';
 import { NUM_PARTS, TORSO } from './body';
 import { targetAt } from './target';
@@ -143,7 +143,7 @@ describe('ratings and combo', () => {
   });
 
   it('multiplies by 1 + min(4, floor(combo / 4))', () => {
-    expect([0, 3, 4, 7, 8, 15, 16, 40].map(multiplier)).toEqual([1, 1, 2, 2, 3, 4, 5, 5]);
+    expect([0, 3, 4, 7, 8, 15, 16, 40].map((c) => multiplier(c))).toEqual([1, 1, 2, 2, 3, 4, 5, 5]);
     expect(streakFill(2)).toBe(0.5);
     expect(streakFill(16)).toBe(1);
   });
@@ -157,6 +157,22 @@ describe('ratings and combo', () => {
     expect(s.combo).toBe(1);
     expect(s.bestCombo).toBe(5);
     expect(s.counts).toEqual({ perfect: 5, good: 0, ok: 1, miss: 1 });
+  });
+
+  it('scores a gold beat hit Good or better double (after the multiplier), OK and Miss as usual', () => {
+    expect(GOLD_BONUS).toBe(2);
+    expect([1, 0.7, 0.5, 0].map((m) => earnsGold(rate(m)))).toEqual([true, true, false, false]);
+    const s = newPlayerScore();
+    // Four hits: the 4th is x2, and gold doubles it again.
+    const pts = [1, 1, 1].map((m) => addRating(s, rate(m)));
+    pts.push(addRating(s, rate(1), true));
+    expect(pts).toEqual([100, 100, 100, 400]);
+    expect(addRating(s, rate(0.7), true)).toBe(240); // Good, x2, gold
+    expect(addRating(s, rate(0.5), true)).toBe(90); // OK: no bonus (x3: gold hits count two toward the multiplier)
+    expect(addRating(s, rate(0), true)).toBe(0); // Miss: an ordinary miss, the combo resets
+    expect(s.combo).toBe(0);
+    // The gold bonus doesn't change the combo or the counts.
+    expect(s.counts).toEqual({ perfect: 4, good: 1, ok: 1, miss: 1 });
   });
 });
 
@@ -256,6 +272,26 @@ describe('BeatJudge', () => {
     // Not seen: nothing to point at, and it says so.
     expect(out[2].seen).toBe(false);
     expect(out[2].lit.every((v) => v === 0)).toBe(true);
+  });
+
+  it('marks the judgement of a gold beat hit Good or better, and scores it double', () => {
+    const j = new BeatJudge(1);
+    const target = coach({ r: [170, 0, 170, 0] });
+    const w = { early: 0.15, late: 0.4 };
+    j.add(1, [target], w, false, true);
+    j.add(2, [target], w);
+    j.add(3, [target], w, false, true);
+    j.sample(1, [player({ r: [170, 0, 170, 0] })]); // right on the gold beat
+    j.sample(2, [player({ r: [170, 0, 170, 0] })]); // right on an ordinary one
+    j.sample(3, [player({})]); // wrong on a gold beat: just a Miss
+    const out: Judgement[] = [];
+    j.close(4, out);
+    expect(out.map((x) => [x.info.rating, x.points, x.gold])).toEqual([
+      ['perfect', 200, true],
+      ['perfect', 100, false],
+      ['miss', 0, false],
+    ]);
+    expect(j.scores[0].score).toBe(300);
   });
 
   it('judges at its level', () => {

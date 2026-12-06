@@ -13,6 +13,11 @@
  * `dropped` in reconcile) is sent again by the app itself, the same way "Send
  * again" does, a few times at most (autoResendAt), and only while the page is visible.
  *
+ * A song added "Only on this device" (PendingAdd.unlisted) is never listed in songs.json: the job
+ * answers in songs-status.json under unlistedKey(token) ('added', with the video it found and no
+ * names), and the song then joins this browser's own list (the platform's localAddedSongs; on
+ * the web, src/platform/web.ts keeps it in the store). Its failures come under the same key.
+ *
  * Emits 'change' (re-render) and 'appeared' (CustomEvent<AddedSong>).
  */
 
@@ -22,6 +27,7 @@ import {
   songKey,
   songsStatusUrl,
   songsUrl,
+  unlistedKey,
   type AddedSong,
   type SongRequestStatus,
 } from '../beat/cloud';
@@ -81,6 +87,8 @@ export interface CloudFacts {
   floors?: Readonly<Record<string, number>>;
   /** When `runs` was fetched (epoch ms); a list from before a send can't show that send's run. */
   runsAt?: number;
+  /** Unlisted requests (by unlistedKey) the repository's songs-status.json already answers with 'added'. */
+  repoAdded?: ReadonlySet<string>;
   /**
    * Present when this page can send dropped songs again by itself; `stopped`: songs it won't this
    * session (an automatic send got an answer the person must act on), with that answer.
@@ -149,6 +157,28 @@ const SKEW_MS = 2 * 60_000;
 /** A run that finished well this long ago without the song in the repository didn't add it (raw files are cached up to 5 min). */
 const FINISHED_WITHOUT_MS = 6 * 60_000;
 
+/** The songs-status.json key a pending request is answered under. */
+export function statusKeyOf(p: Pick<PendingAdd, 'key' | 'unlisted'>): string {
+  return p.unlisted ? unlistedKey(p.unlisted) : p.key;
+}
+
+/**
+ * An unlisted request's answer as this browser's own song: the names it asked for, the video
+ * the job found. Null unless the answer is 'added' with a video.
+ */
+export function unlistedSong(p: PendingAdd, st: SongRequestStatus | undefined): AddedSong | null {
+  if (!p.unlisted || st?.state !== 'added' || !st.videoId) return null;
+  return {
+    videoId: st.videoId,
+    title: p.title,
+    artist: p.artist,
+    addedAt: st.lastTried || new Date(p.sentAt).toISOString(),
+    durationSec: st.durationSec ?? p.durationSec,
+    ...(st.hasMap === false ? { hasMap: false } : {}),
+    ...(st.note ? { note: st.note } : {}),
+  };
+}
+
 /** The song a pending request became, in a songs.json list (by key, or by the video its map-pending note names). */
 export function findAdded(list: readonly AddedSong[], p: PendingAdd, st: SongRequestStatus | undefined): AddedSong | undefined {
   return (
@@ -168,19 +198,26 @@ export function reconcile(
   status: Readonly<Record<string, SongRequestStatus>>,
   now: number,
   facts?: CloudFacts,
-): { appeared: { pending: PendingAdd; song: AddedSong }[]; views: PendingView[] } {
-  const appeared: { pending: PendingAdd; song: AddedSong }[] = [];
+): { appeared: { pending: PendingAdd; song: AddedSong; local?: true }[]; views: PendingView[] } {
+  const appeared: { pending: PendingAdd; song: AddedSong; local?: true }[] = [];
   const views: PendingView[] = [];
   for (const p of pending) {
-    const st = status[p.key];
+    const st = status[statusKeyOf(p)];
     // Listed under slightly different names than requested: the 'map-pending' note says which video.
-    const song = findAdded(published, p, st);
+    // (An unlisted request may find its song listed by someone else: then it is that cloud song.)
+    const song = findAdded(published, p, p.unlisted ? undefined : st);
     if (song) {
       appeared.push({ pending: p, song });
       continue;
     }
+    // Only on this device: the job's answer under the request's token (any send of this token).
+    const mine = unlistedSong(p, st);
+    if (mine) {
+      appeared.push({ pending: p, song: mine, local: true });
+      continue;
+    }
     const fresh = st && Date.parse(st.lastTried) >= p.sentAt - SKEW_MS;
-    const inRepo = facts?.repoSongs ? !!findAdded(facts.repoSongs, p, st) : false;
+    const inRepo = p.unlisted ? !!facts?.repoAdded?.has(statusKeyOf(p)) : facts?.repoSongs ? !!findAdded(facts.repoSongs, p, st) : false;
     const inRepoSince = inRepo ? (facts!.inRepoSince[p.key] ?? now) : null;
     const run = facts ? matchRun(facts.runs, p.sentAt, inRepo) : null;
     const progress = facts
@@ -193,7 +230,7 @@ export function reconcile(
      * runs list from after this send (matchRun then saw every run since: none of them is still going,
      * including any later request from this browser, which carries the song along).
      */
-    const drop = (reason: DropReason, droppedAt: number, manual: PendingView): PendingView => {
+    const drop = (reason: DropReason, droppedAt: number, manual: PendingView, why: string = DROP_TEXT[reason]): PendingView => {
       const out: PendingView = { ...manual, dropped: reason };
       if (!facts?.auto) return out;
       const auto = facts.auto;
@@ -203,7 +240,7 @@ export function reconcile(
       const settled = facts.runsAt === undefined || facts.runsAt >= p.sentAt + RUNS_SETTLE_MS;
       const at = facts.repoSongs && settled ? autoResendAt(p, droppedAt) : null;
       if (at === null) return out;
-      return { ...p, state: 'retrying', message: `${DROP_TEXT[reason]} ${AUTO_TEXT}`, dropped: reason, autoAt: at };
+      return { ...p, state: 'retrying', message: `${why} ${AUTO_TEXT}`, dropped: reason, autoAt: at };
     };
     const ended = run ? Date.parse(run.updatedAt) || now : now;
     // An answer about a video counts only for that choice: a link pasted (or "Use it anyway" sent)
@@ -235,6 +272,10 @@ export function reconcile(
             : 'Its beat map is ready, but the site hasn’t updated for a while. Options → Songs says what to do.',
         ...withProgress,
       });
+    } else if (fresh && p.unlisted && (st.state === 'blocked' || st.state === 'error')) {
+      // The job can't retry an unlisted request by itself (its answer names no song): this browser sends it again.
+      const why = st.state === 'blocked' ? 'YouTube is blocking the cloud job for now.' : 'Something went wrong in the cloud job.';
+      views.push(drop('failed', Date.parse(st.lastTried) || now, { ...p, state: 'slow', message: `${why} Send it again later to retry.` }, why));
     } else if (fresh && st.state === 'blocked') {
       views.push({ ...p, state: 'retrying', message: 'YouTube is blocking the cloud job for now. It tries again by itself within a few hours.' });
     } else if (fresh && st.state === 'error') {
@@ -430,6 +471,16 @@ export class AddedSongs extends EventTarget {
     return this.local.find((s) => s.previewUrl && (s.videoId === videoId || songKey(s.artist, s.title) === key))?.previewUrl;
   }
 
+  /** Whether this video is in the published songs.json (so it can be deleted for everyone), not only on this device. */
+  isShared(videoId: string): boolean {
+    return this.cloud.some((s) => s.videoId === videoId);
+  }
+
+  /** Whether this video is one of this device's own songs (TV: from the phone; web: "Only on this device"). */
+  isLocal(videoId: string): boolean {
+    return this.local.some((s) => s.videoId === videoId);
+  }
+
   /** Whether this song is already published or on its way (by request key). */
   stateOf(key: string): 'added' | 'pending' | null {
     if (this.published.some((s) => songKey(s.artist, s.title) === key && !this.hidden.has(s.videoId))) return 'added';
@@ -556,10 +607,10 @@ export class AddedSongs extends EventTarget {
    */
   setCloudFacts(f: { runs: RunSummary[] | null; runsAt?: number; repoSongs: AddedSong[] | null; repoRequests: Record<string, SongRequestStatus> | null }): void {
     const now = Date.now();
-    if (f.repoSongs) {
-      for (const p of store.pendingAdds()) {
-        if (!(p.key in this.seenInRepo) && findAdded(f.repoSongs, p, (f.repoRequests ?? this.status)[p.key])) this.seenInRepo[p.key] = now;
-      }
+    for (const p of store.pendingAdds()) {
+      if (p.key in this.seenInRepo) continue;
+      const seen = p.unlisted ? f.repoRequests?.[statusKeyOf(p)]?.state === 'added' : !!f.repoSongs && !!findAdded(f.repoSongs, p, (f.repoRequests ?? this.status)[p.key]);
+      if (seen) this.seenInRepo[p.key] = now;
     }
     this.facts = f;
     this.recompute(now);
@@ -573,19 +624,27 @@ export class AddedSongs extends EventTarget {
 
   private recompute(now: number): void {
     const pending = store.pendingAdds();
-    // The repository's songs-status.json is newer than the site's when the site is behind.
-    const status = this.facts?.repoRequests ? { ...this.status, ...this.facts.repoRequests } : this.status;
+    // The repository's songs-status.json is newer than the site's when the site is behind. An unlisted
+    // song's 'added' answer counts only once the site has it (its beat map is served from the site).
+    const repo = this.facts?.repoRequests ?? {};
+    const repoAdded = new Set(Object.keys(repo).filter((k) => repo[k].state === 'added'));
+    const status = this.facts?.repoRequests ? { ...this.status, ...Object.fromEntries(Object.entries(repo).filter(([k]) => !repoAdded.has(k))) } : this.status;
     const facts: CloudFacts | undefined = this.facts && {
       runs: this.facts.runs,
       repoSongs: this.facts.repoSongs,
+      repoAdded,
       inRepoSince: this.seenInRepo,
       floors: this.floors,
       ...(this.facts.runsAt !== undefined ? { runsAt: this.facts.runsAt } : {}),
       ...(this.autoSend ? { auto: { stopped: this.autoStopped } } : {}),
     };
     const { appeared, views } = reconcile(pending, this.published, status, now, facts);
-    if (appeared.length) {
-      const gone = new Set(appeared.map((a) => a.pending.key));
+    // Songs added only on this device join its own list (the platform keeps it; on the web, the store).
+    let kept = appeared;
+    const mine = appeared.filter((a) => a.local).map((a) => a.song);
+    if (mine.length && !this.keepLocal(mine)) kept = appeared.filter((a) => !a.local); // stays pending; tried again next look
+    if (kept.length) {
+      const gone = new Set(kept.map((a) => a.pending.key));
       store.setPendingAdds(pending.filter((p) => !gone.has(p.key)));
     }
     const keys = new Set(views.map((v) => v.key));
@@ -598,8 +657,28 @@ export class AddedSongs extends EventTarget {
       this.ticker = null;
     }
     this.emit();
-    for (const a of appeared) this.dispatchEvent(new CustomEvent('appeared', { detail: a.song }));
+    for (const a of kept) this.dispatchEvent(new CustomEvent('appeared', { detail: a.song }));
     this.scheduleAuto();
+  }
+
+  /**
+   * Keep songs added only on this device: through the platform (web: the store), or, without one
+   * (tests), in the store directly. False when they couldn't be kept.
+   */
+  private keepLocal(songs: AddedSong[]): boolean {
+    try {
+      if (this.platform?.addLocalAddedSongs) {
+        this.platform.addLocalAddedSongs(songs);
+        return true;
+      }
+      if (this.platform?.localAddedSongs) return false; // a device list that can't take them (TV): never happens there
+      const ids = new Set(songs.map((s) => s.videoId));
+      store.setAddedHere([...store.addedHere().filter((s) => !ids.has(s.videoId)), ...songs]);
+      this.setLocal(store.addedHere());
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** How dropped songs are sent again (githubConnect.ts); without one they wait for "Send again". */

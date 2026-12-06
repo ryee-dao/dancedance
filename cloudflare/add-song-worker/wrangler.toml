@@ -14,7 +14,21 @@ ALLOWED_ORIGINS = "https://ryandao.dev,https://ryee-dao.github.io,http://localho
 DAILY_LIMIT = "30"
 # Soft cap on shared beat maps (POST /map) per 24 hours (counts "Contributed beat map" runs).
 MAP_DAILY_LIMIT = "60"
+# Soft cap on songs deleted for everyone (POST /remove) per 24 hours (counts "Remove song" runs).
+REMOVE_DAILY_LIMIT = "10"
+# Songs each person (by network address) may add without ADD_PASSPHRASE; 0 = always ask for it.
+# Only used when ADD_PASSPHRASE is set, and only with the FREE_ADDS_KV namespace below
+# (without it the passphrase is needed for every add).
+FREE_ADDS = "3"
+
+# Keeps the free-add counts (a salted hash of each network address, never the address).
+# One-time: `npx wrangler kv namespace create FREE_ADDS_KV`, paste the id it prints below,
+# remove the leading "# " from the three lines, and deploy.
+# [[kv_namespaces]]
+# binding = "FREE_ADDS_KV"
+# id = "<the id from wrangler kv namespace create>"
 
 # Secrets (not in this file):
-#   npx wrangler secret put GITHUB_TOKEN     fine-grained token: this repository only, Actions: Read and write
-#   npx wrangler secret put ADD_PASSPHRASE   optional; the app asks for it once per browser
+#   npx wrangler secret put GITHUB_TOKEN       fine-grained token: this repository only, Actions: Read and write
+#   npx wrangler secret put ADD_PASSPHRASE     optional; needed beyond the free adds (and to share beat maps)
+#   npx wrangler secret put DELETE_PASSPHRASE  optional; without it nobody can delete songs for everyone

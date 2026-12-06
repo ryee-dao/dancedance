@@ -11,7 +11,7 @@ import { cleanGenreList, parseSongsList, type AddedSong } from '../../src/beat/c
 import { DEFAULT_SOURCES, type GenreLookup, type SongQuery, type SourceOutcome } from '../../src/genre';
 import { catalogSongs, dueSongs, parseGenresFile, putRecord, renderGenresFile, type GenreRecord } from './genres';
 import { renderIndex } from './output';
-import { runBeatmaps, type Deps, type Paths, type RunOptions } from './pipeline';
+import { applyGenreLists, runBeatmaps, songGenreMeta, type Deps, type Paths, type RunOptions } from './pipeline';
 import { renderSongs } from './songs';
 
 const NOW = new Date('2026-11-14T12:00:00Z');
@@ -103,6 +103,58 @@ describe('index.json with and without genres', () => {
     const parsed = parseIndexSongs(text);
     expect(parsed.aaaaaaaaaaa).toEqual({ bpm: 120, duration: 200, genres: ['cumbia', 'Latin pop'], genreLevels: ['album', 'song'], artistGenres: ['cumbia'] });
     expect(parsed.bbbbbbbbbbb).toEqual({ bpm: 90, duration: 180, artistGenres: ['techno'] });
+  });
+});
+
+describe('primaryArtist (the home screen\'s artist headings)', () => {
+  const credited = (name: string): SourceOutcome => ({ status: 'found', at: AT, genres: ['pop'], ref: `artist/0ab49580-c84f-44d4-875f-d83760ea2cfe (${name}; credited on the song)` });
+  const rec = (artist: string, title: string, videoId: string, mbName?: string): GenreRecord => ({
+    artist,
+    title,
+    videoIds: [videoId],
+    ...lookup(['pop']),
+    sources: { ...lookup(['pop']).sources, ...(mbName ? { 'musicbrainz-artist': credited(mbName) } : {}) },
+  });
+
+  it('comes from the stored lookup (no request), goes into songs.json and index.json, and the page reads it back', () => {
+    const rose = song({ videoId: 'rosevideo01', artist: 'ROSÉ & Bruno Mars', title: 'APT.' });
+    const records: Record<string, GenreRecord> = {
+      'rose bruno mars - apt': rec('ROSÉ & Bruno Mars', 'APT.', 'rosevideo01', 'ROSÉ'),
+      'earth wind fire - september': rec('Earth, Wind & Fire', 'September', 'septembr001', 'Earth, Wind & Fire'),
+      'nav gunna - champion': rec('NAV & Gunna', 'Champion', 'champion001'),
+    };
+    const songs = [rose];
+    applyGenreLists(songs, records);
+    expect(songs[0].primaryArtist).toBe('ROSÉ');
+    const text = renderSongs(undefined, songs, AT);
+    expect(Object.keys(JSON.parse(text).songs[0]).at(-1)).toBe('primaryArtist'); // after the genre fields
+    expect(parseSongsList(text)[0].primaryArtist).toBe('ROSÉ');
+
+    const starter = [
+      { videoId: 'septembr001', artist: 'Earth, Wind & Fire', title: 'September' },
+      { videoId: 'champion001', artist: 'NAV & Gunna', title: 'Champion' },
+    ] as never;
+    const prevIndex = JSON.stringify({ songs: { oldsong0001: { bpm: 100, duration: 1, primaryArtist: 'Queen' } } });
+    const meta = songGenreMeta(songs, starter, records, prevIndex);
+    expect(meta.get('septembr001')?.primaryArtist).toBe('Earth, Wind & Fire');
+    expect(meta.get('rosevideo01')?.primaryArtist).toBe('ROSÉ');
+    // Not confirmed by the lookup: nothing written (the app falls back to the text rule).
+    expect(meta.get('champion001')?.primaryArtist).toBeUndefined();
+    // Kept from the previous index.
+    expect(meta.get('oldsong0001')?.primaryArtist).toBe('Queen');
+
+    const maps = new Map(['septembr001', 'rosevideo01', 'champion001'].map((id) => [id, { analyzerVersion: 'v', bpm: 120, duration: 200 }]));
+    const parsed = parseIndexSongs(renderIndex(undefined, 'v', maps, AT, undefined, undefined, meta));
+    expect(parsed.septembr001.primaryArtist).toBe('Earth, Wind & Fire');
+    expect(parsed.rosevideo01.primaryArtist).toBe('ROSÉ');
+    expect(parsed.champion001.primaryArtist).toBeUndefined();
+  });
+
+  it('a new layer\'s primary artist does not drop the genre lists of an earlier one, nor the other way round', () => {
+    const prevIndex = JSON.stringify({ songs: { septembr001: { bpm: 1, duration: 1, genres: ['funk'], genreLevels: ['song'], artistGenres: ['funk'] } } });
+    const records = { 'earth wind fire - september': { ...rec('Earth, Wind & Fire', 'September', 'septembr001', 'Earth, Wind & Fire'), genres: [], artistGenres: undefined } };
+    const meta = songGenreMeta([], [{ videoId: 'septembr001', artist: 'Earth, Wind & Fire', title: 'September' }] as never, records, prevIndex);
+    expect(meta.get('septembr001')).toEqual({ genreLevels: ['song'], artistGenres: ['funk'], primaryArtist: 'Earth, Wind & Fire' });
   });
 });
 

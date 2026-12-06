@@ -579,8 +579,10 @@ describe('songs.json and add planning', () => {
     expect(p.todo.map((t) => `${t.key}:${t.why}`)).toEqual(['abba - waterloo:again', 'new - song:new', 'a - b:retry']);
     expect(p.todo[2].req.durationSec).toBe(100);
     expect(p.skipped.map((s) => `${s.key}:${s.why}`)).toEqual(['dua lipa - levitating:already added']);
-    expect(requestRetryDue({ state: 'blocked', artist: '', title: '', attempts: 3, lastTried: '2026-11-10T09:00:00Z' }, NOW)).toBe(false); // 4 h backoff
-    expect(requestRetryDue({ state: 'blocked', artist: '', title: '', attempts: 3, lastTried: '2026-11-10T07:00:00Z' }, NOW)).toBe(true);
+    expect(requestRetryDue({ state: 'blocked', artist: 'a', title: 't', attempts: 3, lastTried: '2026-11-10T09:00:00Z' }, NOW)).toBe(false); // 4 h backoff
+    expect(requestRetryDue({ state: 'blocked', artist: 'a', title: 't', attempts: 3, lastTried: '2026-11-10T07:00:00Z' }, NOW)).toBe(true);
+    // An unlisted request's entry names no song: the job can't search for it again by itself.
+    expect(requestRetryDue({ state: 'blocked', artist: '', title: '', attempts: 3, lastTried: '2026-11-10T07:00:00Z' }, NOW)).toBe(false);
   });
 
   it('CLI and workflow arguments', () => {

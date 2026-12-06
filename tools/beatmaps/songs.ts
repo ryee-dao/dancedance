@@ -2,7 +2,7 @@
  * songs.json (songs added by search) and songs-status.json (requests that
  * could not be completed yet): deterministic rendering and planning. Pure.
  *
- *   songs.json         { updatedAt, songs: [{ videoId, title, artist, addedAt, durationSec, hasMap, note?, genre?, genres?, genreLevels?, artistGenres?, previewUrl? | previewTried? }] }
+ *   songs.json         { updatedAt, songs: [{ videoId, title, artist, addedAt, durationSec, hasMap, note?, genre?, genres?, genreLevels?, artistGenres?, primaryArtist?, previewUrl? | previewTried? }] }
  *                      oldest first; a song is listed as soon as its video is picked,
  *                      `hasMap` says whether beatmaps/<videoId>.json exists yet.
  *   songs-status.json  { updatedAt, requests: { [songKey]: { state, artist, title, durationSec?, videoId?, force?, message?, attempts, lastTried } } }
@@ -16,12 +16,28 @@
  *                      like the song; the app offers "Use it anyway" (sent again with force).
  *                      A request with a chosen video keeps `videoId` / `force` in its
  *                      'blocked' / 'error' entry, so the automatic retry uses that video.
+ *                      Unlisted requests ("Only on this device") are keyed by unlistedKey(token)
+ *                      and have empty artist / title in every state; a found song is answered
+ *                      with 'added' (videoId, hasMap, note?) instead of a songs.json entry.
+ *                      'removed': a song deleted for everyone (tombstone, see REMOVED_KEEP_MS).
  */
-import { parseSongsList, parseSongsStatus, songKey, type AddedSong, type SongRequestStatus } from '../../src/beat/cloud';
+import { parseSongsList, parseSongsStatus, songKey, UNLISTED_KEEP_DAYS, UNLISTED_TOKEN_RE, unlistedKey, type AddedSong, type SongRequestStatus } from '../../src/beat/cloud';
 import { renderStable, toJsonText } from './output';
 import { MAX_ADDS } from './pick';
 
-export { parseSongsList, parseSongsStatus, songKey };
+export { parseSongsList, parseSongsStatus, songKey, unlistedKey, UNLISTED_TOKEN_RE };
+
+/** How long an unlisted request's 'added' answer is kept. */
+export const UNLISTED_KEEP_MS = UNLISTED_KEEP_DAYS * 24 * 3600_000;
+/**
+ * How long a deleted song's tombstone ('removed') is kept. Long enough for anything still in
+ * flight (a run that started before the delete, a browser re-sending the song in its queue)
+ * to be turned away; an explicit new add of the song lifts it at once.
+ */
+export const REMOVED_KEEP_MS = 90 * 24 * 3600_000;
+
+/** Whether a songs-status.json key belongs to an unlisted request. */
+export const isUnlistedKey = (key: string): boolean => key.startsWith('~');
 export type { AddedSong, SongRequestStatus };
 
 /** Another upload of a song that YouTube withheld from the cloud job. */
@@ -93,6 +109,17 @@ export interface AddRequest {
   videoId?: string;
   /** With `videoId`: add it even if it doesn't look like the song ("Use it anyway"). */
   force?: boolean;
+  /**
+   * "Only on this device": the request's token (UNLISTED_TOKEN_RE). The song is found and its
+   * map made as usual, but it is never listed in songs.json (nor genres.json or preview lookups);
+   * the answer goes to songs-status.json under unlistedKey(token), without artist or title.
+   */
+  unlisted?: string;
+}
+
+/** The songs-status.json key a request is answered under. */
+export function requestKey(r: Pick<AddRequest, 'artist' | 'title' | 'unlisted'>): string {
+  return r.unlisted ? unlistedKey(r.unlisted) : songKey(r.artist, r.title);
 }
 
 export interface AddPlanItem {
@@ -104,14 +131,14 @@ export interface AddPlanItem {
 export interface AddSkip {
   key: string;
   req: AddRequest;
-  why: 'already added' | 'not found before' | 'waiting to retry' | 'waiting for the person';
+  why: 'already added' | 'not found before' | 'waiting to retry' | 'waiting for the person' | 'removed for everyone';
 }
 
 /**
  * The one field order written to songs.json, whatever order the input has:
  * videoId, title, artist, addedAt, durationSec, hasMap (always written; a
  * missing value reads as true), then note?, genre?, genres?, genreLevels?,
- * artistGenres? and previewUrl? (or, without one, previewTried?) only when set.
+ * artistGenres?, primaryArtist? and previewUrl? (or, without one, previewTried?) only when set.
  */
 function normSong(s: AddedSong): AddedSong {
   return {
@@ -126,6 +153,7 @@ function normSong(s: AddedSong): AddedSong {
     ...(s.genres?.length ? { genres: [...s.genres] } : {}),
     ...(s.genres?.length && s.genreLevels?.length === s.genres.length ? { genreLevels: [...s.genreLevels] } : {}),
     ...(s.artistGenres?.length ? { artistGenres: [...s.artistGenres] } : {}),
+    ...(s.primaryArtist ? { primaryArtist: s.primaryArtist } : {}),
     ...(s.previewUrl ? { previewUrl: s.previewUrl } : s.previewTried ? { previewTried: s.previewTried } : {}),
   };
 }
@@ -154,6 +182,7 @@ function normRequest(r: RequestStatus): RequestStatus {
     attempts: r.attempts,
     lastTried: r.lastTried,
     ...(r.state === 'map-pending' && r.refused?.length ? { refused: r.refused.map((x) => ({ videoId: x.videoId, lastTried: x.lastTried })) } : {}),
+    ...(r.state === 'added' ? { hasMap: r.hasMap !== false, ...(r.note ? { note: r.note } : {}) } : {}),
   };
 }
 
@@ -167,7 +196,10 @@ const HOUR = 3600_000;
 
 /** Backoff for automatic retries of blocked/error requests: 1 h, 2 h, 4 h ... capped at 24 h. */
 export function requestRetryDue(s: SongRequestStatus, now: Date): boolean {
-  if (s.state === 'not-found' || s.state === 'map-pending' || s.state === 'video-mismatch') return false;
+  if (s.state !== 'blocked' && s.state !== 'error') return false;
+  // An unlisted request's entry names no song, so the job can't search for it again by itself
+  // (the browser that sent it sends it again instead).
+  if (!s.artist || !s.title) return false;
   const last = Date.parse(s.lastTried);
   if (!Number.isFinite(last)) return true;
   const delay = Math.min(24 * HOUR, HOUR * 2 ** Math.max(0, s.attempts - 1));
@@ -186,11 +218,13 @@ export function planAdds(
   /** Local sync: retry blocked/error requests now, ignoring their backoff. */
   retryBlocked = false,
 ): { todo: AddPlanItem[]; skipped: AddSkip[] } {
-  const due = (st: SongRequestStatus) => (retryBlocked && (st.state === 'blocked' || st.state === 'error')) || requestRetryDue(st, now);
+  const due = (st: SongRequestStatus) => (retryBlocked && (st.state === 'blocked' || st.state === 'error') && !!st.artist && !!st.title) || requestRetryDue(st, now);
   const added = new Set(songs.map((s) => songKey(s.artist, s.title)));
   const byKey = new Map<string, AddRequest>();
   for (const r of requests) {
-    const key = songKey(r.artist, r.title);
+    // An unlisted request with a malformed token is never added (it must not become a listed one).
+    if (r.unlisted !== undefined && !UNLISTED_TOKEN_RE.test(r.unlisted)) continue;
+    const key = requestKey(r);
     const prev = byKey.get(key);
     if (!prev) byKey.set(key, { ...r });
     else {
@@ -219,8 +253,12 @@ export function planAdds(
   for (const [key, req] of byKey) {
     const st = status[key];
     if (req.videoId === undefined) delete req.force;
-    if (added.has(key)) skipped.push({ key, req, why: 'already added' });
-    else if (!st) todo.push({ key, req, why: 'new' });
+    const tomb = status[songKey(req.artist, req.title)];
+    if (added.has(songKey(req.artist, req.title))) skipped.push({ key, req, why: 'already added' });
+    else if (st?.state === 'added') skipped.push({ key, req, why: 'already added' });
+    // A song deleted for everyone comes back only when someone asks for it on purpose (not a queue re-send).
+    else if (!req.unlisted && !req.explicit && tomb?.state === 'removed') skipped.push({ key, req, why: 'removed for everyone' });
+    else if (!st || st.state === 'removed') todo.push({ key, req, why: 'new' });
     else if (req.explicit) todo.push({ key, req: { ...req, durationSec: req.durationSec ?? st.durationSec }, why: 'again' });
     else if (st.state === 'not-found' || st.state === 'video-mismatch') {
       // A queued request (re-sent by the app) asking for what this answer didn't cover: a video

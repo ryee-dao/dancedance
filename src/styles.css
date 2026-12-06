@@ -182,21 +182,153 @@ body {
   gap: 0.9rem;
 }
 
-.shelf {
-  margin-top: 1.6rem;
+/* "Sort by" row under the header: one track holding a tab per order (a segmented control), the chosen one filled. The focus ring is drawn inside the tab, so it never reaches its neighbours. */
+.home-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
 }
+.home-sort-label {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.sort-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 2px solid var(--line);
+  border-radius: 1.6rem;
+  background: var(--surface);
+}
+.sort-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.sort-btn.sort-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.sort-btn:focus,
+.sort-btn.sort-on:focus {
+  transform: none;
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+.sort-btn:not(.sort-on):focus {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sort-btn.sort-on:focus {
+  background: var(--accent);
+}
+
+/* The sort tabs and the song search share one line under the header (the search wraps under the tabs when the
+   line is too narrow). Both are bordered tracks of the same height; their focus rings are drawn inside, so nothing
+   around them is overlapped. */
+.home-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.6rem;
+}
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 1 24rem;
+  min-width: min(100%, 17rem);
+  padding: 0.25rem 0.25rem 0.25rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: 1.6rem;
+  background: var(--surface);
+  color: var(--muted);
+}
+.home-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+  color: var(--text);
+}
+.home-search-icon svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.home-search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.3rem;
+  padding: 0 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.home-search-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+.home-search-input::-webkit-search-cancel-button,
+.home-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+.home-search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0 0 0.12rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.home-search-clear:focus {
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+/* "3 songs match …" over the results, and the no-match state. */
+.search-summary {
+  margin: 1.6rem 0 -1rem;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.search-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin: 1.2rem 0 0;
+}
+
+.shelf {
+  margin-top: 2.6rem;
+}
+/* A shelf's heading: large, with a bar in the accent colour before it, so shelves read apart from the tiles between them. */
 .shelf-title {
   display: flex;
   align-items: baseline;
   gap: 0.8rem;
-  margin: 0 0 0.9rem;
-  font-size: 1.7rem;
+  margin: 0 0 1.1rem;
+  padding-left: 0.85rem;
+  border-left: 0.4rem solid var(--accent);
+  font-size: 2rem;
   font-weight: 850;
-}
-.shelf-count {
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 600;
+  line-height: 1.15;
 }
 .shelf-note {
   color: var(--accent-2);
@@ -220,18 +352,33 @@ body {
 }
 
 .group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2.4rem;
 }
+/* A group's heading inside a shelf (a letter, an artist, a genre, a tempo range): a label with a rule running to the right edge, parting it from the tiles above. */
 .group-title {
   display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 0.9rem;
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+.group-title::before {
+  content: '';
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+.group-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--line);
 }
 
 .grid {
@@ -1724,6 +1871,43 @@ body.dragging::after {
   color: var(--focus);
   font-variant-numeric: tabular-nums;
 }
+/* The multiplier's number pops on a step up (cameraScoring.ts STEP_FX); the glow behind it is in the player's colour (solo: the accent). */
+.cam-mult {
+  position: relative;
+  display: inline-block;
+}
+.cam-mult > span {
+  position: relative;
+}
+.cam-mult-glow {
+  position: absolute;
+  inset: -40% -35%;
+  border-radius: 50%;
+  background: var(--focus);
+  filter: blur(10px);
+  opacity: 0;
+}
+/* x5, on fire: brighter, with a gentle glow, until the combo is lost. */
+.cam-prow.on-fire .cam-mult {
+  color: #fff3c4;
+}
+.cam-prow.on-fire .cam-mult-glow {
+  animation: cam-on-fire 0.9s ease-in-out infinite alternate;
+}
+@keyframes cam-on-fire {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+/* Past the level's normal top, only in a gold section (core/camera/rules.ts): the number in gold, on fire or not. Settles back with the section. */
+.cam-prow.mult-gold .cam-mult,
+.cam-prow.mult-gold.on-fire .cam-mult {
+  color: #ffc93c;
+  text-shadow: 0 0 0.3em rgba(255, 201, 60, 0.55);
+}
 .cam-layer.two .cam-mult {
   font-size: min(2rem, 4.4vh);
 }
@@ -1772,6 +1956,187 @@ body.dragging::after {
     transform: translate(-50%, calc(-100% - 2rem)) scale(1);
   }
 }
+/* A gold beat hit ("GOLD Perfect +400"): gold, glowing, and it stays up a little longer. */
+.cam-pop.gold.go {
+  text-shadow:
+    0 0 18px rgba(255, 201, 60, 0.75),
+    0 2px 10px rgba(0, 0, 0, 0.7);
+  animation: cam-pop-gold 1.1s ease-out forwards;
+}
+@keyframes cam-pop-gold {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.45);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 2.5rem)) scale(1.05);
+  }
+}
+/* A gold beat coming: the score card turns gold and says so above its edge. */
+.cam-gold-cue {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: #ffc93c;
+  color: #1a1408;
+  font-size: min(1.1rem, 2.6vh);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cam-layer.gold-soon .cam-gold-cue {
+  opacity: 1;
+  animation: cam-gold-cue 0.6s ease-in-out infinite alternate;
+}
+@keyframes cam-gold-cue {
+  to {
+    box-shadow: 0 0 16px rgba(255, 201, 60, 0.85);
+  }
+}
+.cam-score {
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.cam-layer.gold-soon .cam-score {
+  border-color: #ffc93c;
+}
+/* A gold beat hit: the score card flashes gold. */
+.cam-score.gold-hit {
+  animation: cam-gold-hit 0.8s ease-out;
+}
+@keyframes cam-gold-hit {
+  from {
+    box-shadow:
+      0 0 0 4px #ffc93c,
+      0 0 40px rgba(255, 201, 60, 0.9);
+  }
+  to {
+    box-shadow:
+      0 0 0 0 rgba(255, 201, 60, 0),
+      0 0 0 rgba(255, 201, 60, 0);
+  }
+}
+/* The song drops: a quick glow over the stage (the boom lands with it). */
+.play .cam-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 220, 140, 0.55), rgba(255, 120, 200, 0.18) 45%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+.play.cam-drop .cam-layer::before {
+  animation: cam-drop 0.7s ease-out;
+}
+@keyframes cam-drop {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/*
+ * A gold section (core/camera/gold.ts): the song's climax, a mode the
+ * screen is in for as long as it lasts. The borders of the play screen's
+ * boxes turn gold (the You tile and score card here; the move cards and the
+ * ring under the dancer are drawn gold by the stage), a soft gold frame
+ * glows round the stage, and the score card's badge says GOLD with a bar
+ * draining as the section runs out. Everything fades back at its end.
+ * The beat's throb, the shake and sparks on a boom and the sweep of light
+ * as it opens are played from cameraScoring.ts (Web Animations: transform
+ * and opacity only), never under reduced motion.
+ */
+.cam-gold-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 0.4rem;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 201, 60, 0.85),
+    inset 0 0 70px rgba(255, 190, 60, 0.32);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.cam-layer.gold .cam-gold-frame {
+  opacity: 1;
+  transition-duration: 0.25s;
+}
+.cam-layer.gold .cam-you.playing {
+  outline-color: #ffc93c;
+}
+.cam-layer.gold .cam-score {
+  border-color: #ffc93c;
+  box-shadow: 0 0 22px rgba(255, 201, 60, 0.45);
+}
+.cam-layer.gold .cam-you-label {
+  color: #ffc93c;
+}
+/* The badge: GOLD while in the section, a bar under the word draining to its end. */
+.cam-gold-cue i {
+  display: block;
+  height: 3px;
+  margin-top: 1px;
+  border-radius: 2px;
+  background: #1a1408;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.cam-layer.gold .cam-gold-cue {
+  opacity: 1;
+}
+.cam-layer.gold .cam-gold-cue i {
+  transform: scaleX(var(--gold-left, 1));
+}
+/* The light sweeping across the stage as a section opens. */
+.cam-gold-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 214, 110, 0.28) 45%, rgba(255, 240, 190, 0.38) 50%, rgba(255, 214, 110, 0.28) 55%, transparent);
+  opacity: 0;
+  transform: translateX(-110%);
+}
+/* Sparks thrown out of the score card on a boom. */
+.cam-sparks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+.cam-sparks i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd66e;
+  box-shadow: 0 0 8px rgba(255, 201, 60, 0.9);
+  opacity: 0;
+}
+/* Rating pops inside a gold section: gold, without the big gold flourish (that is the section's first hit). */
+.cam-pop.in-gold {
+  text-shadow:
+    0 0 12px rgba(255, 201, 60, 0.55),
+    0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
 /* The get-ready card and its 3-2-1 sit over the dancer (left / top / width set from the layout), the You tile stays clear. */
 .overlay[data-kind='camera'] {
   display: block;
@@ -1915,6 +2280,11 @@ body.dragging::after {
 .cam-result-counts [data-rating='good'] {
   color: var(--focus);
 }
+.cam-result-gold {
+  margin: 0.15rem 0 0;
+  color: #ffc93c;
+  font-weight: 800;
+}
 .cam-result-counts [data-rating='ok'] {
   color: var(--warn);
 }
@@ -1935,6 +2305,17 @@ body.dragging::after {
     animation: none !important;
     opacity: 1;
   }
+  /* No pulsing badge or flashing stage: the badge just shows. */
+  .cam-layer.gold-soon .cam-gold-cue,
+  .play.cam-drop .cam-layer::before {
+    animation: none !important;
+  }
+  /* A gold section: the gold colours alone (no sweep, no sparks; cameraScoring.ts plays no shake or throb either). */
+  .cam-gold-sweep,
+  .cam-sparks,
+  .cam-mult-glow {
+    display: none;
+  }
 }
 
 @media (max-width: 700px) {
@@ -1950,6 +2331,9 @@ body.dragging::after {
   }
   .brand-name {
     font-size: 1.6rem;
+  }
+  .home-search {
+    flex: 1 1 100%;
   }
 }
 
@@ -2108,4 +2492,42 @@ body.dragging::after {
 }
 .pending-eta {
   color: var(--muted);
+}
+
+/* --- Add a song: "Only on this device", free adds; "Delete for everyone" ---------- */
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+.check-input {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  accent-color: var(--accent-2);
+}
+.check-input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.check-label {
+  font-weight: 700;
+  cursor: pointer;
+}
+.check-hint {
+  margin: 0.3rem 0 0.6rem 2.1rem;
+}
+.free-adds {
+  margin: 0 0 0.6rem;
+}
+.picker-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.delete-warn {
+  color: var(--warn);
+  font-weight: 600;
 }

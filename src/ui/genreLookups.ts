@@ -66,8 +66,12 @@ function playScreenOpen(): boolean {
   return typeof document !== 'undefined' && !!document.querySelector('#app > .screen.play');
 }
 
-/** Songs added on this device (the TV): their own runner looks them up and stores the result with the song. */
+/**
+ * Songs added on this device (the TV): their own runner looks them up and stores the result with the song.
+ * The web's own songs ("Only on this device") have no such runner: they are looked up here like a playlist's.
+ */
 function deviceAdded(): Set<string> {
+  if (!isTv()) return new Set();
   try {
     return new Set((getPlatform().localAddedSongs?.() ?? []).map((s) => s.videoId));
   } catch {
@@ -97,10 +101,15 @@ export function genreSongs(parse: (v: unknown) => LocalSong['genreLookup']): Loc
   return [...out.values()];
 }
 
+/** Window event (detail: the video id) fired when this device stored a song's lookup result (the home screen re-sorts). */
+export const GENRES_SAVED_EVENT = 'dd:genres-saved';
+
 /** Keep a result with the song (noted first when it was only in the library). */
 function saveLookup(videoId: string, song: { artist: string; title: string }, lookup: GenreLookup): boolean {
   if (!store.genreSongs()[videoId]) store.noteGenreSong(videoId, song);
-  return store.setGenreLookup(videoId, lookup);
+  const ok = store.setGenreLookup(videoId, lookup);
+  if (ok && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(GENRES_SAVED_EVENT, { detail: videoId }));
+  return ok;
 }
 
 function load(): Promise<GenreRunner | null> {

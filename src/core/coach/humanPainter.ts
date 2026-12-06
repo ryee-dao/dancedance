@@ -28,6 +28,7 @@ import { FOOT_LEN, shoeAxis } from './foot';
 import { BODY, J, NUM_JOINTS, spineBend, type Skeleton } from './skeleton';
 import { VIEW, depthScale, screenUp, type CoachBuild } from './styles';
 import { scaleOf, spriteKey, type PieceArtist, type SpriteCache, type SpriteEntry } from './sprites';
+import { GH, type FigureGear } from './goldGear';
 import { M, bandQuad, blitOrDraw, blitSegment, boneMatrix, fillClippedToQuad, fillGrown, flattenSmooth, frameMatrix, qFigure, segBucket, segLength, spriteEllipse, spriteLine } from './spriteParts';
 
 /** ponytail / puff: the female looks; crop (short hair) / beanie (knit cap over short hair): the male looks. */
@@ -263,6 +264,10 @@ export class HumanPainter implements PieceArtist {
   private readonly bend = new Float64Array(3);
   private pcHead = 0;
   private pcPhi = 0;
+  /** A gold section's outfit (goldGear.ts), drawn between the parts; null = none. */
+  gear: FigureGear | null = null;
+  /** The hair drawn this frame: the look's, or short hair under a gold hat (no puff / beanie). */
+  private hair: HairStyle = 'ponytail';
 
   constructor(look: HumanLook) {
     this.look = look;
@@ -474,9 +479,14 @@ export class HumanPainter implements PieceArtist {
     }
 
     this.grow = L.ol * (mini ? 0.75 : 1);
+    const gear = this.gear;
+    this.hair = gear && gear.hatOn && (L.hairStyle === 'puff' || L.hairStyle === 'beanie') ? 'crop' : L.hairStyle;
+    if (gear) gear.at(ctx, GH.BACK);
     for (let i = 0; i < 7; i++) {
       this.part(ctx, sk, ord[i], PASS_LINE, mini);
       this.part(ctx, sk, ord[i], PASS_FILL, mini);
+      // Part ids are the gear's hooks (goldGear.ts GH).
+      if (gear) gear.at(ctx, ord[i]);
     }
   }
 
@@ -1285,12 +1295,12 @@ export class HumanPainter implements PieceArtist {
     const lift = Math.max(-0.4, Math.min(0.4, faceDown(roll, fx, fy, fz) * 1.5)) * ry; // + = looking down
     if (fz < -0.25) {
       // Back view (turns): no face; the hair covers the head, the ponytail hangs in front of it.
-      if (L.hairStyle !== 'ponytail') this.backHair(ctx, pass, rx, ry, g, s, mini);
+      if (this.hair !== 'ponytail') this.backHair(ctx, pass, rx, ry, g, s, mini);
       ctx.beginPath();
       this.face(ctx, rx + g, ry + g, 0);
       ctx.fillStyle = pass === PASS_FILL ? L.hair : L.outline;
       ctx.fill();
-      if (pass === PASS_FILL && L.band && L.hairStyle === 'puff') {
+      if (pass === PASS_FILL && L.band && this.hair === 'puff') {
         ctx.strokeStyle = L.band;
         ctx.lineWidth = ry * 0.24;
         ctx.lineCap = 'butt';
@@ -1299,8 +1309,8 @@ export class HumanPainter implements PieceArtist {
         ctx.stroke();
         ctx.lineCap = 'round';
       }
-      if (L.hairStyle === 'ponytail') this.backHair(ctx, pass, rx, ry, g, s, mini);
-      if (pass === PASS_FILL && L.hairStyle === 'beanie') this.beanie(ctx, rx, ry, 0, false);
+      if (this.hair === 'ponytail') this.backHair(ctx, pass, rx, ry, g, s, mini);
+      if (pass === PASS_FILL && this.hair === 'beanie') this.beanie(ctx, rx, ry, 0, false);
       ctx.restore();
       return;
     }
@@ -1353,7 +1363,7 @@ export class HumanPainter implements PieceArtist {
   private backHair(ctx: CanvasRenderingContext2D, pass: number, rx: number, ry: number, g: number, s: number, mini: boolean): void {
     const L = this.look;
     const fill = pass === PASS_FILL;
-    if (L.hairStyle === 'ponytail') {
+    if (this.hair === 'ponytail') {
       // High ponytail: a teardrop hanging from the crown, swinging with the spring.
       const a = this.tailAngle(mini);
       const bx = rx * 0.15, by = -ry * 0.82;
@@ -1367,19 +1377,19 @@ export class HumanPainter implements PieceArtist {
         ctx.fillStyle = L.band;
         ctx.fill();
       }
-    } else if (L.hairStyle === 'puff') {
+    } else if (this.hair === 'puff') {
       // Curly puff: a scalloped cloud behind and above the head.
       const bounce = mini ? 0 : this.tailA * 0.06;
       const pcx = this.tailA * rx * (mini ? 0 : 0.1), pcy = -ry * (0.55 + bounce);
       ctx.beginPath();
       this.puffPath(ctx, pcx, pcy, rx * 1.42, g);
       this.flat(ctx, pass, L.hair);
-    } else if (L.hairStyle === 'crop') {
+    } else if (this.hair === 'crop') {
       // Short crop: a little volume over the crown (the outline shows it).
       ctx.beginPath();
       ctx.ellipse(0, -ry * 0.42, rx * 1.05 + g, ry * 0.74 + g, 0, 0, Math.PI * 2);
       this.flat(ctx, pass, L.hair);
-    } else if (L.hairStyle === 'beanie') {
+    } else if (this.hair === 'beanie') {
       // Knit cap: its silhouette (dome + pom-pom) behind the head; the front is drawn over the face.
       ctx.beginPath();
       this.beanieDome(ctx, rx + g, ry + g, 0);
@@ -1477,7 +1487,7 @@ export class HumanPainter implements PieceArtist {
     const L = this.look;
     ctx.beginPath();
     const f = fo * 0.5;
-    if (L.hairStyle === 'beanie') {
+    if (this.hair === 'beanie') {
       // Short sideburns under the cap, then the cap itself.
       ctx.moveTo(-rx * 1.03, -ry * 0.02);
       ctx.lineTo(-rx * 1.05, -ry * 0.4);
@@ -1495,7 +1505,7 @@ export class HumanPainter implements PieceArtist {
       void s;
       return;
     }
-    if (L.hairStyle === 'crop') {
+    if (this.hair === 'crop') {
       // Short crop with a side part and short sideburns; the hairline sits high.
       ctx.moveTo(-rx * 1.03, -ry * 0.05);
       ctx.bezierCurveTo(-rx * 1.12, -ry * 0.9, -rx * 0.6, -ry * 1.2, f, -ry * 1.2);
@@ -1519,7 +1529,7 @@ export class HumanPainter implements PieceArtist {
       void s;
       return;
     }
-    if (L.hairStyle === 'puff') {
+    if (this.hair === 'puff') {
       // Hairline under the puff.
       ctx.moveTo(-rx * 1.02, -ry * 0.05);
       ctx.bezierCurveTo(-rx * 1.06, -ry * 0.8, -rx * 0.6, -ry * 1.12, f, -ry * 1.12);
@@ -1537,7 +1547,7 @@ export class HumanPainter implements PieceArtist {
     ctx.closePath();
     ctx.fillStyle = L.hair;
     ctx.fill();
-    if (L.band && L.hairStyle === 'puff') {
+    if (L.band && this.hair === 'puff') {
       // Wide headband between the hairline and the puff.
       ctx.strokeStyle = L.band;
       ctx.lineWidth = ry * 0.24;
@@ -2082,11 +2092,11 @@ export class HumanPainter implements PieceArtist {
     const C = this.hfC, Sn = this.hfS;
     const phiB = Math.round((phi + 0.6) / PHI_STEP);
     if (fz < -0.25) {
-      if (L.hairStyle !== 'ponytail') this.backHairS(ctx, pass, rx, ry, g, k, mini);
+      if (this.hair !== 'ponytail') this.backHairS(ctx, pass, rx, ry, g, k, mini);
       this.headPiece(ctx, H_FACE_BACK, 0, 0, 0, 0, k);
-      if (pass === PASS_FILL && L.band && L.hairStyle === 'puff') this.headPiece(ctx, H_PUFF_BAND_BACK, 0, 0, 0, 0, k);
-      if (L.hairStyle === 'ponytail') this.backHairS(ctx, pass, rx, ry, g, k, mini);
-      if (pass === PASS_FILL && L.hairStyle === 'beanie') this.headPiece(ctx, H_BEANIE, 0, 0, 0, 0, k);
+      if (pass === PASS_FILL && L.band && this.hair === 'puff') this.headPiece(ctx, H_PUFF_BAND_BACK, 0, 0, 0, 0, k);
+      if (this.hair === 'ponytail') this.backHairS(ctx, pass, rx, ry, g, k, mini);
+      if (pass === PASS_FILL && this.hair === 'beanie') this.headPiece(ctx, H_BEANIE, 0, 0, 0, 0, k);
       return;
     }
     this.faceZ = fz;
@@ -2122,18 +2132,18 @@ export class HumanPainter implements PieceArtist {
     const L = this.look;
     const sp = this.sprites!;
     const C = this.hfC, Sn = this.hfS, X = this.hfX, Y = this.hfY;
-    if (L.hairStyle === 'ponytail') {
+    if (this.hair === 'ponytail') {
       const a = this.tailAngle(mini);
       const bx = rx * 0.15, by = -ry * 0.82;
       // The sprite hangs straight down from the crown point; turned by -a it swings like the path.
       this.headPiece(ctx, H_PONYTAIL, 0, bx, by, -a, k);
       if (pass === PASS_FILL && L.band) spriteEllipse(sp, ctx, L.band, C, Sn, -Sn, C, X, Y, bx + Math.sin(a) * rx * 0.1, by + Math.cos(a) * rx * 0.1, rx * 0.26, rx * 0.17, a);
-    } else if (L.hairStyle === 'puff') {
+    } else if (this.hair === 'puff') {
       const bounce = mini ? 0 : this.tailA * 0.06;
       this.headPiece(ctx, H_PUFF, 0, this.tailA * rx * (mini ? 0 : 0.1), -ry * (0.55 + bounce), 0, k);
-    } else if (L.hairStyle === 'crop') {
+    } else if (this.hair === 'crop') {
       spriteEllipse(sp, ctx, pass === PASS_FILL ? L.hair : L.outline, C, Sn, -Sn, C, X, Y, 0, -ry * 0.42, rx * 1.05 + g, ry * 0.74 + g, 0);
-    } else if (L.hairStyle === 'beanie') {
+    } else if (this.hair === 'beanie') {
       this.headPiece(ctx, H_BEANIE_BACK, 0, 0, 0, 0, k);
     }
   }
@@ -2146,7 +2156,8 @@ export class HumanPainter implements PieceArtist {
     const pass = this.pcPass;
     // Pieces whose look doesn't depend on the pass share one key.
     const passKey = id === H_FACE || id === H_FACE_BACK || id === H_PONYTAIL || id === H_PUFF || id === H_BEANIE_BACK ? (pass === PASS_FILL ? 1 : 0) : 1;
-    const key = this.key(K_HEAD, qs, id, passKey, 0, phiB);
+    // (The front hair differs under a gold hat: short hair instead of the beanie / puff.)
+    const key = this.key(K_HEAD, qs, id, passKey, id === H_FRONT_HAIR && this.hair !== this.look.hairStyle ? 1 : 0, phiB);
     this.pcHead = id;
     this.pcPhi = phiB;
     this.pcR = R;

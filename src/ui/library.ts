@@ -6,7 +6,8 @@
  */
 
 import starterData from '../data/starter.json';
-import { cloudArtistGenres, cloudGenre, cloudGenreLevels, cloudGenres, cloudPreviewUrl, reloadCloudIndex } from '../beat/bpmIndex';
+import { cloudArtistGenres, cloudGenre, cloudGenreLevels, cloudGenres, cloudPreviewUrl, cloudPrimaryArtist, reloadCloudIndex } from '../beat/bpmIndex';
+import { creditLead, officialPrimary } from '../genre/primaryArtist';
 import { cleanGenreLevels, cleanGenreList, type AddedSong, type GenreLevelName } from '../beat/cloud';
 import { getPlatform } from '../platform/platform';
 import { cleanTitle } from '../player/playlistReader';
@@ -393,6 +394,33 @@ export function songArtistGenres(videoId: string): string[] | undefined {
   if (own?.length) return own;
   const cloud = cloudArtistGenres(videoId);
   return cloud?.length ? cloud : localLookup(videoId)?.artistGenres;
+}
+
+/**
+ * A song's primary artist (one act) for the home screen's artist headings: what the genre lookup's music databases
+ * credited (src/genre/primaryArtist.ts), from the added song's entry (songs.json, or the TV's own lookup of a song
+ * added on it), else the cloud index (catalog and starter songs), else this device's own lookup (a playlist's
+ * songs); else, nothing being known yet, the credit's text without its featuring part. Null with no artist.
+ */
+export function songPrimaryArtist(song: Pick<Song, 'videoId' | 'artist'>): string | null {
+  if (!song.artist?.trim()) return null;
+  return knownPrimaryArtist(song.videoId, song.artist) ?? creditLead(song.artist);
+}
+
+/** The databases' primary artist of a song, when a lookup confirmed one (this device's own lookup: only one of this credit). */
+export function knownPrimaryArtist(videoId: string, artist?: string | null): string | undefined {
+  for (const e of [addedSongs.genreEntry(videoId), addedSongs.find(videoId)]) {
+    if (!e) continue;
+    if (e.primaryArtist) return e.primaryArtist;
+    const own = (e as { genreLookup?: { sources?: Parameters<typeof officialPrimary>[1] } }).genreLookup;
+    const p = own?.sources ? officialPrimary(e.artist, own.sources) : undefined;
+    if (p) return p;
+  }
+  const cloud = cloudPrimaryArtist(videoId);
+  if (cloud) return cloud;
+  const local = store.genreSongs()[videoId];
+  const sources = (local?.lookup as { sources?: Parameters<typeof officialPrimary>[1] } | undefined)?.sources;
+  return local && (!artist || local.artist === artist) && sources && typeof sources === 'object' ? officialPrimary(local.artist, sources) : undefined;
 }
 
 /** YouTube thumbnail sizes: 'hq' 480x360 (16:9 frame letterboxed in 4:3), 'mq' 320x180. */

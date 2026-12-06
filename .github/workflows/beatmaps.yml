@@ -26,6 +26,19 @@
 # otherwise songs-status.json says why ('video-mismatch') and nothing is added,
 # unless add_video_force is set ("Use it anyway" in the app).
 #
+# "Only on this device" (add_unlisted, a 22-character token from the app): the job
+# finds the video and makes the beat map as usual, but never lists the song in
+# songs.json (nor genres.json, nor the preview lookups). Its answer goes to
+# songs-status.json under "~<token>" with no artist or title: the video ID, and
+# whether the map exists yet. Such runs are named "Add song: (only on one device)".
+# The inputs (and so the song's name) are still visible in the run's log.
+#
+# "Remove song" (remove_video, sent by the relay's POST /remove after its delete
+# passphrase): takes the added song with that video off songs.json for everyone,
+# leaves a 'removed' tombstone in songs-status.json so later runs don't bring it
+# back, and deletes its beat map unless the starter pack, the playlist or another
+# entry uses the video (tools/beatmaps/remove.ts). No downloads; quick.
+#
 # "Contributed beat map" (input map_json, sent by the relay's POST /map): a
 # beat map a player's browser made by listening to the song (source 'tab') or
 # by analysing a local download ('device'). The job validates it strictly,
@@ -49,7 +62,7 @@
 #                         itself: when YouTube ends the session, export fresh cookies by hand.
 name: Beat maps
 # Runs started by the app show the song, so you can find them under Actions.
-run-name: "${{ inputs.map_json && 'Contributed beat map' || inputs.add_title && format('Add song: {0} - {1}', inputs.add_artist, inputs.add_title) || 'Beat maps' }}"
+run-name: "${{ inputs.map_json && 'Contributed beat map' || inputs.remove_video && 'Remove song' || inputs.add_unlisted && 'Add song: (only on one device)' || inputs.add_title && format('Add song: {0} - {1}', inputs.add_artist, inputs.add_title) || 'Beat maps' }}"
 
 on:
   schedule:
@@ -94,6 +107,16 @@ on:
         type: boolean
         required: false
         default: false
+      add_unlisted:
+        description: Used by the app ("only on this device" token; the song is not listed); leave empty
+        type: string
+        required: false
+        default: ''
+      remove_video:
+        description: 'Delete the added song with this YouTube video ID for everyone (normally sent by the relay)'
+        type: string
+        required: false
+        default: ''
       add_queue:
         description: Used by the app (other songs it is still waiting for, as JSON); leave empty
         type: string
@@ -114,8 +137,9 @@ on:
 # Contributed-map runs get a group of their own each, so they never replace a
 # waiting add-a-song run (GitHub keeps only one waiting run per group); they
 # only write a few small files and redo their work if their push races another run.
+# Remove runs likewise (they only delete a few entries and redo their work on a race).
 concurrency:
-  group: ${{ inputs.map_json && format('beatmaps-map-{0}', github.run_id) || 'beatmaps' }}
+  group: ${{ inputs.map_json && format('beatmaps-map-{0}', github.run_id) || inputs.remove_video && format('beatmaps-remove-{0}', github.run_id) || 'beatmaps' }}
   cancel-in-progress: false
 
 permissions: {}
@@ -144,7 +168,7 @@ jobs:
       - run: npm ci
 
       - name: Install ffmpeg
-        if: ${{ !inputs.map_json }}
+        if: ${{ !inputs.map_json && !inputs.remove_video }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
@@ -153,12 +177,12 @@ jobs:
       # Current yt-dlp needs an external JavaScript runtime for YouTube; Deno is
       # the one it enables by default (https://github.com/yt-dlp/yt-dlp/wiki/EJS).
       - uses: denoland/setup-deno@v2
-        if: ${{ !inputs.map_json }}
+        if: ${{ !inputs.map_json && !inputs.remove_video }}
         with:
           deno-version: v2.x
 
       - name: Install yt-dlp
-        if: ${{ !inputs.map_json }}
+        if: ${{ !inputs.map_json && !inputs.remove_video }}
         env:
           YTDLP_VERSION: ${{ vars.YTDLP_VERSION }}
         run: |
@@ -195,7 +219,7 @@ jobs:
       # To update: bump all three pins together (the plugin warns when its version differs from the server's).
       - name: Start the PO token provider
         id: pot
-        if: ${{ !inputs.map_json && !inputs.session_only && vars.POT_PROVIDER != 'off' }}
+        if: ${{ !inputs.map_json && !inputs.remove_video && !inputs.session_only && vars.POT_PROVIDER != 'off' }}
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -236,7 +260,7 @@ jobs:
 
       - name: Make beat maps
         id: run
-        if: ${{ !inputs.map_json && !inputs.session_only }}
+        if: ${{ !inputs.map_json && !inputs.remove_video && !inputs.session_only }}
         env:
           PLAYLIST_URL: ${{ vars.PLAYLIST_URL }}
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
@@ -249,6 +273,7 @@ jobs:
           ADD_DURATION: ${{ inputs.add_duration }}
           ADD_VIDEO: ${{ inputs.add_video }}
           ADD_VIDEO_FORCE: ${{ inputs.add_video_force }}
+          ADD_UNLISTED: ${{ inputs.add_unlisted }}
           ADD_QUEUE: ${{ inputs.add_queue }}
         run: |
           set -euo pipefail
@@ -263,6 +288,11 @@ jobs:
               args+=(--add-video "$ADD_VIDEO")
               if [ "${ADD_VIDEO_FORCE:-}" = "true" ]; then args+=(--add-video-force); fi
             fi
+            # Checked by the tool (a 22-character token, else it stops with an error: never listed by mistake).
+            if [ -n "${ADD_UNLISTED:-}" ]; then args+=(--add-unlisted "$ADD_UNLISTED"); fi
+          elif [ -n "${ADD_UNLISTED:-}" ]; then
+            echo "::error title=Bad request::add_unlisted needs add_artist and add_title"
+            exit 1
           fi
           if [ -n "${ADD_QUEUE:-}" ]; then args+=(--add-queue "$ADD_QUEUE"); fi
           npm run --silent beatmaps -- "${args[@]}"
@@ -276,7 +306,7 @@ jobs:
       # replaced). Cookies are never printed and the file is deleted.
       - name: Keep the YouTube session fresh
         id: session
-        if: ${{ !cancelled() && !inputs.map_json }}
+        if: ${{ !cancelled() && !inputs.map_json && !inputs.remove_video }}
         env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
           GH_TOKEN: ${{ secrets.COOKIE_REFRESH_TOKEN }}
@@ -373,6 +403,8 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           # Untrusted JSON from the relay: only ever read by the tool from the environment.
           MAP_JSON: ${{ inputs.map_json }}
+          # A video ID from the relay (checked by the tool): only ever passed as a quoted argument.
+          REMOVE_VIDEO: ${{ inputs.remove_video }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -389,16 +421,22 @@ jobs:
               exit 1
             fi
           }
-          if [ -n "${MAP_JSON:-}" ]; then
+          if [ -n "${MAP_JSON:-}" ] || [ -n "${REMOVE_VIDEO:-}" ]; then
             for attempt in 1 2 3 4 5; do
-              npm run --silent beatmaps -- --contributed-map
+              if [ -n "${MAP_JSON:-}" ]; then
+                npm run --silent beatmaps -- --contributed-map
+                quick_msg="Contributed beat map (heard in a browser)"
+              else
+                npm run --silent beatmaps -- --remove "$REMOVE_VIDEO"
+                quick_msg="Remove a song for everyone (by request)"
+              fi
               stage
               if git diff --cached --quiet; then
                 echo "No changes to commit."
                 echo "changed=false" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
-              git commit -q -m "Contributed beat map (heard in a browser)"
+              git commit -q -m "$quick_msg"
               if git push -q origin "HEAD:${BRANCH}"; then break; fi
               if [ "$attempt" = 5 ]; then exit 1; fi
               sleep $((attempt * 3))

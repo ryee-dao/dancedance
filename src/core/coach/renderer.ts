@@ -20,8 +20,9 @@ import { PoseEvaluator } from './animator';
 import { HumanPainter, faceDown, faceSide, humanLook } from './humanPainter';
 import { loopPlan, type LoopPlan } from './loop';
 import { FAR_SCALE, cameraLayout, type CameraLayout, type CameraReserve } from './cameraLayout';
-import { cueRingBox, drawCueRing, drawPartCue } from './cueDraw';
+import { GOLD_LINE, cueRingBox, drawCueRing, drawGoldHalo, drawPartCue, goldHaloBox, type StageGold } from './cueDraw';
 import { drawSideMarks } from './sideMarks';
+import { GH, GoldGear, type FigureGear } from './goldGear';
 import type { CoachCue } from '../camera/cue';
 import { DirtyRects, MAX_SLOTS, makeLayer } from './dirty';
 import { FOOT_TOE_Y, shoeAxis } from './foot';
@@ -108,9 +109,37 @@ export const TEXT_DESCENT = 0.24;
 export const CARD_GAP = 0.005;
 /** Smallest text (× stage height): fitting ellipsizes rather than shrink below it. */
 export const MIN_TEXT = 0.013;
+/** Least room between a card's text and its edge (× stage height). */
+export const CARD_INSET = 0.007;
+/**
+ * The widest line of any name the app makes laid out on its best one, two or three lines (fitName; "Shimmy Down +"
+ * / "Hammer Stomp" ... : "Hammer Stomp", 9.05 em), in em at weight 900; stripLayout.test.ts checks every name.
+ */
+export const NAME_EM = 9.1;
+/** Smallest text size (px) on a stage `H` high. */
+export function minText(H: number): number {
+  return Math.ceil(H * MIN_TEXT);
+}
+/** The width a name's column needs for every name to fit whole at MIN_TEXT (fitName keeps 4% of it free). */
+export function nameColumn(H: number): number {
+  return (NAME_EM * minText(H)) / 0.96;
+}
+/** The smallest P1 / P2 chip (its size; the "P1" in it is 0.72 of that): its letters MIN_TEXT. */
+export function minChip(H: number): number {
+  return minText(H) / 0.72;
+}
+/** The middle of a text line's ink (baseline `y`, drawn at `size` rounded as fitText draws it). */
+export function inkCentre(y: number, size: number): number {
+  return y + (Math.round(size) * (TEXT_DESCENT - TEXT_ASCENT)) / 2;
+}
 /** Width of the beat-countdown dots a progress bar of height h draws at its right end: four dots of radius h / 2, three radii apart. */
 export function dotsWidth(h: number): number {
   return h * 5.5;
+}
+/** The countdown dots' size in a label row `rowW` wide: a bar of `barH`'s, or smaller, to leave "NOW" its room at MIN_TEXT (weight 800). */
+export function rowDots(c: CanvasRenderingContext2D, barH: number, rowW: number, H: number, gap: number, font: string): number {
+  c.font = `800 ${minText(H)}px ${font}`;
+  return Math.max(0, Math.min(barH, (rowW - c.measureText('NOW').width / 0.96 - gap - 1) / 5.5));
 }
 /** Baseline to baseline of a name's lines at `size` (`k` × size as designed, but the lines' ink never closer than CARD_GAP). */
 export function lineStep(size: number, H: number, k: number): number {
@@ -122,21 +151,211 @@ export function textFloor(size: number, H: number, floor: number): number {
   return size <= min ? 1 : Math.max(floor, min / size);
 }
 
-/** Split a name into at most two balanced lines when it is wider than maxW at `size` (each line is then fitted on its own). */
-export function twoLines(c: CanvasRenderingContext2D, text: string, maxW: number, size: number, weight: number, font: string): string[] {
-  c.font = `${weight} ${Math.round(size)}px ${font}`;
-  const words = text.split(' ');
-  if (c.measureText(text).width <= maxW || words.length < 2) return [text];
-  let best = 1;
-  let bestW = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const w = Math.max(c.measureText(words.slice(0, i).join(' ')).width, c.measureText(words.slice(i).join(' ')).width);
-    if (w < bestW) {
-      bestW = w;
-      best = i;
-    }
+// A move's name in its box (both renderers, every card): fitName.
+
+/** The words a name's parts are joined with ("Back Tap · freestyle swim", "Gallop + Lasso"): a line may end with one, never start with one. */
+const NAME_SEPS = new Set(['·', '+']);
+/** Most lines a name is laid out on. */
+const NAME_LINES = 3;
+/** How much larger (×) breaking a word after its hyphen must make a name's text to be worth it. */
+const HYPHEN_GAIN = 1.25;
+
+/** A name's pieces: its words, a hyphenated word cut after each hyphen ("Hands-", "in-", "Pockets"); `sp[i]`: a space follows piece i. */
+function namePieces(text: string): { pieces: string[]; sp: boolean[] } {
+  const pieces: string[] = [];
+  const sp: boolean[] = [];
+  for (const word of text.split(' ')) {
+    const parts = word.split(/(?<=[^\s-]-)(?=[^\s-])/);
+    parts.forEach((x, i) => {
+      pieces.push(x);
+      sp.push(i === parts.length - 1);
+    });
   }
-  return [words.slice(0, best).join(' '), words.slice(best).join(' ')];
+  return { pieces, sp };
+}
+
+/** The ways to break a name's pieces into `n` lines: the piece each later line starts with (never a separator). */
+function nameCuts(pieces: readonly string[], n: number): number[][] {
+  if (n === 1) return [[]];
+  const out: number[][] = [];
+  for (let i = 1; i < pieces.length; i++) {
+    if (NAME_SEPS.has(pieces[i])) continue;
+    if (n === 2) out.push([i]);
+    else for (let j = i + 1; j < pieces.length; j++) if (!NAME_SEPS.has(pieces[j])) out.push([i, j]);
+  }
+  return out;
+}
+
+/** The widest line of pieces (widths `ww`; a space `space` wide after those `sp` marks) broken before the pieces in `cut`. */
+function widestLine(ww: readonly number[], sp: readonly boolean[], space: number, cut: readonly number[]): number {
+  let max = 0;
+  for (let l = 0; l <= cut.length; l++) {
+    const a = l ? cut[l - 1] : 0, b = l < cut.length ? cut[l] : ww.length;
+    let w = 0;
+    for (let i = a; i < b; i++) w += ww[i] + (i < b - 1 && sp[i] ? space : 0);
+    if (w > max) max = w;
+  }
+  return max;
+}
+
+/** A name's widest line on its best one, two and three lines (Infinity: it can't break that often); `measure`: a piece's width. */
+export function nameWidths(text: string, measure: (piece: string) => number): number[] {
+  const { pieces, sp } = namePieces(text);
+  const ww = pieces.map(measure);
+  const space = measure(' ');
+  const out: number[] = [];
+  for (let n = 1; n <= NAME_LINES; n++) out.push(Math.min(Infinity, ...nameCuts(pieces, n).map((c) => widestLine(ww, sp, space, c))));
+  return out;
+}
+
+export interface NameFit {
+  /** Font size (px, whole) and the lines, all at that size. */
+  size: number;
+  lines: string[];
+  /** Baseline to baseline (lineStep), and the lines' ink from the first's top to the last's bottom. */
+  step: number;
+  ink: number;
+}
+
+/**
+ * Lay a name out in its box: `maxW` wide (less the 4% fitText keeps), `roomH` of height for its lines' ink. On one,
+ * two or three lines (breaking at spaces, never before a " · " / " + " separator; after a hyphen only when that
+ * makes the text a quarter larger, HYPHEN_GAIN, or nothing else fits at MIN_TEXT), all at one size: the largest whole size up to `size` at which the widest line
+ * and the lines' ink fit; at equal sizes fewer lines, then fewer hyphen breaks, then more breaks after separators,
+ * then the most even lines. A name that fits at `size` on one line is that line, as before. It shrinks as far as MIN_TEXT of the stage height `H`; past that (last resort) it is laid out at MIN_TEXT
+ * on as many lines as the room holds and the drawing ellipsizes what is still too wide (fitText).
+ * `k`: the line step (× size, lineStep).
+ */
+export function fitName(c: CanvasRenderingContext2D, text: string, maxW: number, size: number, roomH: number, H: number, k: number, weight: number, font: string): NameFit {
+  const limit = Math.max(1, maxW * 0.96);
+  const s0 = Math.max(1, Math.round(size));
+  const min = Math.min(s0, Math.ceil(H * MIN_TEXT));
+  const { pieces, sp } = namePieces(text);
+  const ink = (z: number, n: number) => (n - 1) * lineStep(z, H, k) + z * (TEXT_ASCENT + TEXT_DESCENT);
+  // The largest whole size whose n lines' ink fits the room.
+  const tall = (n: number) => {
+    let z = Math.floor(Math.min(roomH / ((n - 1) * k + TEXT_ASCENT + TEXT_DESCENT), (roomH - (n - 1) * H * CARD_GAP) / (n * (TEXT_ASCENT + TEXT_DESCENT))));
+    while (z > 0 && ink(z, n) > roomH + 1e-9) z--;
+    return Math.max(0, z);
+  };
+  c.font = `${weight} ${s0}px ${font}`;
+  const ww = pieces.map((w) => c.measureText(w).width);
+  const space = c.measureText(' ').width;
+  type Pick = { z: number; n: number; hy: number; seps: number; w: number; cut: number[] };
+  const none: Pick = { z: -1, n: 0, hy: 0, seps: 0, w: Infinity, cut: [] };
+  // The best with breaks at spaces only, and with breaks after hyphens too.
+  const picks: Pick[] = [];
+  for (const hyphens of [false, true]) {
+    let best = none;
+    for (let n = 1; n <= Math.min(NAME_LINES, pieces.length); n++) {
+      const zh = Math.min(s0, tall(n));
+      for (const cut of nameCuts(pieces, n)) {
+        let seps = 0, hy = 0;
+        for (const i of cut) {
+          if (!sp[i - 1]) hy++;
+          else if (NAME_SEPS.has(pieces[i - 1])) seps++;
+        }
+        if (hy && !hyphens) continue;
+        const w = widestLine(ww, sp, space, cut);
+        const z = Math.min(zh, w <= limit ? s0 : Math.floor((s0 * limit) / w));
+        const b = best;
+        const better = z !== b.z ? z > b.z : n !== b.n ? n < b.n : hy !== b.hy ? hy < b.hy : seps !== b.seps ? seps > b.seps : w < b.w;
+        if (better) best = { z, n, hy, seps, w, cut };
+      }
+    }
+    picks.push(best);
+  }
+  // A word broken after its hyphen only for text a quarter larger, or to keep the name whole at all.
+  const best = picks[1].z >= HYPHEN_GAIN * picks[0].z || (picks[0].z < min && picks[1].z > picks[0].z) ? picks[1] : picks[0];
+  const linesOf = (cut: readonly number[]) =>
+    [0, ...cut].map((a, l) => {
+      const b = l < cut.length ? cut[l] : pieces.length;
+      let t = '';
+      for (let i = a; i < b; i++) t += pieces[i] + (i < b - 1 && sp[i] ? ' ' : '');
+      return t;
+    });
+  let lines = linesOf(best.cut);
+  let z = best.z;
+  // Measured as drawn (whole sizes; real fonts don't scale exactly).
+  const fits = (s: number) => {
+    c.font = `${weight} ${s}px ${font}`;
+    return lines.every((l) => c.measureText(l).width <= limit);
+  };
+  while (z >= min && !fits(z)) z--;
+  if (z < min) {
+    // Last resort: MIN_TEXT on as many lines as the room holds (at least one), the most even ones.
+    z = min;
+    let n = 1;
+    while (n < Math.min(NAME_LINES, pieces.length) && ink(z, n + 1) <= roomH) n++;
+    let cut: number[] = [];
+    let w = Infinity;
+    for (const c2 of nameCuts(pieces, n)) {
+      const x = widestLine(ww, sp, space, c2);
+      if (x < w) [w, cut] = [x, c2];
+    }
+    lines = linesOf(cut);
+  }
+  return { size: z, lines, step: lineStep(z, H, k), ink: ink(z, lines.length) };
+}
+
+/** The first baseline of a fitted name centred on `centre`, its ink kept within [top, bottom] (from the top when it can't be). */
+export function nameBaseline(f: NameFit, centre: number, top: number, bottom: number): number {
+  return Math.max(top, Math.min(bottom - f.ink, centre - f.ink / 2)) + TEXT_ASCENT * f.size;
+}
+
+/**
+ * Where a card's figure and text go: the figure `figW` wide on the left and the text beside it (`side`: the card
+ * width the text column loses besides the figure), or, where that column would be narrower than a name's
+ * (nameColumn), the figure across the card's top and the text under it, the card's width less `pad2`: the text part
+ * as tall as its label and three lines at MIN_TEXT need (`head`: its label's ink and the gap under it, with the
+ * margins); no figure where the card has no room above that for one (H × 0.06).
+ */
+export function cardBox(x: number, y: number, w: number, h: number, figW: number, side: number, pad2: number, H: number, head: number) {
+  if (figW <= 0 || w - figW - side >= nameColumn(H)) return { above: false, y, figW, figH: h, tx: x + figW + side - pad2 / 2, tw: w - figW - side, ty: y, th: h };
+  const min = minText(H);
+  const textH = head + (TEXT_ASCENT + TEXT_DESCENT) * min + 2 * lineStep(min, H, 1.15);
+  const figH = h - textH >= H * 0.06 ? h - textH : 0;
+  return { above: true, y, figW: figH > 0 ? w - 4 : 0, figH, tx: x + pad2 / 2, tw: w - pad2, ty: y + figH, th: h - figH };
+}
+
+/** fitName, cached (the strip is laid out every frame it changes; a card's box is the same from move to move). */
+export class NameFitter {
+  private cache = new Map<string, NameFit>();
+  constructor(private font: string) {}
+  fit(c: CanvasRenderingContext2D, text: string, maxW: number, size: number, roomH: number, H: number, k: number, weight: number): NameFit {
+    const key = `${text}|${maxW.toFixed(1)}|${size.toFixed(2)}|${roomH.toFixed(2)}|${H}|${k}|${weight}`;
+    let f = this.cache.get(key);
+    if (f) return f;
+    f = fitName(c, text, maxW, size, roomH, H, k, weight, this.font);
+    if (this.cache.size > 400) this.cache.clear();
+    this.cache.set(key, f);
+    return f;
+  }
+  private labels = new Map<string, { size: number; text: string }>();
+  label(c: CanvasRenderingContext2D, parts: readonly string[], sep: string, maxW: number, size: number, H: number, weight: number): { size: number; text: string } {
+    const key = `${parts.join('\u0001')}|${sep}|${maxW.toFixed(1)}|${size.toFixed(2)}|${H}|${weight}`;
+    let f = this.labels.get(key);
+    if (f) return f;
+    f = fitLabel(c, parts, sep, maxW, size, H, weight, this.font);
+    if (this.labels.size > 200) this.labels.clear();
+    this.labels.set(key, f);
+    return f;
+  }
+}
+
+/**
+ * A label in `maxW` (NOW · POP, NOW · SONG COMBO · SWAP ROLES, NEXT): `parts` joined by `sep`, shrunk as far as
+ * MIN_TEXT; where it still doesn't fit, its last parts dropped (the first, "NOW", kept). Never an ellipsis: what
+ * can't fit even alone at MIN_TEXT isn't drawn ('').
+ */
+export function fitLabel(c: CanvasRenderingContext2D, parts: readonly string[], sep: string, maxW: number, size: number, H: number, weight: number, font: string): { size: number; text: string } {
+  const min = minText(H);
+  for (let k = parts.length; k > 0; k--) {
+    const text = parts.slice(0, k).join(sep);
+    const f = fitText(c, text, maxW, size, weight, Math.round(size) <= min ? 1 : min / size, font);
+    if (f.text === text) return f;
+  }
+  return { size: Math.min(Math.round(size), min), text: '' };
 }
 
 const W_NECK = 0.055;
@@ -283,6 +502,8 @@ export class FigurePainter implements PieceArtist {
    * looks' shirt (+ hood). null = the look's own colours.
    */
   tint: { top: string; hood: string } | null = null;
+  /** A gold section's outfit (goldGear.ts), drawn between the body parts; null = none. */
+  gear: FigureGear | null = null;
   private tintedLook: { key: string; look: ReturnType<typeof humanLook> } | null = null;
   private human: HumanPainter | null = null;
   private readonly px = new Float64Array(NUM_JOINTS * 2);
@@ -335,7 +556,7 @@ export class FigurePainter implements PieceArtist {
       if (y > y1) y1 = y;
       if (this.ps[j] > smax) smax = this.ps[j];
     }
-    const m = (this.style === 'classic' ? 0.24 : 0.27) * scale * smax + 4;
+    const m = ((this.style === 'classic' ? 0.24 : 0.27) + (this.gear?.margin ?? 0)) * scale * smax + 4;
     out[o] = x0 - m;
     out[o + 1] = y0 - m;
     out[o + 2] = x1 + m;
@@ -372,6 +593,9 @@ export class FigurePainter implements PieceArtist {
       if (o.shadow !== false) this.shadow(ctx, sk, cx, floorY, scale);
     if (!mini) this.ghost(ctx, sk, cx, floorY, scale, t);
       if (!mini) this.ghost(ctx, sk, cx, floorY, scale, t);
+      const gear = mini ? null : this.gear;
+      if (gear) gear.begin(sk, this.px, this.ps, cx, floorY, scale, this.style, this.build, look, !!this.sprites);
+      this.human.gear = gear;
       this.human.draw(ctx, sk, this.px, this.ps, cx, floorY, scale, t, mini);
       ctx.restore();
       return;
@@ -410,6 +634,11 @@ export class FigurePainter implements PieceArtist {
       }
       ord[j + 1] = v;
     }
+    const gear = mini ? null : this.gear;
+    if (gear) {
+      gear.begin(sk, this.px, this.ps, cx, floorY, scale, this.style, this.build, null, !!this.sprites);
+      gear.at(ctx, GH.BACK);
+    }
     for (let i = 0; i < 6; i++) {
       switch (ord[i]) {
         case 0:
@@ -431,6 +660,8 @@ export class FigurePainter implements PieceArtist {
           this.arm(ctx, J.SH_R, J.EL_R, J.HA_R, COLORS.right, COLORS.rightLight, sk.handR, scale, ol, sk.formR);
           break;
       }
+      // Classic part ids are the gear's hooks (goldGear.ts GH).
+      if (gear) gear.at(ctx, ord[i]);
     }
     ctx.restore();
   }
@@ -1541,8 +1772,15 @@ export class StageRenderer2D {
   camera: CameraLayout | null = null;
   /** Camera scoring's live cue for the dancer (null: none; set by the play screen every frame). */
   cue: CoachCue | null = null;
+  /** Camera scoring's gold section (null: none; set by the play screen, read every frame): a halo round the ring, gold panel borders. */
+  gold: StageGold | null = null;
+  /** The panels are drawn with gold borders (the gold section is more than half in). */
+  private goldLines = false;
+  /** The dancer's gold outfit in a gold section (goldGear.ts). */
+  private readonly goldGear = new GoldGear();
   private energy = 0.4;
   private fontCache = new Map<string, { size: number; text: string }>();
+  private readonly names = new NameFitter(FONT_STACK);
   /** Set by the stage; 'cached' switches to the Smooth drawing (see quality.ts). */
   quality: StageQuality = { cached: false };
   /** The sprite cache in use this frame (sprite tiers), else null. */
@@ -1694,6 +1932,8 @@ export class StageRenderer2D {
       this.invalidate(); // the strip's still parts (THEN figure, panels) are drawn the other way
     }
     if (sp) sp.beginFrame(this.spriteBudget);
+    this.goldLines = (this.gold?.level ?? 0) > 0.5;
+    this.painter.gear = this.goldGear.use(this.gold, 0, this.build, scene.t);
     if (this.quality.cached && this.base && this.cachedRender(sk, scene)) return;
     this.needFull = true; // back to cached drawing later: start from a clean copy
     this.background(scene);
@@ -1727,9 +1967,10 @@ export class StageRenderer2D {
 
   /** Camera scoring's cue under the dancer: the floor ring (cueDraw.ts). */
   private cueUnder(c: CanvasRenderingContext2D, _sk: Skeleton): void {
+    const L = this.layout;
+    if (this.gold) drawGoldHalo(c, this.gold, L.figX, L.floorY, L.scale, this.sprites);
     const q = this.cue;
     if (!q || !(q.alpha > 0.01)) return;
-    const L = this.layout;
     drawCueRing(c, q, L.figX, L.floorY, L.scale, this.sprites);
     c.globalAlpha = 1;
   }
@@ -1828,7 +2069,8 @@ export class StageRenderer2D {
     if (!this.staticLayer) return false;
     const st = this.staticLayer;
     const s = scene.strip && L.strip ? scene.strip : null;
-    const key = s ? stripKey(s) : '';
+    // (Gold borders are part of the strip's still parts: a gold section coming or going redraws them once.)
+    const key = s ? stripKey(s) + (this.goldLines ? '\u0001gold' : '') : '';
     const D = this.dirty;
     if (key !== this.stripKey || this.needFull) {
       // The strip's still parts changed (new move, countdown): redraw them into the static layer.
@@ -1861,8 +2103,10 @@ export class StageRenderer2D {
       D.add(SLOT_RINGS, L.figX - rx, L.floorY - ry, L.figX + rx, L.floorY + ry);
     }
     if (s) for (let i = 0; i < this.stripDynN; i++) D.add(SLOT_STRIP_DYN + i, this.stripDyn[i * 4], this.stripDyn[i * 4 + 1], this.stripDyn[i * 4 + 2], this.stripDyn[i * 4 + 3]);
-    if (this.cue && this.cue.alpha > 0.01) {
-      cueRingBox(L.figX, L.floorY, L.scale, b);
+    if ((this.cue && this.cue.alpha > 0.01) || (this.gold && this.gold.level > 0.01)) {
+      // (The halo's box holds the ring's.)
+      if (this.gold && this.gold.level > 0.01) goldHaloBox(L.figX, L.floorY, L.scale, b);
+      else cueRingBox(L.figX, L.floorY, L.scale, b);
       D.add(SLOT_CUE, b[0], b[1], b[2], b[3]);
     }
     main.globalAlpha = 1;
@@ -1922,9 +2166,28 @@ export class StageRenderer2D {
     c.fillText(fit.text, x, y);
   }
 
-  private panel(x: number, y: number, w: number, h: number, r: number, line: string): void {
+  /** A label (fitLabel: smaller as far as MIN_TEXT, then without its last parts; never cut). */
+  private label(parts: readonly string[], sep: string, x: number, y: number, size: number, weight: number, color: string, maxW: number): void {
+    if (this.pass === MOVING) return;
+    const f = this.names.label(this.ctx, parts, sep, maxW, size, this.layout.h, weight);
+    if (f.text) this.text(f.text, x, y, f.size, weight, color, maxW);
+  }
+
+  /** A name laid out in its box (fitName): `maxW` wide, its lines' ink within [top, bottom], centred on `centre` (the ink centre of its design line, so a name that fits at `size` stays where it was). */
+  private name(text: string, x: number, maxW: number, size: number, top: number, bottom: number, centre: number, k: number, weight: number, color: string): void {
+    if (this.pass === MOVING) return;
+    const f = this.names.fit(this.ctx, text, maxW, size, bottom - top, this.layout.h, k, weight);
+    let y = nameBaseline(f, centre, top, bottom);
+    for (const line of f.lines) {
+      this.text(line, x, y, f.size, weight, color, maxW);
+      y += f.step;
+    }
+  }
+
+  private panel(x: number, y: number, w: number, h: number, r: number, line0: string): void {
     if (this.pass === MOVING) return;
     const c = this.ctx;
+    const line = this.goldLines ? GOLD_LINE : line0;
     if (this.sprites) {
       spritePanel(this.sprites, c, x, y, w, h, r, COLORS.panel, line, Math.max(2, this.layout.h * 0.003));
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1958,10 +2221,13 @@ export class StageRenderer2D {
     // The NOW card's label row: the label, and at its right end the countdown dots, as wide as this bar's dots
     // are. The row's bottom (where the name may start) counts the dots whether shown or not, so nothing jumps.
     const labelRow = (w: number, y: number, size: number, barH: number, dotY: number, sep: string, combo: string): number => {
-      this.text(s.sig ? `NOW${sep}${combo}` : s.style ? `NOW${sep}${s.style.toUpperCase()}` : 'NOW', S.x + pad, y, size, 800, s.sig ? COLORS.band : COLORS.muted, w - pad * 2 - (dots ? dotsWidth(barH) + gap : 0));
+      const parts = s.sig ? ['NOW', combo] : s.style ? ['NOW', ...s.style.toUpperCase().split(' · ')] : ['NOW'];
+      this.label(parts, sep, S.x + pad, y, size, 800, s.sig ? COLORS.band : COLORS.muted, w - pad * 2 - (dots ? dotsWidth(dotsH(w, barH)) + gap : 0));
       return rowBottom(y, size, barH, dotY);
     };
     const rowBottom = (y: number, size: number, barH: number, dotY: number) => Math.max(y + size * TEXT_DESCENT, dotY + barH / 2);
+    // The dots' size in a card `w` wide (rowDots).
+    const dotsH = (w: number, barH: number) => rowDots(c, barH, w - pad * 2, H, gap, FONT_STACK);
 
     if (S.vertical && S.far) {
       // Camera scoring's far view: NOW large (the name on up to two big lines), NEXT under it, no THEN.
@@ -1972,21 +2238,10 @@ export class StageRenderer2D {
       const tw = S.w - pad * 2;
       this.panel(S.x, S.y, S.w, nowH, rad, COLORS.panelLine);
       const top = labelRow(S.w, S.y + pad + H * 0.026, H * 0.026, barH, dotY, '  ·  ', 'SONG COMBO');
-      // The name, centred between the label row and the bar: both lines at one size, the largest at which
-      // the wider line fits and the lines' ink fits the room.
+      // The name, centred between the label row and the bar (fitName: on up to three lines, all at one size).
       const room0 = top + gap, room1 = barY - gap;
-      let size = Math.min(H * 0.085, nowH * 0.3);
-      const lines = this.wrap(s.now, tw, size);
-      const n = lines.length - 1;
-      const ink = (z: number) => n * lineStep(z, H, 1.08) + z * (TEXT_ASCENT + TEXT_DESCENT);
-      size = Math.floor(Math.min(size, (room1 - room0) / (n * 1.08 + TEXT_ASCENT + TEXT_DESCENT), (room1 - room0 - n * gap) / (n + 1)));
-      for (const line of lines) size = Math.min(size, this.fitFont(line, tw, size, 900).size);
-      let ty = (room0 + room1) / 2 - ink(size) / 2 + TEXT_ASCENT * size;
-      for (const line of lines) {
-        this.text(line, S.x + pad, ty, size, 900, COLORS.ink, tw);
-        ty += lineStep(size, H, 1.08);
-      }
-      this.progress(S.x + pad, barY, tw, barH, s, soon, dotY);
+      this.name(s.now, S.x + pad, tw, Math.floor(Math.min(H * 0.085, nowH * 0.3)), room0, room1, (room0 + room1) / 2, 1.08, 900, COLORS.ink);
+      this.progress(S.x + pad, barY, tw, barH, s, soon, dotY, dotsH(S.w, barH));
       const cardGap = H * 0.02;
       this.card(s.next, 'NEXT', S.x, S.y + nowH + cardGap, S.w, S.h - nowH - cardGap, soon, this.nextPainter, t, 1, 1.35);
     } else if (S.vertical) {
@@ -1998,10 +2253,12 @@ export class StageRenderer2D {
       const nameSize = H * 0.048;
       const nameY = Math.max(S.y + pad + H * 0.075, rowBottom(labelY, labelSize, barH, dotY) + gap + nameSize * TEXT_ASCENT);
       const nowH = Math.max(S.h * 0.25, H * 0.16, nameY + nameSize * TEXT_DESCENT + gap + barH + below + pad - S.y);
+      const barY = S.y + nowH - pad - below - barH;
       this.panel(S.x, S.y, S.w, nowH, rad, COLORS.panelLine);
-      labelRow(S.w, labelY, labelSize, barH, dotY, '  ·  ', 'SONG COMBO');
-      this.text(s.now, S.x + pad, nameY, nameSize, 900, COLORS.ink, S.w - pad * 2);
-      this.progress(S.x + pad, S.y + nowH - pad - below - barH, S.w - pad * 2, barH, s, soon, dotY);
+      const top = labelRow(S.w, labelY, labelSize, barH, dotY, '  ·  ', 'SONG COMBO');
+      // The name in the room between the label row and the bar, centred where its design line is.
+      this.name(s.now, S.x + pad, S.w - pad * 2, nameSize, top + gap, barY - gap, inkCentre(nameY, nameSize), 1.08, 900, COLORS.ink);
+      this.progress(S.x + pad, barY, S.w - pad * 2, barH, s, soon, dotY, dotsH(S.w, barH));
       // NEXT (animated) and THEN (static) cards.
       const cardGap = H * 0.02;
       const nextY = S.y + nowH + cardGap;
@@ -2011,7 +2268,10 @@ export class StageRenderer2D {
       const afterH = S.h - (afterY - S.y);
       if (afterH > H * 0.06 && s.after) this.card(s.after, 'THEN', S.x, afterY, S.w, afterH, false, this.afterPainter, t, 0.85);
     } else {
-      const wNow = S.w * 0.42;
+      // Across the bottom: NOW as wide as designed, or as a name's column needs (nameColumn); NEXT and THEN share
+      // the rest while each gets a name's column (the figure above its text, card()), else NEXT alone.
+      const col = nameColumn(H), cardPad = H * 0.018;
+      const wNow = Math.min(S.w, Math.max(S.w * 0.42, col + pad * 2));
       const barH = H * 0.02, below = H * 0.01;
       const dotY = S.y + pad + H * 0.012;
       const labelY = S.y + pad + H * 0.02, labelSize = H * 0.022;
@@ -2022,28 +2282,30 @@ export class StageRenderer2D {
       const nameY = Math.min(Math.max(S.y + pad + H * 0.065, top + nameSize * TEXT_ASCENT), barY - gap - nameSize * TEXT_DESCENT);
       this.panel(S.x, S.y, wNow, S.h, rad, COLORS.panelLine);
       labelRow(wNow, labelY, labelSize, barH, dotY, ' · ', 'COMBO');
-      this.text(s.now, S.x + pad, nameY, nameSize, 900, COLORS.ink, wNow - pad * 2);
-      this.progress(S.x + pad, barY, wNow - pad * 2, barH, s, soon, dotY);
+      this.name(s.now, S.x + pad, wNow - pad * 2, nameSize, top, barY - gap, inkCentre(nameY, nameSize), 1.08, 900, COLORS.ink);
+      this.progress(S.x + pad, barY, wNow - pad * 2, barH, s, soon, dotY, dotsH(wNow, barH));
       const cardGap = S.w * 0.02;
-      const cw = (S.w - wNow - cardGap * 2) / 2;
+      const two = (S.w - wNow - cardGap * 2) / 2 >= col + cardPad * 2;
+      const cw = two ? (S.w - wNow - cardGap * 2) / 2 : S.w - wNow - cardGap;
       this.card(s.next, 'NEXT', S.x + wNow + cardGap, S.y, cw, S.h, soon, this.nextPainter, t, 1);
-      if (s.after) this.card(s.after, 'THEN', S.x + wNow + cardGap * 2 + cw, S.y, cw, S.h, false, this.afterPainter, t, 0.85);
+      if (two && s.after) this.card(s.after, 'THEN', S.x + wNow + cardGap * 2 + cw, S.y, cw, S.h, false, this.afterPainter, t, 0.85);
     }
   }
 
-  private progress(x: number, y: number, w: number, h: number, s: StripInfo, soon: boolean, dotY: number): void {
+  /** `dh`: the countdown dots' size (a bar's height; the bar's own unless the label row is short of room). */
+  private progress(x: number, y: number, w: number, h: number, s: StripInfo, soon: boolean, dotY: number, dh = h): void {
     const c = this.ctx;
     const r = h / 2;
     if (this.pass === STATIC) {
       // Moving every frame: the bar, and the countdown dots at the end of the label row.
       this.dyn(x, y, x + w, y + h);
-      this.dyn(x + w - h * 5.5, dotY - h * 0.5, x + w, dotY + h * 0.5);
+      this.dyn(x + w - dh * 5.5, dotY - dh * 0.5, x + w, dotY + dh * 0.5);
       // Sprite tiers: the bar's track and the unlit dots are still, so they live in the static layer.
-      if (this.sprites) this.progressS(x, y, w, h, s, soon, dotY, true);
+      if (this.sprites) this.progressS(x, y, w, h, s, soon, dotY, dh, true);
       return;
     }
     if (this.sprites) {
-      this.progressS(x, y, w, h, s, soon, dotY);
+      this.progressS(x, y, w, h, s, soon, dotY, dh);
       return;
     }
     c.fillStyle = 'rgba(255,255,255,0.14)';
@@ -2065,7 +2327,7 @@ export class StageRenderer2D {
     // Beat countdown dots for the last 4 beats before a change.
     if (soon && Number.isFinite(s.beatsToChange)) {
       const left = Math.ceil(s.beatsToChange - 1e-6);
-      const dr = h * 0.5;
+      const dr = dh * 0.5;
       const y2 = dotY;
       for (let i = 0; i < 4; i++) {
         const cx = x + w - dr - i * dr * 3;
@@ -2082,12 +2344,12 @@ export class StageRenderer2D {
    * the track and the unlit dots; else the fill (end-cap discs + a rect) and
    * the lit dots. Same shapes as the path drawing.
    */
-  private progressS(x: number, y: number, w: number, h: number, s: StripInfo, soon: boolean, dotY: number, still = false): void {
+  private progressS(x: number, y: number, w: number, h: number, s: StripInfo, soon: boolean, dotY: number, dh: number, still = false): void {
     const c = this.ctx;
     const sp = this.sprites!;
     const r = h / 2;
     const dots = soon && Number.isFinite(s.beatsToChange);
-    const dr = h * 0.5;
+    const dr = dh * 0.5;
     if (still) {
       spritePanel(sp, c, x, y, w, h, r, 'rgba(255,255,255,0.14)', null, 0);
       if (dots) for (let i = 0; i < 4; i++) spriteEllipse(sp, c, 'rgba(255,255,255,0.18)', 1, 0, 0, 1, 0, 0, x + w - dr - i * dr * 3, dotY, dr, dr, 0);
@@ -2137,19 +2399,6 @@ export class StageRenderer2D {
     this.warmMini.draw(this.nullCtx, sk, f.x - sk.p[J.PELVIS * 3] * f.scale, f.floorY, f.scale, t, { mini: true, shadow: false });
   }
 
-  private wrapCache = new Map<string, string[]>();
-
-  /** Split a name into at most two balanced lines (cached). */
-  private wrap(text: string, maxW: number, size: number): string[] {
-    const key = `${text}|${Math.round(maxW)}|${Math.round(size)}`;
-    const hit = this.wrapCache.get(key);
-    if (hit) return hit;
-    const lines = twoLines(this.ctx, text, maxW, size, 850, FONT_STACK);
-    if (this.wrapCache.size > 300) this.wrapCache.clear();
-    this.wrapCache.set(key, lines);
-    return lines;
-  }
-
   /** `k`: text size factor (the far view's NEXT card reads from across the room). */
   private card(card: StripCard | null, label: string, x: number, y: number, w: number, h: number, hot: boolean, painter: FigurePainter, t: number, alpha: number, k = 1): void {
     const H = this.layout.h;
@@ -2157,46 +2406,62 @@ export class StageRenderer2D {
     const labelSize = H * 0.022 * k;
     this.panel(x, y, w, h, H * 0.022, hot ? COLORS.band : COLORS.panelLine);
     if (!card) {
-      this.text(label, x + pad, y + pad + H * 0.02 * k, labelSize, 800, COLORS.muted, w - pad * 2);
+      this.label([label], '', x + pad, y + pad + H * 0.02 * k, labelSize, 800, COLORS.muted, w - pad * 2);
       return;
     }
-    // Figure on the left, label + name on the right.
-    const figW = Math.min(w * 0.42, h * 0.8);
-    const tx = x + figW + pad * 0.5;
-    const tw = x + w - pad - tx;
+    // Figure on the left, label + name on the right; where that leaves the text narrower than a name's column
+    // (nameColumn), the figure above the text, which gets the card's width (no figure in a card too short for both).
     const size = Math.min(H * 0.036 * k, h * 0.2);
-    const lines = this.wrap(card.name, tw, size);
-    const lh = lineStep(size, H, 1.12);
-    const blockH = H * 0.03 * k + lines.length * lh;
+    const m = H * CARD_INSET;
+    const lead = (z: number) => H * 0.008 + lineStep(z, H, 1.12) - TEXT_ASCENT * z; // label baseline to the name's ink top
+    const box = cardBox(x, y, w, h, Math.min(w * 0.42, h * 0.8), pad * 1.5, pad * 2, H, TEXT_ASCENT * labelSize + lead(size) + 2 * m);
+    const { figW, figH } = box;
+    const tx = box.tx, tw = box.tw;
+    // The label and the name's lines as one block, centred in its part of the card (kept `m` inside its edges): the
+    // name gets that height less the label's and the space between them (fitName).
+    y = box.ty;
+    h = box.th;
+    const f = this.names.fit(this.ctx, card.name, tw, size, h - 2 * m - TEXT_ASCENT * labelSize - lead(size), H, 1.12, 850);
+    // (The label to the first line spaced by the size asked for when the name is at that size, as the card always
+    // has been; the lines by the size drawn.)
+    const z = f.size === Math.round(size) ? size : f.size;
+    const n = f.lines.length;
+    const blockH = H * 0.03 * k + lineStep(z, H, 1.12) + (n - 1) * f.step;
     let ty = y + (h - blockH) / 2 + labelSize;
-    this.text(label, tx, ty, labelSize, 800, hot ? COLORS.band : COLORS.muted, tw);
-    ty += H * 0.008;
-    for (const line of lines) {
-      ty += lh;
-      this.text(line, tx, ty, size, 850, COLORS.ink, tw);
+    // (Where the block reaches past the margin, it moves in: its ink is TEXT_ASCENT × the label size above the label's baseline.)
+    const inkH = TEXT_ASCENT * labelSize + lead(z) + f.ink;
+    ty = Math.max(y + m, Math.min(y + h - m - inkH, ty - TEXT_ASCENT * labelSize)) + TEXT_ASCENT * labelSize;
+    this.label([label], '', tx, ty, labelSize, 800, hot ? COLORS.band : COLORS.muted, tw);
+    ty += H * 0.008 + lineStep(z, H, 1.12);
+    for (const line of f.lines) {
+      this.text(line, tx, ty, f.size, 850, COLORS.ink, tw);
+      ty += f.step;
     }
-    if (card.skeleton) {
+    if (card.skeleton && figW > 0) {
       // The NEXT figure dances (moving part); THEN's is a still pose (part of the static layer).
+      // Its box: the card's left part (beside the text), or its top part (above it).
+      const fy = box.y, fh = figH;
       const moving = painter === this.nextPainter;
       if (this.pass === STATIC && moving) {
-        this.dyn(x + 2, y + 2, x + 2 + figW, y + h - 2);
+        this.dyn(x + 2, fy + 2, x + 2 + figW, fy + fh - 2);
         return;
       }
       if (this.pass === MOVING && !moving) return;
-      const top = y + pad * 0.6;
-      const bottom = y + h - pad * 0.8;
+      const top = fy + pad * 0.6;
+      const bottom = fy + fh - pad * (box.above ? 0.2 : 0.8);
       const sc = (bottom - top) / 1.18;
+      const cx = box.above ? x + w / 2 : x + pad * 0.5 + figW / 2;
       if (moving) {
-        this.nextFig.x = x + pad * 0.5 + figW / 2;
+        this.nextFig.x = cx;
         this.nextFig.floorY = bottom - sc * 0.02;
         this.nextFig.scale = sc;
       }
       this.ctx.save();
       if (this.sprites) this.ctx.setTransform(1, 0, 0, 1, 0, 0);
       this.ctx.beginPath();
-      this.ctx.rect(x + 2, y + 2, figW, h - 4);
+      this.ctx.rect(x + 2, fy + 2, figW, fh - 4);
       this.ctx.clip();
-      painter.draw(this.ctx, card.skeleton, x + pad * 0.5 + figW / 2, bottom - sc * 0.02, sc, t, { mini: true, shadow: false, alpha });
+      painter.draw(this.ctx, card.skeleton, cx, bottom - sc * 0.02, sc, t, { mini: true, shadow: false, alpha });
       this.ctx.restore();
     }
   }

@@ -30,6 +30,10 @@
  * the player's in the picture: a knee raised toward the camera hardly moves
  * the thigh in 2D but lifts the foot.
  *
+ * Gold beats (gold.ts picks them: the first judged beat of each drop, or
+ * of each chorus): hit Good or better, one scores GOLD_BONUS times its
+ * points (on top of the multiplier); a Miss there is an ordinary Miss.
+ *
  * The numbers were chosen by simulating players over the whole catalogue
  * (standing still, wrong poses, flailing, correct, late, sloppy, late on
  * move changes): on Cardio someone following the dancer a quarter second
@@ -40,6 +44,7 @@
 import { pose } from '../coach/poses';
 import { createSkeleton, solveSkeleton } from '../coach/skeleton';
 import { BJ, EDGE_MARGIN, LIMBS, NUM_PARTS, TORSO, angleGap, bodyFromSkeleton, jointUsable, segAngle, torsoAngle, torsoLength, torsoSeen, type Body2D } from './body';
+import { rulesFor, topMultiplier, type ScoreRules } from './rules';
 import { CARDIO, type Strictness } from './strictness';
 
 /** Cardio's: a segment within this many degrees of the coach's scores full marks (tracking noise, a natural looseness)... */
@@ -347,33 +352,58 @@ export function rate(match: number, strict: Strictness = CARDIO): RatingInfo {
   return RATINGS[match >= c[0] ? 0 : match >= c[1] ? 1 : match >= c[2] ? 2 : 3];
 }
 
-/** Score multiplier for a combo: x1, then one more every 4 in a row, at most x5. */
-export function multiplier(combo: number): number {
-  return 1 + Math.min(4, Math.floor(combo / 4));
+/** The multiplier steps up one every this many hits in a row... */
+export const MULT_STEP = 4;
+/** ...a hit on a gold beat counting as this many (gold sections are short: the multiplier climbs twice as fast in them)... */
+export const GOLD_STREAK = 2;
+/** ...up to this, unless the level allows more (rules.ts; Chill's, and Cardio's outside gold). */
+export const MULT_TOP = 5;
+
+/** Score multiplier for a streak (PlayerScore.streak): x1, then one more every MULT_STEP, at most `top` (rules.ts topMultiplier). */
+export function multiplier(combo: number, top = MULT_TOP): number {
+  return 1 + Math.max(0, Math.min(top - 1, Math.floor(combo / MULT_STEP)));
 }
 
-/** The streak bar: progress to the next multiplier step (full at the top one). */
-export function streakFill(combo: number): number {
-  return multiplier(combo) >= 5 ? 1 : (combo % 4) / 4;
+/** The streak bar: progress to the next multiplier step (full at the top one, `top` as multiplier()). */
+export function streakFill(combo: number, top = MULT_TOP): number {
+  return multiplier(combo, top) >= top ? 1 : (combo % MULT_STEP) / MULT_STEP;
 }
 
 export interface PlayerScore {
   score: number;
+  /** Hits in a row. */
   combo: number;
+  /** What the multiplier is read from: as `combo`, but a hit on a gold beat counts GOLD_STREAK. */
+  streak: number;
   bestCombo: number;
   counts: Record<Rating, number>;
 }
 
 export function newPlayerScore(): PlayerScore {
-  return { score: 0, combo: 0, bestCombo: 0, counts: { perfect: 0, good: 0, ok: 0, miss: 0 } };
+  return { score: 0, combo: 0, streak: 0, bestCombo: 0, counts: { perfect: 0, good: 0, ok: 0, miss: 0 } };
 }
 
-/** Count a rating: the combo grows on a hit (and the multiplier with it) and resets on a miss. Returns the points won. */
-export function addRating(s: PlayerScore, r: RatingInfo): number {
+/** A gold beat hit Good or better scores this many times its points (after the multiplier). */
+export const GOLD_BONUS = 2;
+
+/** Whether a rating on a gold beat wins the gold bonus: Good or better (OK and Miss score as usual). */
+export function earnsGold(r: RatingInfo): boolean {
+  return r.rating === 'perfect' || r.rating === 'good';
+}
+
+/**
+ * Count a rating: the combo grows on a hit (and the multiplier with it,
+ * twice as fast on gold beats: GOLD_STREAK, up
+ * to `top`: the level's for this beat, rules.ts topMultiplier) and resets on
+ * a miss. On a gold beat (`gold`) a Good or better scores GOLD_BONUS times
+ * as much. Returns the points won.
+ */
+export function addRating(s: PlayerScore, r: RatingInfo, gold = false, top = MULT_TOP): number {
   s.counts[r.rating]++;
   s.combo = r.points > 0 ? s.combo + 1 : 0;
+  s.streak = r.points > 0 ? s.streak + (gold ? GOLD_STREAK : 1) : 0;
   if (s.combo > s.bestCombo) s.bestCombo = s.combo;
-  const pts = r.points * multiplier(s.combo);
+  const pts = r.points * multiplier(s.streak, top) * (gold && earnsGold(r) ? GOLD_BONUS : 1);
   s.score += pts;
   return pts;
 }
@@ -433,6 +463,10 @@ export interface Judgement {
   lit: Uint8Array;
   /** Share of the lost points from parts the camera didn't see (unseenShare). */
   unseen: number;
+  /** A gold beat hit Good or better: its points carry the gold bonus. */
+  gold: boolean;
+  /** The highest multiplier this beat could score at (the level's, in a gold section or not; rules.ts). */
+  top: number;
 }
 
 interface Window {
@@ -441,6 +475,8 @@ interface Window {
   late: number;
   /** The first judged beat of a new move: a Miss there is let go (nobody can know a move before seeing it). */
   grace: boolean;
+  /** A gold beat: Good or better scores GOLD_BONUS times as much. */
+  gold: boolean;
   targets: (Body2D | null)[];
   best: number[];
   /** Per player: the best frame's parts, and whether they were seen at all. */
@@ -456,7 +492,9 @@ interface Window {
  * best match. A window no camera frame fell in (the camera was stopped, the
  * tab hidden) is dropped unjudged; a player missing from frames that were
  * tracked scores 0 (Miss). A grace window (the first beat of a new move)
- * judges hits as usual but lets a Miss go: no rating, the combo stays.
+ * judges hits as usual but lets a Miss go: no rating, the combo stays. A
+ * gold window scores a Good or better GOLD_BONUS times as much, and its
+ * multiplier may go up to the level's gold top (rules.ts).
  */
 export class BeatJudge {
   private open: Window[] = [];
@@ -464,14 +502,18 @@ export class BeatJudge {
 
   private readonly scratch = createPartMatch();
 
-  constructor(readonly players: number, readonly strict: Strictness = CARDIO) {
+  constructor(
+    readonly players: number,
+    readonly strict: Strictness = CARDIO,
+    readonly rules: ScoreRules = rulesFor(strict.level),
+  ) {
     this.scores = Array.from({ length: players }, newPlayerScore);
   }
 
-  /** A beat to judge at song time t, with each player's target (null = not judged for that player), its window and whether it is a grace beat. */
-  add(t: number, targets: (Body2D | null)[], win: BeatWindow, grace = false): void {
+  /** A beat to judge at song time t, with each player's target (null = not judged for that player), its window, whether it is a grace beat and whether it is a gold one. */
+  add(t: number, targets: (Body2D | null)[], win: BeatWindow, grace = false, gold = false): void {
     if (targets.every((x) => !x)) return;
-    this.open.push({ t, early: win.early, late: win.late, grace, targets, best: targets.map(() => -1), parts: targets.map(createPartMatch), seen: targets.map(() => false), sampled: false });
+    this.open.push({ t, early: win.early, late: win.late, grace, gold, targets, best: targets.map(() => -1), parts: targets.map(createPartMatch), seen: targets.map(() => false), sampled: false });
   }
 
   /** Beats waiting to close. */
@@ -509,11 +551,12 @@ export class BeatJudge {
         const match = Math.max(0, win.best[p]);
         const info = rate(match, this.strict);
         if (win.grace && info.points === 0) continue;
-        const points = addRating(this.scores[p], info);
+        const top = topMultiplier(this.rules, win.gold);
+        const points = addRating(this.scores[p], info, win.gold, top);
         const parts = win.parts[p], seen = win.seen[p];
         const lit = new Uint8Array(NUM_PARTS);
         if (seen && (info.rating === 'ok' || info.rating === 'miss')) partsToLight(parts, match, this.strict, lit);
-        out.push({ player: p, t: win.t, match, info, points, seen, parts, lit, unseen: seen ? unseenShare(parts) : 1 });
+        out.push({ player: p, t: win.t, match, info, points, seen, parts, lit, unseen: seen ? unseenShare(parts) : 1, gold: win.gold && earnsGold(info), top });
       }
     }
     return out;

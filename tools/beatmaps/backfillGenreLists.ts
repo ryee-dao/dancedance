@@ -6,6 +6,7 @@
  *
  *   npx tsx tools/beatmaps/backfillGenreLists.ts [--dry-run] [--limit <n>] [--only <text>] [--parallel <n>]
  *   npx tsx tools/beatmaps/backfillGenreLists.ts --recombine   # no network: recompute lists from stored answers
+ *   npx tsx tools/beatmaps/backfillGenreLists.ts --outputs-only  # no network: rewrite songs.json / index.json from the stored lookups as they are (e.g. a new derived field such as primaryArtist)
  *   npx tsx tools/beatmaps/backfillGenreLists.ts --report      # no network: print the summary
  *   npx tsx tools/beatmaps/backfillGenreLists.ts --echo        # no network: how often each site's song answer repeats its artist answer
  *   npx tsx tools/beatmaps/backfillGenreLists.ts --refresh musicbrainz[,wikidata]  # ask those sources again (after a matcher fix)
@@ -158,7 +159,7 @@ async function main(): Promise<void> {
   }
   if (flag('--recombine')) {
     for (const r of Object.values(records)) Object.assign(r, recombine(r.sources));
-  } else {
+  } else if (!flag('--outputs-only')) {
     const refresh = (arg('--refresh') ?? '').split(',').filter(Boolean) as SourceId[];
     for (const r of Object.values(records)) for (const id of refresh) delete r.sources[id];
     const todo = dueSongs(catalog, records, new Date(), limit, 0).filter((c) => !only || `${c.artist} ${c.title}`.toLowerCase().includes(only));
@@ -190,7 +191,8 @@ async function main(): Promise<void> {
       const r = records[c.key];
       if (r && !r.videoIds.includes(c.videoId)) r.videoIds.push(c.videoId);
     }
-    await writeFile(GENRES, renderGenresFile(genresText, records, now));
+    // --outputs-only: genres.json is read, never rewritten.
+    if (!flag('--outputs-only')) await writeFile(GENRES, renderGenresFile(genresText, records, now));
     applyGenreLists(songs, records);
     await writeFile(SONGS, renderSongs(songsText, songs, now));
     const index = JSON.parse(indexText) as { analyzerVersion: string; songs: Record<string, { bpm: number; duration: number }> };

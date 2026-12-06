@@ -107,7 +107,10 @@ describe('relay client', () => {
     expect(explainRelayError('passphrase').error).toBe('passphrase');
   });
   it('health', async () => {
-    expect(await relayHealth('https://x.dev', fake(200, { ok: true, repo: 'jo/dd', passphrase: true }))).toEqual({ ok: true, repo: 'jo/dd', passphrase: true, version: 1 });
+    expect(await relayHealth('https://x.dev', fake(200, { ok: true, repo: 'jo/dd', passphrase: true }))).toEqual({ ok: true, repo: 'jo/dd', passphrase: true, version: 1, freeAdds: 0, remove: false });
+    // Version 4: the free allowance and whether deleting is on; no passphrase = no limit.
+    expect(await relayHealth('https://x.dev', fake(200, { ok: true, passphrase: true, freeAdds: 3, remove: true, version: 4 }))).toMatchObject({ freeAdds: 3, remove: true, version: 4 });
+    expect((await relayHealth('https://x.dev', fake(200, { ok: true, passphrase: false, freeAdds: null, version: 4 })))?.freeAdds).toBeNull();
     expect(await relayHealth('https://x.dev', fake(404, {}))).toBeNull();
     expect((await relayHealth('https://x.dev', fake(200, { ok: true, version: 2 })))?.version).toBe(2);
   });

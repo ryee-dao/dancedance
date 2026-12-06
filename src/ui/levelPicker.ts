@@ -25,8 +25,13 @@ export interface LevelPickerOptions {
   onPick(level: Intensity): void;
   /** The song's best-score key base (play.ts: the video ID, or `file:<title>`): each level then shows this device's high score. Leave out for Shuffle. */
   scoreSong?: string;
-  /** A secondary action under the levels (e.g. "Remove from My added songs"). */
-  extra?: { label: string; onSelect(): void };
+  /** Secondary actions under the levels (e.g. "Remove from My added songs", "Delete for everyone…"). */
+  extra?: PickerExtra | readonly PickerExtra[];
+}
+
+export interface PickerExtra {
+  label: string;
+  onSelect(): void;
 }
 
 /** Opens the picker; returns a function that closes it without picking. */
@@ -71,6 +76,7 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
   };
   showPlayers();
   showBest();
+  const extras: readonly PickerExtra[] = !o.extra ? [] : Array.isArray(o.extra) ? (o.extra as readonly PickerExtra[]) : [o.extra as PickerExtra];
   const card = h(
     'div',
     { class: 'picker-card', role: 'dialog', 'aria-modal': 'true', 'aria-label': `Choose a level for ${o.title}` },
@@ -78,7 +84,7 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
     h('p', { class: 'picker-title' }, o.title),
     h('div', { class: 'picker-players', role: 'group', 'aria-label': 'Players' }, ...players),
     h('div', { class: 'picker-levels' }, ...buttons),
-    o.extra && h('div', { class: 'picker-extra' }, h('button', { class: 'btn btn-quiet btn-small', type: 'button', 'data-extra': '1' }, o.extra.label)),
+    extras.length > 0 && h('div', { class: 'picker-extra' }, ...extras.map((x, i) => h('button', { class: 'btn btn-quiet btn-small', type: 'button', 'data-extra': String(i) }, x.label))),
   );
   const root = h('div', { class: 'picker-backdrop' }, card);
   let open = true;
@@ -104,9 +110,10 @@ export function openLevelPicker(o: LevelPickerOptions): () => void {
       showBest();
       return;
     }
-    if ((e.target as HTMLElement).closest('[data-extra]')) {
+    const xb = (e.target as HTMLElement).closest<HTMLElement>('[data-extra]');
+    if (xb) {
       close(false);
-      o.extra?.onSelect();
+      extras[Number(xb.dataset.extra)]?.onSelect();
       return;
     }
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-level]');

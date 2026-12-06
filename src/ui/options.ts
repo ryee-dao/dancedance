@@ -209,6 +209,13 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
         'Score points by matching the coach, using this device’s camera. Your browser asks for the camera when a song starts. The picture stays on this device: it is never shown, recorded or sent anywhere. Only your outline is drawn.',
       ),
       h('div', { class: 'opt-row' }, ...cameraButtons),
+      h('p', { class: 'note opt-subnote' }, 'Scoring has sound effects: a boom when the song drops, a chime each time your multiplier goes up, a sparkle for a gold beat (double points on the first beat of a drop).'),
+      h(
+        'div',
+        { class: 'opt-row opt-subrow' },
+        h('button', { class: 'btn', type: 'button', 'data-action': 'sfx-sample' }, 'Hear them'),
+        h('span', { class: 'opt-status' }, 'Plays each sound once.'),
+      ),
     );
 
   // --- app update (TV, shell bridge v5+) ---------------------------------------
@@ -455,6 +462,14 @@ export function createOptions(nav: Nav, opts: { focusAction?: string } = {}): Sc
     if (t.dataset.camera) {
       store.updateSettings({ cameraScoring: t.dataset.camera === 'true' });
       renderState();
+      return;
+    }
+    if (t.dataset.action === 'sfx-sample') {
+      // Loaded only now (it comes with camera scoring); the click lets the page make sound.
+      void import('./camera/sfx').then(
+        (m) => m.sfx.sample(),
+        () => undefined,
+      );
       return;
     }
     if (t.dataset.routine) {

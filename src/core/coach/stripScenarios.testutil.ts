@@ -8,17 +8,18 @@
  * (fakeCanvas.ts); stripAudit.testutil.ts finds what overlaps.
  */
 
-import { comboName, type SigStep } from '../choreo/generator';
+import { MAX_NAME, comboName, shortName, type SigStep } from '../choreo/generator';
 import { ITUNES_GENRES, LIST_GENRES } from '../choreo/genreVocab.testutil';
-import { MOVES } from '../choreo/moves';
+import { IDLE_MOVE, MOVES } from '../choreo/moves';
+import { getPool } from '../choreo/pool';
 import { resolveSongStyle, styleLabel } from '../choreo/songStyle';
 import type { CameraReserve } from './cameraLayout';
 import { DuoRenderer2D, type DuoCard, type DuoSceneInfo, type DuoStripInfo } from './duoRenderer';
 import { KIND_LABEL } from './duoTracks';
 import type { FakeDocument } from './fakeCanvas';
-import { StageRenderer2D, twoLines, type SceneInfo, type StripCard, type StripInfo } from './renderer';
+import { StageRenderer2D, nameWidths, type SceneInfo, type StripCard, type StripInfo } from './renderer';
 import { createPose, createSkeleton, solveSkeleton, type Skeleton } from './skeleton';
-import { audit, begin, collect, instrument, truncated, type Probe, type Violation } from './stripAudit.testutil';
+import { MIN_TEXT, audit, begin, collect, fmtBox, instrument, truncated, type Probe, type Violation } from './stripAudit.testutil';
 
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
@@ -42,11 +43,10 @@ function measurer(doc: FakeDocument) {
 
 export function extremes(doc: FakeDocument) {
   const m = measurer(doc);
-  const ctx = doc.createElement('canvas').getContext('2d');
   const names = [...new Set(MOVES.map((x) => x.name))];
   const by = (f: (n: string) => number) => names.reduce((a, b) => (f(b) > f(a) ? b : a));
   const wide = (n: string) => m(n, 900);
-  const split = (n: string) => Math.max(...twoLines(ctx, n, 0, 100, 850, FONT).map((l) => m(l, 900)));
+  const split = (n: string) => Math.min(...nameWidths(n, (w) => m(w, 900)).slice(0, 2));
   const word = (n: string) => Math.max(...n.split(' ').map((w) => m(w, 900)));
   const widest = by(wide);
   const widestSplit = by(split);
@@ -219,4 +219,166 @@ export function runStripAudit(doc: FakeDocument, o: AuditOptions = {}): { scenar
   const cuts = new Map<string, string>();
   const scenarios = runSingle(doc, o, X, sk, findings, cuts) + runDuo(doc, o, X, sk, findings, cuts);
   return { scenarios, findings, ellipsized: [...cuts.keys()], extremes: X };
+}
+
+// ---------------------------------------------------------------------------
+// Every name the app can produce, on every card, in every layout.
+
+/**
+ * Every move name the strip can show: the catalogue's, the pool's variations and ornaments (as the generator
+ * shortens them: withShortName), every song combo (comboName of any two dance moves; the duo's swap-roles combo
+ * is the same pairs the other way round), "Get ready" and the idle move.
+ */
+export function appNames(): string[] {
+  const p = getPool();
+  const shown = (m: { name: string; base?: string; id: string }) => (m.name.length <= MAX_NAME || m.base === m.id ? m.name : shortName(m.name));
+  const out = new Set<string>(['Get ready', IDLE_MOVE.name, 'Song Combo']);
+  for (const m of MOVES) out.add(m.name);
+  for (const m of p.variations) out.add(shown(m));
+  for (const m of p.ornaments.all()) out.add(shown(m));
+  const dance = MOVES.filter((m) => !m.idle && !m.cooldown);
+  const step = (move: (typeof MOVES)[number]) => ({ move, mirror: false }) as SigStep;
+  for (const a of dance) for (const b of dance) if (a !== b) out.add(comboName([step(a), step(b)]));
+  return [...out];
+}
+
+/**
+ * The names no other name beats: a name is left out when another one is at least as wide on one line, on its best
+ * two lines and on its best three (nameWidths: the breaks the strip may make), and at least as tall in ink (accented
+ * capitals, descenders). Whatever box the strip gives a name, a name left out fits at a size at least as large as
+ * the one that beats it, so checking these checks every name.
+ */
+export function nameFrontier(doc: FakeDocument, names: readonly string[]): string[] {
+  const m = measurer(doc);
+  const cache = new Map<string, number>();
+  const wordW = (w: string) => {
+    let v = cache.get(w);
+    if (v === undefined) cache.set(w, (v = m(w, 900)));
+    return v;
+  };
+  const tall = (n: string) => (/[À-ÖØ-ÞĀ-ſ]/.test(n.replace(/[a-zà-ÿ]/g, '')) ? 1 : 0);
+  const deep = (n: string) => (/[gjpqyQ,;()[\]çÇşŞţŢąęįųĄĘĮŲ]/.test(n) ? 1 : 0);
+  const pts = names.map((n) => {
+    return { n, v: [...nameWidths(n, wordW), tall(n), deep(n)] };
+  });
+  pts.sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || b.v[2] - a.v[2]);
+  const front: typeof pts = [];
+  for (const p of pts) if (!front.some((q) => q.v.every((x, i) => x >= p.v[i]))) front.push(p);
+  return front.map((p) => p.n);
+}
+
+/** The name whose widest line, laid out on its best one, two or three lines (nameWidths), is the widest: that line's width in em at weight 900. */
+export function widestName(doc: FakeDocument, names: readonly string[]): { name: string; em: number } {
+  const m = measurer(doc);
+  let best = { name: '', em: 0 };
+  for (const n of names) {
+    const em = Math.min(...nameWidths(n, (w) => m(w, 900))) / 100;
+    if (em > best.em) best = { name: n, em };
+  }
+  return best;
+}
+
+export const NAME_SIZES: [number, number][] = [...SIZES, [390, 844], [844, 390], [1024, 768], [768, 1024]];
+
+export interface NameAudit {
+  frames: number;
+  names: string[];
+  findings: Finding[];
+  /** Names (or their lines) drawn cut short: "layout: wanted -> drawn". */
+  cut: string[];
+  /** ...of those, the ones cut at a size above MIN_TEXT (the ellipsis is only for a name too wide at MIN_TEXT). */
+  cutAboveMin: string[];
+  /** Labels (NOW · …, NEXT, THEN, both) drawn cut short. */
+  labelCut: string[];
+  /** Layouts where a frame has no "NOW" label. */
+  nowMissing: string[];
+  /** Layouts whose cards' panels differ from one name to another (a card changing size with its name). */
+  panelsVary: string[];
+  /** Every name text drawn: scenario -> "text@x,y,size" lines (to compare two versions of the renderer). */
+  draws: Map<string, string[]>;
+}
+
+const isLabel = (t: string) => /^(NOW|NEXT|THEN|both)\b/.test(t);
+
+/** Each of `names` on every card (NOW, NEXT, THEN; one and two players; shared and per-player rows), in every layout. */
+export function runNameAudit(doc: FakeDocument, names: readonly string[], sizes: [number, number][] = NAME_SIZES): NameAudit {
+  const sk = posed();
+  const findings: Finding[] = [];
+  const cut = new Set<string>();
+  const cutAboveMin = new Set<string>();
+  const labelCut = new Set<string>();
+  const nowMissing = new Set<string>();
+  const panels = new Map<string, string>();
+  const panelsVary = new Set<string>();
+  const draws = new Map<string, string[]>();
+  let frames = 0;
+  const run = (probe: Probe, draw: () => void, f: Parameters<typeof audit>[1], scenario: string) => {
+    begin(probe);
+    draw();
+    const els = collect(probe);
+    for (const v of audit(els, f)) findings.push({ scenario, v });
+    const [view, rest] = scenario.split(' | ');
+    if (!els.some((e) => e.kind === 'text' && e.text!.startsWith('NOW'))) nowMissing.add(view);
+    for (const t of truncated(els)) {
+      if (isLabel(t.wanted!)) {
+        labelCut.add(`${view}: "${t.wanted}" -> "${t.text}"`);
+        continue;
+      }
+      cut.add(`${view}: "${t.wanted}" -> "${t.text}"`);
+      if (t.size! > Math.ceil(f.H * MIN_TEXT)) cutAboveMin.add(`${view}: "${t.wanted}" -> "${t.text}" at ${t.size}px`);
+    }
+    // The same cards (the states differ in the countdown and the kind of card only) are the same panels for every name.
+    const key = `${view} ${rest.replace(/ name=.*$/, '')}`;
+    const boxes = els.filter((e) => e.kind === 'panel').map((e) => fmtBox(e.box)).join(' ');
+    if ((panels.get(key) ?? boxes) !== boxes) panelsVary.add(key);
+    panels.set(key, boxes);
+    draws.set(scenario, els.filter((e) => e.kind === 'text' && !isLabel(e.wanted!)).map((e) => `${e.text}@${e.box.x0.toFixed(1)},${e.box.y1.toFixed(1)},${e.size}`));
+    frames++;
+  };
+  for (const [W, H] of sizes) for (const cam of [false, true]) {
+    {
+      const cv = doc.createElement('canvas') as unknown as HTMLCanvasElement;
+      const r = new StageRenderer2D(cv);
+      r.quality = { cached: false };
+      r.resize(W, H, true, HUD, cam ? { players: 1, aspect: 4 / 3 } : null);
+      const probe = instrument(r, doc, (a) => a[4] as number);
+      r.painter.draw = () => {};
+      const S = r.layout.strip!;
+      const view = `${W}x${H} 1P ${S.far ? 'far' : S.vertical ? 'vertical' : 'horizontal'}`;
+      names.forEach((name, k) => {
+        for (const beats of [Infinity, 2]) {
+          const s: StripInfo = { now: name, sig: beats === 2, progress: 0.5, beatsToChange: beats, style: beats === 2 ? 'Pop' : undefined, next: { name, skeleton: sk[k % sk.length] }, after: { name, skeleton: sk[(k + 1) % sk.length] } };
+          r.invalidate();
+          run(probe, () => r.render(sk[0], { t: 1 + k * 0.1, beat: 2, half: false, energy: 0.4, strip: s }), { W, H, S, hudY: hudY(H) }, `${view} | beats=${beats} name="${name}"`);
+        }
+      });
+    }
+    {
+      const cv = doc.createElement('canvas') as unknown as HTMLCanvasElement;
+      const r = new DuoRenderer2D(cv);
+      r.quality = { cached: false };
+      r.resize(W, H, true, HUD, cam ? { players: 2, aspect: 4 / 3 } : null);
+      const probe = instrument(r, doc, () => r.layout.h * 0.02);
+      const ro = r as unknown as Record<string, { draw?: unknown } | unknown>;
+      (ro.fig1 as { draw: unknown }).draw = (ro.fig2 as { draw: unknown }).draw = () => {};
+      ro.marker = ro.tag = () => {};
+      const S = r.layout.strip!;
+      const view = `${W}x${H} 2P ${S.far ? 'far' : S.vertical ? 'vertical' : 'horizontal'}`;
+      const shared = (n: string, thumbs: 0 | 1 | 2): DuoCard => ({ shared: true, name1: n, name2: n, sk1: thumbs ? sk[1] : null, sk2: thumbs === 2 ? sk[2] : null, pair: thumbs === 2 });
+      const diff = (n: string, thumbs: boolean): DuoCard => ({ shared: false, name1: n, name2: n, sk1: thumbs ? sk[3] : null, sk2: thumbs ? sk[1] : null, pair: false });
+      names.forEach((name, k) => {
+        const sets: [DuoCard, DuoCard, DuoCard | null, number][] = [
+          [shared(name, 0), shared(name, 1), shared(name, 0), Infinity],
+          [diff(name, false), diff(name, true), diff(name, false), 2],
+          [shared(name, 0), shared(name, 2), null, 2],
+        ];
+        sets.forEach(([now, next, after, beats], j) => {
+          const s: DuoStripInfo = { label: j === 1 ? 'DIFFERENT MOVES' : 'TOGETHER', sig: false, now, progress: 0.5, beatsToChange: beats, next, after };
+          (r as unknown as { stripKey: string }).stripKey = '';
+          run(probe, () => r.render(sk[0], sk[0], { t: 1 + k * 0.1, beat: 2, half: false, energy: 0.4, strip: s, z1: 0, z2: 0, prop: null }), { W, H, S, hudY: hudY(H) }, `${view} | set=${j} name="${name}"`);
+        });
+      });
+    }
+  }
+  return { frames, names: [...names], findings, cut: [...cut], cutAboveMin: [...cutAboveMin], labelCut: [...labelCut], nowMissing: [...nowMissing], panelsVary: [...panelsVary], draws };
 }

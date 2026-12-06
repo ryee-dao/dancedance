@@ -249,6 +249,9 @@ class CoachStageImpl implements CoachStage {
     setCue: (p, cue) => {
       if (p === 0 && this.r) this.r.cue = cue;
     },
+    setGold: (gold) => {
+      if (this.r) this.r.gold = gold;
+    },
   };
 
   constructor(private deps: CoachStageDeps) {

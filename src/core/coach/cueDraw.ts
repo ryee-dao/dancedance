@@ -2,7 +2,7 @@
  * Camera scoring's cue on a dancer (core/camera/cue.ts): each body part the
  * player has wrong washed over in a see-through hot red-orange (the dancer
  * still shows under it), and the floor ring's colour (how close the player
- * is overall).
+ * is overall), and a gold section's halo round that ring.
  *
  * The parts are plain strokes over the drawn figure in every tier: at most
  * one stroke for the arms, one for the legs and one fill for the torso (two
@@ -14,6 +14,7 @@
 import { TORSO } from '../camera/body';
 import { WRONG_COLOR, WRONG_RIM, cueColor, type CoachCue } from '../camera/cue';
 import { J } from './skeleton';
+import type { GoldDress } from './goldGear';
 import type { SpriteCache } from './sprites';
 import { spriteEllipse, spriteRing } from './spriteParts';
 
@@ -158,6 +159,69 @@ export function drawCueRing(c: CanvasRenderingContext2D, cue: CoachCue, x: numbe
 /** The ring's screen box (x0, y0, x1, y1) for dirty-rectangle redraws. */
 export function cueRingBox(x: number, floorY: number, scale: number, out: Float64Array): Float64Array {
   const rx = scale * RING_RX + Math.max(2, scale * 0.014) + 3, ry = scale * RING_RY + Math.max(2, scale * 0.014) + 3;
+  const y = floorY + scale * 0.012;
+  out[0] = x - rx;
+  out[1] = y - ry;
+  out[2] = x + rx;
+  out[3] = y + ry;
+  return out;
+}
+
+/** Camera scoring's gold section on the stage (core/camera/gold.ts): how far in (0..1, eased in and out) and the beat's throb (0..1; 0 with reduced motion). */
+export interface StageGold {
+  level: number;
+  pulse: number;
+  /** What the dancers wear in this section (goldGear.ts; null / absent: no outfit). */
+  dress?: GoldDress | null;
+}
+
+/** The gold of a gold section: the panels' borders and the halo round the floor ring. */
+export const GOLD_LINE = '#ffc93c';
+/** The halo sits this much outside the floor ring (× its size), and widens by this much on the beat. */
+const HALO_OUT = 1.14;
+const HALO_PULSE = 0.06;
+
+/**
+ * A gold section's halo round the floor ring at (x, floorY): a gold ring
+ * outside it and a fainter wider one for a glow, throbbing with the beat.
+ * The ring itself (and its colour for how close the player is) is drawn as
+ * usual inside it. No shadows or filters. `ringRx` / `ringRy`: the ring's
+ * size (× scale) when it isn't the cue ring's (the duo's player rings).
+ */
+export function drawGoldHalo(c: CanvasRenderingContext2D, gold: StageGold, x: number, floorY: number, scale: number, sprites: SpriteCache | null, ringRx = RING_RX, ringRy = RING_RY): void {
+  if (!(gold.level > 0.01)) return;
+  const k = HALO_OUT + HALO_PULSE * gold.pulse;
+  const rx = scale * ringRx * k, ry = scale * ringRy * k, lw = Math.max(2, scale * 0.016);
+  const y = floorY + scale * 0.012;
+  const a0 = c.globalAlpha;
+  const a = gold.level * (0.65 + 0.35 * gold.pulse);
+  if (sprites) {
+    c.globalAlpha = a0 * a * 0.3;
+    spriteRing(sprites, c, GOLD_LINE, x, y, rx * 1.06, ry * 1.2, lw * 2.6);
+    c.globalAlpha = a0 * a;
+    spriteRing(sprites, c, GOLD_LINE, x, y, rx, ry, lw);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  } else {
+    c.strokeStyle = GOLD_LINE;
+    c.globalAlpha = a0 * a * 0.3;
+    c.lineWidth = lw * 2.6;
+    c.beginPath();
+    c.ellipse(x, y, rx * 1.06, ry * 1.2, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.globalAlpha = a0 * a;
+    c.lineWidth = lw;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.globalAlpha = a0;
+}
+
+/** The halo's screen box (x0, y0, x1, y1) at its widest, for dirty-rectangle redraws. */
+export function goldHaloBox(x: number, floorY: number, scale: number, out: Float64Array, ringRx = RING_RX, ringRy = RING_RY): Float64Array {
+  const k = (HALO_OUT + HALO_PULSE) * 1.06;
+  const pad = Math.max(2, scale * 0.016) * 2.6 + 3;
+  const rx = scale * ringRx * k + pad, ry = scale * ringRy * k * 1.2 + pad;
   const y = floorY + scale * 0.012;
   out[0] = x - rx;
   out[1] = y - ry;

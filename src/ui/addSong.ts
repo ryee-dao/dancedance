@@ -2,14 +2,20 @@
  * "Add a song" (web): search real songs (iTunes and Deezer), pick one, and ask the
  * GitHub beat-map job to find it on YouTube and make its beat map. The song
  * then waits in "My added songs" on the home screen until it is published.
+ *
+ * "Only on this device" (a box remembered in settings): the job still finds the video and makes
+ * the beat map, but never lists the song for others; it shows up in this browser only.
+ * With a relay that allows a few songs without its passphrase, the screen says how many are
+ * left and asks for the passphrase before sending once they are used.
  */
 
 import starterData from '../data/starter.json';
-import { songKey } from '../beat/cloud';
+import { newUnlistedToken, songKey } from '../beat/cloud';
+import { store } from '../store';
 import { addedSongs } from './addedSongs';
 import { formatTime, h, type Nav, type Screen } from './dom';
 import { ensureFocus, focusEl, popScope, pushScope, type Scope } from './focusNav';
-import { connectionLabel, disconnectGithub, githubConnection, isConnected, openConnectDialog, sendSong } from './githubConnect';
+import { connectionLabel, disconnectGithub, freeAddsLeft, githubConnection, isConnected, openConnectDialog, relayInfo, sendSong } from './githubConnect';
 import { createHealthPanel } from './songHealth';
 import { findItunesTrackId, searchSongs, SongSearchError, type SongHit } from './songSearch';
 import { toast } from './toast';
@@ -27,7 +33,8 @@ function have(hit: SongHit): Have {
   return addedSongs.stateOf(hit.key) ?? (STARTER_KEYS.has(hit.key) ? 'starter' : null);
 }
 
-export function createAddSong(nav: Nav): Screen {
+/** `query`: text to search for straight away (the home screen's search found no song in the library). */
+export function createAddSong(nav: Nav, query?: string): Screen {
   const input = h('input', {
     id: 'song-search',
     class: 'text-input search-input',
@@ -43,6 +50,18 @@ export function createAddSong(nav: Nav): Screen {
   const status = h('p', { id: 'search-status', class: 'search-status', role: 'status', 'aria-live': 'polite' });
   const list = h('div', { id: 'search-results', class: 'results', role: 'list', 'aria-label': 'Songs found' });
   const connLine = h('div', { class: 'conn-line' });
+  // "Only on this device": remembered until changed.
+  const onlyHere = h('input', { id: 'add-only-here', class: 'check-input', type: 'checkbox', 'aria-describedby': 'add-only-hint' });
+  onlyHere.checked = store.settings().addOnlyHere;
+  onlyHere.addEventListener('change', () => store.updateSettings({ addOnlyHere: onlyHere.checked }));
+  const onlyRow = h(
+    'div',
+    { class: 'check-row' },
+    onlyHere,
+    h('label', { for: 'add-only-here', class: 'check-label' }, 'Only on this device: don’t add it to the shared song list'),
+  );
+  const onlyHint = h('p', { id: 'add-only-hint', class: 'note check-hint' }, 'Others won’t see it in the app. The cloud still finds it and works out its beats.');
+  const freeLine = h('p', { class: 'note free-adds', role: 'status' });
   // Is adding songs working right now? Checked when this screen opens; problems are listed here.
   const health = createHealthPanel({ compact: true });
 
@@ -58,6 +77,9 @@ export function createAddSong(nav: Nav): Screen {
     health.el,
     h('label', { class: 'field-label', for: 'song-search' }, 'Find a song'),
     input,
+    onlyRow,
+    onlyHint,
+    freeLine,
     status,
     list,
     connLine,
@@ -90,6 +112,17 @@ export function createAddSong(nav: Nav): Screen {
           )
         : h('p', { class: 'note' }, 'The first time you add a song, DanceDance asks how to reach your GitHub repository’s beat-map job: a relay address or a GitHub token.'),
     );
+  }
+
+  /** "2 of 3 free songs left" while the relay allows a few songs without its passphrase. */
+  function renderFree(): void {
+    const f = freeAddsLeft();
+    freeLine.hidden = !f;
+    freeLine.textContent = !f
+      ? ''
+      : f.left > 0
+        ? `${f.left} of ${f.of} free song${f.of === 1 ? '' : 's'} left. After that, adding songs needs a passphrase from the site’s owner.`
+        : `You’ve used your ${f.of} free song${f.of === 1 ? '' : 's'}. Adding more needs a passphrase: ask the site’s owner.`;
   }
 
   function renderResults(): void {
@@ -180,6 +213,10 @@ export function createAddSong(nav: Nav): Screen {
       schedule(true);
     }
   });
+  if (query?.trim()) {
+    input.value = query.trim();
+    schedule(true);
+  }
   const onOnline = () => {
     if (status.dataset.kind === 'error' && input.value.trim().length >= MIN_CHARS) schedule(true);
   };
@@ -190,6 +227,9 @@ export function createAddSong(nav: Nav): Screen {
     closeDialog?.();
     const state = have(hit);
     const addBtn = h('button', { class: 'btn btn-primary', type: 'button', 'data-action': 'confirm-add' }, 'Add song');
+    // One token per song while this dialog is open: "Try again" sends the same request.
+    const unlisted = onlyHere.checked ? newUnlistedToken() : undefined;
+    const free = freeAddsLeft();
     const msg = h('p', { class: 'form-msg', role: 'alert' });
     const already =
       state === 'added'
@@ -220,6 +260,8 @@ export function createAddSong(nav: Nav): Screen {
         already ??
           'Your GitHub repository’s beat-map job finds this song on YouTube and works out its beats. It usually appears on the home screen in 3–5 minutes.',
       ),
+      !already && unlisted && h('p', { class: 'dialog-text' }, 'Only on this device: it won’t be added to the shared song list, so others won’t see it.'),
+      !already && free && h('p', { class: 'dialog-text' }, free.left > 0 ? `${free.left} of ${free.of} free songs left.` : 'You’ve used your free songs: you’ll be asked for the passphrase.'),
       msg,
       h(
         'div',
@@ -281,16 +323,18 @@ export function createAddSong(nav: Nav): Screen {
         durationSec: hit.durationSec,
         artworkUrl: hit.artworkUrl || undefined,
         trackId: hit.trackId || undefined,
+        ...(unlisted ? { unlisted } : {}),
       });
       busy = false;
       addBtn.textContent = 'Add song';
       if (!alive) return;
+      renderFree();
       if (res.ok) {
         close(true);
         renderResults();
         const again = list.querySelector<HTMLElement>(`[data-index="${hits.indexOf(hit)}"]`);
         if (again) focusEl(again, { instant: true });
-        toast(`“${hit.title}” is being added. It usually takes 3–5 minutes. You’ll find it on the home screen.`, 6000);
+        toast(`“${hit.title}” is being added${unlisted ? ' on this device only' : ''}. It usually takes 3–5 minutes. You’ll find it on the home screen.`, 6000);
         return;
       }
       if (res.needs) {
@@ -365,6 +409,10 @@ export function createAddSong(nav: Nav): Screen {
   addedSongs.addEventListener('change', onAdded);
 
   renderConn();
+  renderFree();
+  // The relay's free adds (and version) are read once a session: the hint shows when known.
+  const relay = githubConnection().relay;
+  if (relay) void relayInfo(relay).then(() => alive && renderFree());
   setStatus('Type a song title, an artist, or both.');
 
   const scope: Scope = {

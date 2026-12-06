@@ -31,6 +31,9 @@
  * - Then the rules the pipeline applies on every run are applied to the result, so it reads as if
  *   one run had made it: songs.json `hasMap` follows the map files, a 'map-pending' note goes once
  *   its song has a map (or is no longer listed), and a failed request goes once its song is listed.
+ *   A song deleted for everyone (a 'removed' tombstone in songs-status.json, tools/beatmaps/remove.ts)
+ *   stays deleted: a songs.json entry it covers goes, even if the other side had changed it.
+ *   Unlisted requests' answers ('added') and tombstones are never dropped by the listed-song rule.
  *
  * It refuses (exit 1 with an ::error line, writing nothing) rather than guess: unreadable JSON, a
  * collection that is not the expected shape, two songs.json entries with the same key, a path
@@ -213,6 +216,18 @@ export function mergePreviewFields(merged: Obj, base: Obj, ours: Obj, theirs: Ob
 }
 
 /**
+ * A song deleted for everyone on one side stays deleted: a tombstone ('removed') new on either
+ * side wins over the other side's change to that entry (a run that started before the delete).
+ */
+export function keepNewTombstones(merged: Obj, base: Obj, ours: Obj, theirs: Obj): void {
+  for (const side of [ours, theirs]) {
+    for (const [k, v] of Object.entries(side)) {
+      if (isObj(v) && v.state === 'removed' && !deepEqual(base[k], v)) merged[k] = v;
+    }
+  }
+}
+
+/**
  * Merge one aggregate file. Returns the new text, or undefined when the file should not exist.
  * Only called when both sides changed it.
  */
@@ -233,6 +248,7 @@ export function mergeAggregate(path: string, v: Versions): string | undefined {
   const cols = shape.field ? (['base', 'ours', 'theirs'] as const).map((side, i) => collection(docs[i], shape, path, side)) : [];
   const merged = shape.field ? mergeKeyed(cols[0], cols[1], cols[2]) : {};
   if (PREVIEW_FILES.has(path)) mergePreviewFields(merged, cols[0], cols[1], cols[2]);
+  if (path === 'public/songs-status.json') keepNewTombstones(merged, cols[0], cols[1], cols[2]);
   const isIndex = path === 'public/beatmaps/index.json';
   // Fields in this run's order, then any only the tip has.
   const out: Obj = {};
@@ -269,10 +285,18 @@ export function mergeMapFile(path: string, v: Versions): string | undefined {
 export function applyPipelineRules(files: { songs?: string; songsStatus?: string }, hasMapFile: (id: string) => boolean, stamp: string): { songs?: string; songsStatus?: string } {
   const out: { songs?: string; songsStatus?: string } = {};
   const songsDoc = parseJson(files.songs, 'public/songs.json');
+  const statusDoc = parseJson(files.songsStatus, 'public/songs-status.json');
+  const tombs = isObj(statusDoc) && isObj(statusDoc.requests) ? Object.entries(statusDoc.requests).filter((e): e is [string, Obj] => isObj(e[1]) && e[1].state === 'removed') : [];
   const listed = new Map<string, string>(); // songKey -> videoId
   if (songsDoc !== undefined) {
     if (!isObj(songsDoc) || !Array.isArray(songsDoc.songs)) throw new MergeError('public/songs.json has no songs list');
     const before = JSON.stringify(songsDoc.songs);
+    // Deleted for everyone: an entry a tombstone covers goes (as remove.ts dropTombstoned).
+    songsDoc.songs = songsDoc.songs.filter((s) => {
+      if (!isObj(s) || typeof s.artist !== 'string' || typeof s.title !== 'string') return true;
+      const key = songKey(s.artist, s.title);
+      return !tombs.some(([k, r]) => (k === key || (typeof r.videoId === 'string' && r.videoId === s.videoId)) && !(String(s.addedAt ?? '') > String(r.lastTried ?? '')));
+    });
     for (const s of songsDoc.songs) {
       if (!isObj(s) || typeof s.videoId !== 'string') throw new MergeError('public/songs.json has an entry without a videoId');
       listed.set(songsListKey(s), s.videoId);
@@ -280,7 +304,6 @@ export function applyPipelineRules(files: { songs?: string; songsStatus?: string
     }
     if (JSON.stringify(songsDoc.songs) !== before) out.songs = renderMerged(songsDoc, undefined, stamp);
   }
-  const statusDoc = parseJson(files.songsStatus, 'public/songs-status.json');
   if (statusDoc !== undefined) {
     if (!isObj(statusDoc) || !isObj(statusDoc.requests)) throw new MergeError('public/songs-status.json has no requests object');
     const reqs = statusDoc.requests;
@@ -289,6 +312,7 @@ export function applyPipelineRules(files: { songs?: string; songsStatus?: string
     for (const [key, r] of Object.entries(reqs)) {
       if (!isObj(r)) continue;
       const pending = r.state === 'map-pending';
+      if (r.state === 'added' || r.state === 'removed') continue;
       const drop = pending
         ? typeof r.videoId !== 'string' || hasMapFile(r.videoId) || (songsDoc !== undefined && !listedIds.has(r.videoId))
         : listed.has(key);

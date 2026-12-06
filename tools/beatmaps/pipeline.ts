@@ -6,7 +6,7 @@
  * Every side effect that touches YouTube, ffmpeg, the clock or randomness is
  * injected through `Deps`, so tests can run the whole pipeline with stubs.
  */
-import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ANALYZER_VERSION, analyzeOffline, beatSpan, parse, serialize, type BeatMap } from '../../src/core/analysis';
 import type { GenreLookup, SongQuery } from '../../src/genre';
@@ -19,8 +19,10 @@ import type { OfficialSong } from './itunes';
 import { applyPreviewStates, duePreviews, PREVIEW_GAP_MS, previewDue, PREVIEWS_PER_RUN, previewStates, shareFound, type PreviewCandidate, type PreviewLookup, type PreviewReport, type PreviewRequest, type PreviewState } from './previews';
 import { ALT_WINDOW, MAX_ADDS, degradedSearch, fallbackQueries, judgeVideo, mergeSearches, needsMoreSearch, notFoundMessage, parseSearch, parseVideoInfo, rankCandidates, searchQueries, type Ranked, type SearchEntry, type Tier, type VideoVerdict } from './pick';
 import { planWork, preflightSkip, unionCandidates, type Candidate, type StatusReason, type VideoStatus, type WorkItem, type WorkReason } from './select';
-import { mergeRefusals, parseRequests, parseSongsList, planAdds, recentRefusals, renderSongs, renderSongsStatus, songKey, type AddedSong, type AddRequest, type RequestStatus } from './songs';
-import { cleanGenreLevels, cleanGenreList, type SongNote } from '../../src/beat/cloud';
+import { isUnlistedKey, mergeRefusals, parseRequests, parseSongsList, planAdds, recentRefusals, REMOVED_KEEP_MS, renderSongs, renderSongsStatus, songKey, UNLISTED_KEEP_MS, type AddedSong, type AddRequest, type RequestStatus } from './songs';
+import { dropTombstoned, planRemoval } from './remove';
+import { cleanGenreLevels, cleanGenreList, cleanPrimaryArtist, type SongNote } from '../../src/beat/cloud';
+import { officialPrimary } from '../../src/genre/primaryArtist';
 import type { AddResult, Fatal, ResultKind, RunReport, SongResult } from './summary';
 import { attemptsLine, DownloadFailure, PCM_RATE, ToolFailure, type DownloadResult, type EmbedCheck } from './youtube';
 
@@ -93,6 +95,8 @@ export interface RunOptions {
   contributed?: string;
   /** Retry songs that failed with 'blocked'/'outdated' now, ignoring their backoff (local sync). */
   retryBlocked?: boolean;
+  /** Remove mode: delete the songs.json song with this video for everyone (remove.ts); no YouTube access. */
+  remove?: string;
   /** Catalog songs whose genre lookup is missing or due (a source failed or an old 'none' expired) looked up per run (default 5). */
   genreRetries?: number;
   /** Songs whose preview link is looked up per regular run (default PREVIEWS_PER_RUN); an add run looks up only its new songs. */
@@ -222,8 +226,9 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
   // --- Songs added by search -----------------------------------------------
   const prevSongsText = paths.songsFile ? await readText(paths.songsFile) : undefined;
   const prevSongsStatusText = paths.songsStatusFile ? await readText(paths.songsStatusFile) : undefined;
-  const songs: AddedSong[] = prevSongsText ? parseSongsList(prevSongsText) : [];
   const songsStatus: Record<string, RequestStatus> = prevSongsStatusText ? parseRequests(prevSongsStatusText) : {};
+  // A song deleted for everyone that a racing run listed again isn't worked on (and goes when the file is written).
+  const songs: AddedSong[] = dropTombstoned(prevSongsText ? parseSongsList(prevSongsText) : [], songsStatus);
   /** Songs listed before this run (an add run looks up previews only for the others). */
   const listedBefore = new Set(songs.map((x) => x.videoId));
   const prevGenresText = paths.genresFile ? await readText(paths.genresFile) : undefined;
@@ -231,14 +236,18 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
   if (opts.contributed !== undefined) {
     return runContribution(paths, opts, deps, { existing, songs, songsStatus, prevSongsText, prevSongsStatusText, starter, indexPath, genreRecords });
   }
+  if (opts.remove !== undefined) {
+    return runRemoval(paths, opts, deps, { existing, songs, songsStatus, prevSongsText, prevSongsStatusText, starter, indexPath, genreRecords, prevGenresText, status, prevStatusText, statusPath });
+  }
   const addMode = (opts.adds?.length ?? 0) > 0;
   const addPlan = paths.songsFile ? planAdds(opts.adds ?? [], songs, songsStatus, deps.now(), opts.retryBlocked) : { todo: [], skipped: [] };
   const addResults: AddResult[] = [];
   for (const sk of addPlan.skipped) {
     deps.log(`add ${sk.req.artist} - ${sk.req.title}: ${sk.why}`);
     const kind = sk.why === 'already added' ? 'already' : 'skipped';
-    const song = songs.find((x) => songKey(x.artist, x.title) === sk.key);
-    addResults.push({ artist: sk.req.artist, title: sk.req.title, kind, ...(song ? { videoId: song.videoId } : {}), message: sk.why });
+    const song = songs.find((x) => songKey(x.artist, x.title) === songKey(sk.req.artist, sk.req.title));
+    const answered = songsStatus[sk.key]?.state === 'added' ? songsStatus[sk.key].videoId : undefined;
+    addResults.push({ artist: sk.req.artist, title: sk.req.title, kind, ...(song ? { videoId: song.videoId } : answered ? { videoId: answered } : {}), message: sk.why, ...(sk.req.unlisted ? { unlisted: true } : {}) });
   }
   if (addPlan.todo.length && (!deps.searchVideos || !deps.checkEmbed)) throw new Error('add requests need searchVideos and checkEmbed');
   if (addPlan.todo.some((t) => t.req.videoId) && !deps.videoInfo) throw new Error('add requests with a chosen video need videoInfo');
@@ -260,6 +269,11 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
 
   // --- Plan ---------------------------------------------------------------
   const addedCandidates: Candidate[] = songs.map((x) => ({ videoId: x.videoId, title: x.title, artist: x.artist, origin: 'added' }));
+  // Unlisted songs' videos (their 'added' answers): their maps are made and kept up to date like
+  // the others', by video ID only (the answer names no song).
+  for (const r of Object.values(songsStatus)) {
+    if (r.state === 'added' && r.videoId && !addedCandidates.some((c) => c.videoId === r.videoId)) addedCandidates.push({ videoId: r.videoId, origin: 'added' });
+  }
   let candidates = addMode ? addedCandidates : unionCandidates(playlist?.candidates ?? [], starter, addedCandidates);
   if (opts.only) {
     const found = unionCandidates(candidates, starter, addedCandidates).find((c) => c.videoId === opts.only);
@@ -529,14 +543,16 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
 
     // --- Add by search ------------------------------------------------------
     for (const item of addPlan.todo) {
-      const label = `${item.req.artist} - ${item.req.title}`;
-      const base = { artist: item.req.artist, title: item.req.title };
+      const unlisted = !!item.req.unlisted;
+      // The run's log doesn't name an unlisted song either (its inputs still show in the log's env block).
+      const label = unlisted ? 'a song for one device' : `${item.req.artist} - ${item.req.title}`;
+      const base = { artist: item.req.artist, title: item.req.title, ...(unlisted ? { unlisted: true as const } : {}) };
       // Songs without audio don't hold up adds: an add lists its song even when the download fails.
       if (mustStop() && runKind !== 'withheld') {
         addResults.push({ ...base, kind: 'skipped', message: 'run stopped early; will be retried' });
         continue;
       }
-      deps.log(`add [${item.why}] ${label}`);
+      deps.log(`add [${item.why}] ${label}${unlisted ? ' (not listed)' : ''}`);
       const t0 = deps.clock();
       // A chosen video stays with the request: its retry uses it, and the app shows which one was checked.
       const chosenFields = item.req.videoId ? { videoId: item.req.videoId, ...(item.req.force ? { force: true } : {}) } : {};
@@ -544,8 +560,9 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
         const prev = songsStatus[item.key];
         songsStatus[item.key] = {
           state,
-          artist: item.req.artist,
-          title: item.req.title,
+          // An unlisted request's entry names no song (it is public; the browser knows what it asked for).
+          artist: unlisted ? '' : item.req.artist,
+          title: unlisted ? '' : item.req.title,
           ...((durationSec ?? item.req.durationSec) !== undefined ? { durationSec: durationSec ?? item.req.durationSec } : {}),
           ...chosenFields,
           message: sanitizeMessage(message),
@@ -565,11 +582,18 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
         fail('not-found', "Couldn't find this song's official length on iTunes.");
         continue;
       }
+      /** An unlisted request's answer: the video found, under its token, with no song name. */
+      const answerUnlisted = (videoId: string, note: { note?: SongNote }, hasMap: boolean, durationSec: number): void => {
+        const prev = songsStatus[item.key];
+        songsStatus[item.key] = { state: 'added', artist: '', title: '', durationSec, videoId, attempts: (prev?.attempts ?? 0) + 1, lastTried: nowIso(), hasMap, ...note };
+      };
       const canonicalKey = songKey(req.artist, req.title);
       const already = songs.find((x) => songKey(x.artist, x.title) === canonicalKey);
       if (already) {
         addResults.push({ ...base, kind: 'already', videoId: already.videoId, message: 'already added' });
-        delete songsStatus[item.key];
+        // Listed for everyone already: an unlisted request is answered with that song (the app also finds it in songs.json).
+        if (unlisted) answerUnlisted(already.videoId, already.note ? { note: already.note } : {}, existing.has(already.videoId), req.durationSec);
+        else delete songsStatus[item.key];
         continue;
       }
       const official = req;
@@ -577,6 +601,11 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
       /** List the song with this video and no map yet (the app finds its beat by listening); later runs retry the map. */
       const listPending = async (id: string, note: { note?: SongNote }, pick: Pick, res: SongResult, refused: string[]): Promise<AddResult> => {
         status[id] = toStatus(res.kind, res.kind as StatusReason, res.message, status[id], nowIso());
+        if (unlisted) {
+          // Not listed: the answer says which video, and later runs retry its map (status.json backoff).
+          answerUnlisted(id, note, false, official.durationSec);
+          return { ...base, kind: 'listed', ...pick, cause: res.kind, seconds: deps.clock() - t0, message: `answered (not listed); beat map pending (${res.kind}: ${res.message ?? ''})` };
+        }
         const listed: AddedSong = {
           videoId: id,
           title: official.title,
@@ -645,10 +674,13 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
           res = { videoId: id, why: 'add', kind: 'ok', message: 'beat map already exists' };
           deps.log(`    ${id}: beat map already exists`);
         } else {
-          res = await processVideo({ videoId: id, title: req.title, artist: req.artist, origin: 'added' }, 'add', `  ${id}`, false);
+          res = await processVideo({ videoId: id, ...(unlisted ? {} : { title: req.title, artist: req.artist }), origin: 'added' }, 'add', `  ${id}`, false);
         }
         let chosenOutcome: AddResult | null = null;
-        if (res.kind === 'ok') {
+        if (res.kind === 'ok' && unlisted) {
+          answerUnlisted(id, mark, true, req.durationSec);
+          chosenOutcome = { ...base, kind: 'added', ...pick, bpm: res.bpm, seconds: deps.clock() - t0, message: `${res.message ?? ''}; the person chose this video; not listed (only on their device)` };
+        } else if (res.kind === 'ok') {
           const song: AddedSong = { videoId: id, title: req.title, artist: req.artist, addedAt: nowIso(), durationSec: req.durationSec, ...mark, ...(req.genre ? { genre: req.genre } : {}) };
           songs.push(song);
           delete songsStatus[item.key];
@@ -701,6 +733,7 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
         if (dup) {
           if (held) continue; // another song's video: not an alternate for this one
           outcome = { ...base, kind: 'already', videoId: id, message: `already added as ${dup.artist} - ${dup.title}` };
+          if (unlisted) answerUnlisted(id, tierNote(r.tier), existing.has(id), req.durationSec);
           break;
         }
         checks++;
@@ -716,9 +749,15 @@ export async function runBeatmaps(paths: Paths, opts: RunOptions, deps: Deps): P
           deps.log(`    ${id}: beat map already exists`);
         } else {
           analyses++;
-          const c: Candidate = { videoId: id, title: req.title, artist: req.artist, origin: 'added' };
+          const c: Candidate = { videoId: id, ...(unlisted ? {} : { title: req.title, artist: req.artist }), origin: 'added' };
           if (held) altDownloads++;
           res = await processVideo(c, held ? 'alternate' : 'add', `  ${id}`, false, held ? { count: false, light: true } : {});
+        }
+        if (res.kind === 'ok' && unlisted) {
+          if (held) note('ok');
+          answerUnlisted(id, tierNote(r.tier), true, req.durationSec);
+          outcome = { ...base, kind: 'added', ...pick, bpm: res.bpm, seconds: deps.clock() - t0, message: `${res.message ?? ''}; not listed (only on the device that asked)` };
+          break;
         }
         if (res.kind === 'ok') {
           if (held) note('ok');
@@ -1042,8 +1081,28 @@ async function writeSongFiles(
     written: string[];
   },
 ): Promise<void> {
+  // A deleted song a run that started before the delete listed again goes again (remove.ts).
+  const kept = dropTombstoned(o.songs, o.songsStatus);
+  if (kept.length !== o.songs.length) o.songs.splice(0, o.songs.length, ...kept);
   for (const song of o.songs) song.hasMap = o.mapIds.has(song.videoId);
+  const nowMs = Date.parse(o.now);
   for (const [key, st] of Object.entries(o.songsStatus)) {
+    const age = nowMs - Date.parse(st.lastTried);
+    if (st.state === 'added') {
+      // An unlisted request's answer: kept a while for the browser that asked, then dropped.
+      if (!st.videoId || age > UNLISTED_KEEP_MS) delete o.songsStatus[key];
+      else st.hasMap = o.mapIds.has(st.videoId);
+      continue;
+    }
+    if (st.state === 'removed') {
+      if (age > REMOVED_KEEP_MS) delete o.songsStatus[key];
+      continue;
+    }
+    // An unlisted request's failure is only for the browser that asked; it can't be retried by the job.
+    if (isUnlistedKey(key) && age > UNLISTED_KEEP_MS) {
+      delete o.songsStatus[key];
+      continue;
+    }
     if (st.state !== 'map-pending') continue;
     if (!st.videoId || o.mapIds.has(st.videoId) || !o.songs.some((x) => x.videoId === st.videoId)) delete o.songsStatus[key];
     else st.message = MAP_PENDING_MESSAGE; // notes written with older wording read the same as new ones
@@ -1096,22 +1155,34 @@ export function applyGenreLists(songs: AddedSong[], records: Readonly<Record<str
       else delete s.genreLevels;
     }
     if (r.artistGenres?.length) s.artistGenres = [...r.artistGenres];
+    const primary = officialPrimary(r.artist, r.sources);
+    if (primary) s.primaryArtist = primary;
   }
 }
 
 /**
- * index.json `genreLevels` / `artistGenres`: those already stored in the
+ * index.json `genreLevels` / `artistGenres` / `primaryArtist`: those already stored in the
  * previous index, then every catalog song's lookup, then songs.json's own.
  */
 export function songGenreMeta(songs: AddedSong[], starter: Candidate[], records: Readonly<Record<string, GenreRecord>>, prevIndexText?: string): Map<string, GenreMeta> {
   const out = new Map<string, GenreMeta>();
+  // Each layer's genre lists replace the earlier layer's (when it has any); a primary artist replaces the earlier one on its own.
+  const put = (id: string, m: GenreMeta) => {
+    const prev = out.get(id);
+    const lists = m.genreLevels?.length || m.artistGenres?.length;
+    const next: GenreMeta = {
+      ...(lists
+        ? { ...(m.genreLevels?.length ? { genreLevels: m.genreLevels } : {}), ...(m.artistGenres?.length ? { artistGenres: m.artistGenres } : {}) }
+        : { ...(prev?.genreLevels ? { genreLevels: prev.genreLevels } : {}), ...(prev?.artistGenres ? { artistGenres: prev.artistGenres } : {}) }),
+      ...(m.primaryArtist || prev?.primaryArtist ? { primaryArtist: m.primaryArtist || prev?.primaryArtist } : {}),
+    };
+    if (Object.keys(next).length) out.set(id, next);
+  };
   try {
-    const prev = (JSON.parse(prevIndexText ?? '{}') as { songs?: Record<string, { genres?: unknown; genreLevels?: unknown; artistGenres?: unknown }> }).songs;
+    const prev = (JSON.parse(prevIndexText ?? '{}') as { songs?: Record<string, { genres?: unknown; genreLevels?: unknown; artistGenres?: unknown; primaryArtist?: unknown }> }).songs;
     if (prev && typeof prev === 'object') {
       for (const [id, v] of Object.entries(prev)) {
-        const genreLevels = cleanGenreLevels(v?.genreLevels, cleanGenreList(v?.genres));
-        const artistGenres = cleanGenreList(v?.artistGenres);
-        if (genreLevels || artistGenres) out.set(id, { ...(genreLevels ? { genreLevels } : {}), ...(artistGenres ? { artistGenres } : {}) });
+        put(id, { genreLevels: cleanGenreLevels(v?.genreLevels, cleanGenreList(v?.genres)), artistGenres: cleanGenreList(v?.artistGenres), primaryArtist: cleanPrimaryArtist(v?.primaryArtist) });
       }
     }
   } catch {
@@ -1121,11 +1192,9 @@ export function songGenreMeta(songs: AddedSong[], starter: Candidate[], records:
     const r = records[c.key];
     if (!r) continue;
     const genreLevels = r.genres?.length && r.genreLevels?.length === r.genres.length ? r.genreLevels : undefined;
-    if (genreLevels || r.artistGenres?.length) out.set(c.videoId, { ...(genreLevels ? { genreLevels } : {}), ...(r.artistGenres?.length ? { artistGenres: r.artistGenres } : {}) });
+    put(c.videoId, { genreLevels, artistGenres: r.artistGenres, primaryArtist: officialPrimary(r.artist, r.sources) });
   }
-  for (const x of songs) {
-    if (x.genreLevels?.length || x.artistGenres?.length) out.set(x.videoId, { ...(x.genreLevels?.length ? { genreLevels: x.genreLevels } : {}), ...(x.artistGenres?.length ? { artistGenres: x.artistGenres } : {}) });
-  }
+  for (const x of songs) put(x.videoId, { genreLevels: x.genreLevels, artistGenres: x.artistGenres, primaryArtist: x.primaryArtist });
   return out;
 }
 
@@ -1238,6 +1307,79 @@ async function runContribution(
       ...(decision.kind === 'accept' ? { source: decision.map.source, bpm: decision.map.bpm, ...(decision.replaces ? { replaces: decision.replaces } : {}) } : {}),
       message: decision.kind === 'accept' ? `${decision.map.beats.length} beats, ${Math.round(decision.map.duration)} s` : decision.message,
     },
+    fatal: null,
+    usedCookies: false,
+    dryRun: opts.dryRun,
+  };
+  return { exitCode: 0, report, written };
+}
+
+/**
+ * Remove mode (the relay's POST /remove): take one added song off the published lists for
+ * everyone (remove.ts says what goes and what stays), then rebuild index.json. No downloads.
+ */
+async function runRemoval(
+  paths: Paths,
+  opts: RunOptions,
+  deps: Deps,
+  st: {
+    existing: Map<string, MapInfo>;
+    songs: AddedSong[];
+    songsStatus: Record<string, RequestStatus>;
+    prevSongsText: string | undefined;
+    prevSongsStatusText: string | undefined;
+    starter: Candidate[];
+    indexPath: string;
+    genreRecords: Record<string, GenreRecord>;
+    prevGenresText: string | undefined;
+    status: Record<string, VideoStatus>;
+    prevStatusText: string | undefined;
+    statusPath: string;
+  },
+): Promise<RunOutcome> {
+  const written: string[] = [];
+  const videoId = opts.remove ?? '';
+  const playlistText = await readText(paths.playlistFile);
+  const fixedSongs = [...st.starter, ...playlistSongs(undefined, playlistText)];
+  const fixedIds = knownSongs(st.starter, [], playlistText).ids;
+  const plan = planRemoval({
+    videoId,
+    songs: st.songs,
+    songsStatus: st.songsStatus,
+    videoStatus: st.status,
+    genres: st.genreRecords,
+    fixed: { ids: fixedIds, keys: new Set(fixedSongs.filter((c) => c.artist && c.title).map((c) => songKey(c.artist!, c.title!))) },
+    hasMapFile: st.existing.has(videoId),
+    now: deps.now().toISOString(),
+  });
+  const names = plan.removed.map((s) => `${s.artist} - ${s.title}`).join(', ');
+  const message =
+    plan.outcome === 'not-listed'
+      ? 'This video is not an added song (not in songs.json, never removed), so nothing was changed.'
+      : `${plan.outcome === 'removed' ? `Removed ${names} from songs.json` : 'Already removed earlier'}${plan.deleteMap ? '; its beat map was deleted' : plan.keptMap === 'starter-or-playlist' ? '; its beat map stays (the starter pack or the playlist uses this video)' : plan.keptMap === 'still-used' ? '; its beat map stays (another entry still uses this video)' : ''}.`;
+  deps.log(`remove ${videoId}: ${plan.outcome} - ${message}`);
+  if (plan.outcome !== 'not-listed' && !opts.dryRun) {
+    if (plan.deleteMap) {
+      const file = join(paths.beatmapsDir, `${videoId}.json`);
+      await rm(file, { force: true });
+      written.push(file);
+    }
+    const now = deps.now().toISOString();
+    const maps = await scanMaps(paths.beatmapsDir);
+    const prevIndexText = await readText(st.indexPath);
+    applyGenreLists(plan.songs, plan.genres);
+    const idx = renderIndex(prevIndexText, ANALYZER_VERSION, maps, now, songGenres(plan.songs, prevIndexText), songGenreLists(plan.songs, fixedSongs, plan.genres, prevIndexText), songGenreMeta(plan.songs, fixedSongs, plan.genres, prevIndexText), previewStates(plan.songs, prevIndexText));
+    if (await writeIfChanged(st.indexPath, idx)) written.push(st.indexPath);
+    const stText = renderStatus(st.prevStatusText, plan.videoStatus, now);
+    if (await writeIfChanged(st.statusPath, stText)) written.push(st.statusPath);
+    await writeGenresFile(paths, st.prevGenresText, plan.genres, now, written);
+    await writeSongFiles(paths, { songs: plan.songs, songsStatus: plan.songsStatus, prevSongsText: st.prevSongsText, prevSongsStatusText: st.prevSongsStatusText, mapIds: new Set(maps.keys()), now, written });
+  }
+  const report: RunReport = {
+    results: [],
+    plan: { todo: 0, done: 0, waiting: 0, deferred: 0 },
+    playlist: { configured: !!opts.playlistUrl, skipped: true },
+    removal: { videoId, outcome: plan.outcome, mapDeleted: plan.deleteMap, ...(plan.keptMap ? { keptMap: plan.keptMap } : {}), message },
     fatal: null,
     usedCookies: false,
     dryRun: opts.dryRun,
