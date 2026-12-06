@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-03T03:29:23.236Z",
+  "updatedAt": "2026-12-06T20:28:46.621Z",
   "requests": {
+    "joji - glimpse of us": {
+      "state": "not-found",
+      "artist": "Joji",
+      "title": "Glimpse of Us",
+      "durationSec": 233,
+      "message": "None of the matching YouTube videos could be used (embedding disabled or unavailable).",
+      "attempts": 1,
+      "lastTried": "2026-12-06T20:28:36.014Z"
+    },
     "nguyen đinh vu neko le flechazowu - lieu thuoc cho trai tim slowed": {
       "state": "not-found",
       "artist": "Nguyễn Đình Vũ, Neko Lê & flechazowu",

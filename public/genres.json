@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:19:15.528Z",
+  "updatedAt": "2026-12-06T20:28:46.621Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -3131,6 +3131,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-06T20:18:21.868Z",
           "genres": [
             "Classic pop"
           ],
@@ -3139,17 +3140,17 @@
             "albumArticle": "When We All Fall Asleep, Where Do We Go?",
             "artistArticle": "Billie Eilish"
           },
-          "at": "2026-12-06T20:18:21.868Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no song item by this artist",
           "at": "2026-12-06T20:18:21.875Z",
+          "reason": "no song item by this artist",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-06T20:18:36.002Z",
           "genres": [
             "pop",
             "electro",
@@ -3161,30 +3162,30 @@
             1
           ],
           "ref": "release-group/b1b1a027-6729-47bc-b7d5-164046d598f5",
-          "at": "2026-12-06T20:18:36.002Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-06T20:18:19.698Z",
           "reason": "the track has no genre",
-          "ref": "track/35127071",
-          "at": "2026-12-06T20:18:19.698Z"
+          "ref": "track/35127071"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-06T20:18:19.487Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "stored",
-          "at": "2026-12-06T20:18:19.487Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-06T20:18:19.487Z"
+          "at": "2026-12-06T20:18:19.487Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-06T20:18:37.604Z",
           "genres": [
             "alternative pop",
             "electropop",
@@ -3218,11 +3219,11 @@
             "discogsMaster": "1524311",
             "wikidata": "Q61157315"
           },
-          "at": "2026-12-06T20:18:37.604Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-06T20:18:37.744Z",
           "genres": [
             "Electropop",
             "avant-pop",
@@ -3232,17 +3233,16 @@
           "ref": "When We All Fall Asleep, Where Do We Go?",
           "links": {
             "wikidata": "Q61157315"
-          },
-          "at": "2026-12-06T20:18:37.744Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-06T20:18:38.717Z",
           "genres": [
             "art pop",
             "electropop"
           ],
-          "ref": "Q61157315",
-          "at": "2026-12-06T20:18:38.717Z"
+          "ref": "Q61157315"
         },
         "discogs-album": {
           "status": "failed",
@@ -3251,17 +3251,18 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-06T20:18:22.843Z",
           "genres": [
             "Alternative"
           ],
           "ref": "collection/1450695723 (WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?)",
           "links": {
             "album": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?"
-          },
-          "at": "2026-12-06T20:18:22.843Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-06T20:18:39.319Z",
           "genres": [
             "electropop",
             "alternative pop",
@@ -3314,44 +3315,43 @@
           "links": {
             "mbArtist": "f4abc0b5-3f7a-4eff-8f78-ac078dbce533",
             "wikidata": "Q29564107"
-          },
-          "at": "2026-12-06T20:18:39.319Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-06T20:19:00.943Z",
           "reason": "the artist article lists no genre",
           "ref": "Billie Eilish",
           "links": {
             "wikidata": "Q29564107"
-          },
-          "at": "2026-12-06T20:19:00.943Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-06T20:19:01.006Z",
           "genres": [
             "electropop",
             "indie pop",
             "alternative pop"
           ],
-          "ref": "Q29564107",
-          "at": "2026-12-06T20:19:01.006Z"
+          "ref": "Q29564107"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-06T20:18:21.896Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/152448",
-          "at": "2026-12-06T20:18:21.896Z"
+          "ref": "artist/152448"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-06T20:18:22.843Z",
           "genres": [
             "Alternative"
           ],
-          "ref": "artist/1065981054 (Billie Eilish)",
-          "at": "2026-12-06T20:18:22.843Z"
+          "ref": "artist/1065981054 (Billie Eilish)"
         }
       }
     },
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:19:06.506Z",
+      "at": "2026-12-06T20:28:41.335Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:19:06.506Z",
+          "at": "2026-12-06T20:28:41.335Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21361,7 +21361,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:19:09.197Z",
+      "at": "2026-12-06T20:28:43.965Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21442,7 +21442,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:19:09.197Z",
+          "at": "2026-12-06T20:28:43.965Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22703,7 +22703,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:19:11.885Z",
+      "at": "2026-12-06T20:28:46.595Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -22818,7 +22818,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:19:11.885Z",
+          "at": "2026-12-06T20:28:46.595Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23674,7 +23674,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:19:01.124Z",
+      "at": "2026-12-06T20:28:36.076Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -23780,7 +23780,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:19:01.124Z",
+          "at": "2026-12-06T20:28:36.076Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29056,7 +29056,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:19:03.816Z",
+      "at": "2026-12-06T20:28:38.704Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29165,7 +29165,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:19:03.816Z",
+          "at": "2026-12-06T20:28:38.704Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
