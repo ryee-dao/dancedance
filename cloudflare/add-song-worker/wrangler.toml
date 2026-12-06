@@ -24,9 +24,9 @@ FREE_ADDS = "3"
 # Keeps the free-add counts (a salted hash of each network address, never the address).
 # One-time: `npx wrangler kv namespace create FREE_ADDS_KV`, paste the id it prints below,
 # remove the leading "# " from the three lines, and deploy.
-# [[kv_namespaces]]
-# binding = "FREE_ADDS_KV"
-# id = "<the id from wrangler kv namespace create>"
+[[kv_namespaces]]
+binding = "FREE_ADDS_KV"
+id = "1d638beb18714dd9a34d04245d0dccad"
 
 # Secrets (not in this file):
 #   npx wrangler secret put GITHUB_TOKEN       fine-grained token: this repository only, Actions: Read and write
