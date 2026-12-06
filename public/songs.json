@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:31:14.747Z",
+  "updatedAt": "2026-12-06T20:35:33.546Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1527,6 +1527,40 @@
       ],
       "primaryArtist": "Joji",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/58/34/5a/58345ae3-98c1-3598-4639-4ddeeb6ed138/mzaf_15793714119013160825.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "FvOpPeKSf_4",
+      "title": "Glimpse of Us",
+      "artist": "Joji",
+      "addedAt": "2026-12-06T20:35:09.527Z",
+      "durationSec": 233,
+      "hasMap": true,
+      "note": "user-video",
+      "genre": "Pop",
+      "genres": [
+        "adult contemporary",
+        "alternative R&B",
+        "alt-pop",
+        "R&B",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "trip hop",
+        "alternative R&B",
+        "R&B",
+        "lo fi"
+      ],
+      "primaryArtist": "Joji",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/70/40/9c7040c5-6bfd-7fca-ab99-a2b1dc5ae1d3/mzaf_18222841860486998530.plus.aac.p.m4a"
     }
   ]
 }

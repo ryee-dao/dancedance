@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T20:31:14.747Z",
+  "updatedAt": "2026-12-06T20:35:33.546Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:31:05.759Z",
+      "at": "2026-12-06T20:35:24.457Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:31:05.759Z",
+          "at": "2026-12-06T20:35:24.457Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -13632,6 +13632,265 @@
         }
       }
     },
+    "joji - glimpse of us": {
+      "artist": "Joji",
+      "title": "Glimpse of Us",
+      "videoIds": [
+        "FvOpPeKSf_4"
+      ],
+      "genres": [
+        "adult contemporary",
+        "alternative R&B",
+        "alt-pop",
+        "R&B",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "trip hop",
+        "alternative R&B",
+        "R&B",
+        "lo fi"
+      ],
+      "complete": false,
+      "at": "2026-12-06T20:35:19.004Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "Glimpse of Us",
+          "links": {
+            "albumArticle": "Smithereens (album)",
+            "artistArticle": "Joji (musician)"
+          },
+          "at": "2026-12-06T20:35:09.750Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "pop music"
+          ],
+          "ref": "Q112613931",
+          "at": "2026-12-06T20:35:12.205Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "adult contemporary",
+            "alternative",
+            "singer-songwriter"
+          ],
+          "counts": [
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/6f4c3295-db6b-4954-b0f0-c95a6b79b458",
+          "at": "2026-12-06T20:35:13.772Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/36001378",
+          "at": "2026-12-06T20:35:10.027Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T20:35:09.530Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T20:35:09.530Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "alternative r&b",
+            "1–4 wochen",
+            "adult contemporary",
+            "alternative",
+            "alternative pop",
+            "alternative rock",
+            "contemporary r&b",
+            "downtempo",
+            "dream pop",
+            "electronic",
+            "english",
+            "indie pop",
+            "lo-fi",
+            "offizielle charts",
+            "pop",
+            "pop soul",
+            "singer-songwriter",
+            "trap",
+            "trap soul"
+          ],
+          "counts": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/f2b2abf8-09af-4d45-aee9-b0c99d4fcabc (SMITHEREENS; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "f2b2abf8-09af-4d45-aee9-b0c99d4fcabc",
+            "album": "SMITHEREENS",
+            "discogsMaster": "2851975"
+          },
+          "at": "2026-12-06T20:35:15.183Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Alternative R&B",
+            "alt-pop",
+            "bedroom pop",
+            "trap",
+            "soul"
+          ],
+          "ref": "Smithereens (album)",
+          "links": {
+            "wikidata": "Q113903708"
+          },
+          "at": "2026-12-06T20:35:15.355Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "contemporary R&B"
+          ],
+          "ref": "Q113903708",
+          "at": "2026-12-06T20:35:16.597Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-06T20:35:15.373Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "collection/1776748879 (SMITHEREENS)",
+          "links": {
+            "album": "SMITHEREENS"
+          },
+          "at": "2026-12-06T20:35:13.039Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "lo-fi hip hop",
+            "alternative r&b",
+            "ballad",
+            "r&b/soul",
+            "alt-pop",
+            "art pop",
+            "downtempo",
+            "instrumental hip hop",
+            "lo-fi",
+            "trip hop"
+          ],
+          "counts": [
+            3,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/8264722b-df00-467a-858e-5c97cda169c9 (Joji; credited on the song)",
+          "links": {
+            "mbArtist": "8264722b-df00-467a-858e-5c97cda169c9",
+            "wikidata": "Q23826617"
+          },
+          "at": "2026-12-06T20:35:16.759Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Joji (musician)",
+          "links": {
+            "wikidata": "Q23826617"
+          },
+          "at": "2026-12-06T20:35:17.984Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "contemporary R&B",
+            "alternative R&B",
+            "trip hop",
+            "lo-fi music",
+            "surreal humour",
+            "satirical music",
+            "satire",
+            "comedy hip-hop",
+            "black comedy",
+            "alternative rock",
+            "comedy music"
+          ],
+          "ref": "Q23826617",
+          "at": "2026-12-06T20:35:19.004Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Trip Hop",
+            "Urban/R&B"
+          ],
+          "ref": "artist/162981",
+          "at": "2026-12-06T20:35:12.250Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "R&B/Soul"
+          ],
+          "ref": "artist/1258279972 (Joji)",
+          "at": "2026-12-06T20:35:13.039Z"
+        }
+      }
+    },
     "joji - slow dancing in the dark": {
       "artist": "Joji",
       "title": "SLOW DANCING IN THE DARK",
@@ -13665,6 +13924,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-06T20:30:33.397Z",
           "genres": [
             "R&B"
           ],
@@ -13673,20 +13933,20 @@
             "albumArticle": "Ballads 1",
             "artistArticle": "Joji (musician)"
           },
-          "at": "2026-12-06T20:30:33.397Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-06T20:30:33.342Z",
           "genres": [
             "contemporary R&B"
           ],
           "ref": "Q56628974",
-          "at": "2026-12-06T20:30:33.342Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-06T20:30:49.320Z",
           "genres": [
             "alternative pop",
             "alternative r&b",
@@ -13706,30 +13966,30 @@
             1
           ],
           "ref": "release-group/55970dd9-1c65-430e-ad34-e5b0ae5bfea9",
-          "at": "2026-12-06T20:30:49.320Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-06T20:30:31.250Z",
           "reason": "the track has no genre",
-          "ref": "track/35542847",
-          "at": "2026-12-06T20:30:31.250Z"
+          "ref": "track/35542847"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-06T20:30:30.942Z",
           "genres": [
             "R&B/Soul"
           ],
-          "ref": "stored",
-          "at": "2026-12-06T20:30:30.942Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-06T20:30:30.942Z"
+          "at": "2026-12-06T20:30:30.942Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-06T20:30:50.602Z",
           "genres": [
             "alternative pop",
             "alternative r&b",
@@ -13779,11 +14039,11 @@
             "discogsMaster": "1443662",
             "wikidata": "Q56739997"
           },
-          "at": "2026-12-06T20:30:50.602Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-06T20:30:50.812Z",
           "genres": [
             "R&B",
             "lo-fi",
@@ -13794,14 +14054,13 @@
           "ref": "Ballads 1",
           "links": {
             "wikidata": "Q56739997"
-          },
-          "at": "2026-12-06T20:30:50.812Z"
+          }
         },
         "wikidata-album": {
           "status": "none",
+          "at": "2026-12-06T20:30:50.813Z",
           "reason": "the album item has no genre",
-          "ref": "Q56739997",
-          "at": "2026-12-06T20:30:50.813Z"
+          "ref": "Q56739997"
         },
         "discogs-album": {
           "status": "failed",
@@ -13810,17 +14069,18 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-06T20:30:34.391Z",
           "genres": [
             "R&B/Soul"
           ],
           "ref": "collection/1724896193 (BALLADS 1)",
           "links": {
             "album": "BALLADS 1"
-          },
-          "at": "2026-12-06T20:30:34.391Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-06T20:30:51.940Z",
           "genres": [
             "lo-fi hip hop",
             "alternative r&b",
@@ -13849,20 +14109,20 @@
           "links": {
             "mbArtist": "8264722b-df00-467a-858e-5c97cda169c9",
             "wikidata": "Q23826617"
-          },
-          "at": "2026-12-06T20:30:51.940Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-06T20:30:52.209Z",
           "reason": "the artist article lists no genre",
           "ref": "Joji (musician)",
           "links": {
             "wikidata": "Q23826617"
-          },
-          "at": "2026-12-06T20:30:52.209Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-06T20:31:00.287Z",
           "genres": [
             "contemporary R&B",
             "alternative R&B",
@@ -13876,25 +14136,24 @@
             "alternative rock",
             "comedy music"
           ],
-          "ref": "Q23826617",
-          "at": "2026-12-06T20:31:00.287Z"
+          "ref": "Q23826617"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-06T20:30:33.497Z",
           "genres": [
             "Trip Hop",
             "Urban/R&B"
           ],
-          "ref": "artist/162981",
-          "at": "2026-12-06T20:30:33.497Z"
+          "ref": "artist/162981"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-06T20:30:34.391Z",
           "genres": [
             "R&B/Soul"
           ],
-          "ref": "artist/1258279972 (Joji)",
-          "at": "2026-12-06T20:30:34.391Z"
+          "ref": "artist/1258279972 (Joji)"
         }
       }
     },
@@ -21627,7 +21886,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:31:08.449Z",
+      "at": "2026-12-06T20:35:27.143Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21708,7 +21967,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:31:08.449Z",
+          "at": "2026-12-06T20:35:27.143Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22969,7 +23228,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:31:11.147Z",
+      "at": "2026-12-06T20:35:29.824Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23084,7 +23343,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:31:11.147Z",
+          "at": "2026-12-06T20:35:29.824Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23940,7 +24199,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:31:00.394Z",
+      "at": "2026-12-06T20:35:19.092Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24046,7 +24305,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:31:00.394Z",
+          "at": "2026-12-06T20:35:19.092Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29322,7 +29581,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T20:31:03.078Z",
+      "at": "2026-12-06T20:35:21.777Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29431,7 +29690,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T20:31:03.078Z",
+          "at": "2026-12-06T20:35:21.777Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

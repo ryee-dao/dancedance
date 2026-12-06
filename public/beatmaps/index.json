@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T20:31:14.747Z",
+  "generatedAt": "2026-12-06T20:35:33.546Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -32,6 +32,7 @@
     "EQzXwcZS-FU",
     "EzrM9RJnAhA",
     "FHo-g6DCTv4",
+    "FvOpPeKSf_4",
     "GMmrNCSVcwI",
     "GT1lysg-Kw4",
     "GcHHjq8pXec",
@@ -991,6 +992,35 @@
       ],
       "primaryArtist": "Beyoncé",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1c/25/51/1c255149-7529-6ab9-2dc1-b81001ed4d7f/mzaf_831974197822370000.plus.aac.p.m4a"
+    },
+    "FvOpPeKSf_4": {
+      "bpm": 113.3,
+      "duration": 233,
+      "genre": "Pop",
+      "genres": [
+        "adult contemporary",
+        "alternative R&B",
+        "alt-pop",
+        "R&B",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "trip hop",
+        "alternative R&B",
+        "R&B",
+        "lo fi"
+      ],
+      "primaryArtist": "Joji",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/70/40/9c7040c5-6bfd-7fca-ab99-a2b1dc5ae1d3/mzaf_18222841860486998530.plus.aac.p.m4a"
     },
     "GMmrNCSVcwI": {
       "bpm": 124,
