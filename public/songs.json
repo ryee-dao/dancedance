@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T18:53:15.581Z",
+  "updatedAt": "2026-12-06T20:19:15.528Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1461,6 +1461,39 @@
       ],
       "primaryArtist": "Jeanette",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/40/c3/5c40c3ce-efd7-c877-7323-be9cba78a8dd/mzaf_9650557349692583978.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "yaJx0Gj_LCY",
+      "title": "wish you were gay",
+      "artist": "Billie Eilish",
+      "addedAt": "2026-12-06T20:18:19.482Z",
+      "durationSec": 222,
+      "hasMap": true,
+      "genre": "Alternative",
+      "genres": [
+        "classic pop",
+        "electropop",
+        "art pop",
+        "alt-pop",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "electropop",
+        "alt-pop",
+        "indie pop",
+        "dark pop"
+      ],
+      "primaryArtist": "Billie Eilish",
+      "previewTried": "2026-12-06T20:19:15.528Z"
     }
   ]
 }

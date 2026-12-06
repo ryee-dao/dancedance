@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T19:32:37.784Z",
+  "updatedAt": "2026-12-06T20:19:15.528Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -3098,6 +3098,263 @@
         }
       }
     },
+    "billie eilish - wish you were gay": {
+      "artist": "Billie Eilish",
+      "title": "wish you were gay",
+      "videoIds": [
+        "yaJx0Gj_LCY"
+      ],
+      "genres": [
+        "classic pop",
+        "electropop",
+        "art pop",
+        "alt-pop",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "electropop",
+        "alt-pop",
+        "indie pop",
+        "dark pop"
+      ],
+      "complete": false,
+      "at": "2026-12-06T20:19:01.006Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Classic pop"
+          ],
+          "ref": "Wish You Were Gay",
+          "links": {
+            "albumArticle": "When We All Fall Asleep, Where Do We Go?",
+            "artistArticle": "Billie Eilish"
+          },
+          "at": "2026-12-06T20:18:21.868Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no song item by this artist",
+          "at": "2026-12-06T20:18:21.875Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "electro",
+            "indie pop"
+          ],
+          "counts": [
+            2,
+            1,
+            1
+          ],
+          "ref": "release-group/b1b1a027-6729-47bc-b7d5-164046d598f5",
+          "at": "2026-12-06T20:18:36.002Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "the track has no genre",
+          "ref": "track/35127071",
+          "at": "2026-12-06T20:18:19.698Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "stored",
+          "at": "2026-12-06T20:18:19.487Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-06T20:18:19.487Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "alternative pop",
+            "electropop",
+            "pop",
+            "ambient pop",
+            "art pop",
+            "alternative r&b",
+            "dark",
+            "jahrescharts 2024",
+            "nocturnal",
+            "ph_5_stars",
+            "plattentests.de"
+          ],
+          "counts": [
+            8,
+            6,
+            6,
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/72375978-a9a1-4254-b957-85565c716b7e (WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "72375978-a9a1-4254-b957-85565c716b7e",
+            "album": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+            "discogsMaster": "1524311",
+            "wikidata": "Q61157315"
+          },
+          "at": "2026-12-06T20:18:37.604Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Electropop",
+            "avant-pop",
+            "alternative pop",
+            "art pop"
+          ],
+          "ref": "When We All Fall Asleep, Where Do We Go?",
+          "links": {
+            "wikidata": "Q61157315"
+          },
+          "at": "2026-12-06T20:18:37.744Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "art pop",
+            "electropop"
+          ],
+          "ref": "Q61157315",
+          "at": "2026-12-06T20:18:38.717Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-06T20:18:37.728Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "collection/1450695723 (WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?)",
+          "links": {
+            "album": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?"
+          },
+          "at": "2026-12-06T20:18:22.843Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "electropop",
+            "alternative pop",
+            "dark pop",
+            "pop",
+            "alternative r&b",
+            "art pop",
+            "pity pop",
+            "alt-pop",
+            "bedroom pop",
+            "contemporary r&b",
+            "indie pop",
+            "2010s",
+            "2020s",
+            "singer-songwriter",
+            "alternative",
+            "electronic",
+            "electronica",
+            "female vocals",
+            "gen z",
+            "pop rock",
+            "pop soul",
+            "queer"
+          ],
+          "counts": [
+            12,
+            11,
+            9,
+            9,
+            5,
+            4,
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/f4abc0b5-3f7a-4eff-8f78-ac078dbce533 (Billie Eilish; credited on the song)",
+          "links": {
+            "mbArtist": "f4abc0b5-3f7a-4eff-8f78-ac078dbce533",
+            "wikidata": "Q29564107"
+          },
+          "at": "2026-12-06T20:18:39.319Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Billie Eilish",
+          "links": {
+            "wikidata": "Q29564107"
+          },
+          "at": "2026-12-06T20:19:00.943Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "electropop",
+            "indie pop",
+            "alternative pop"
+          ],
+          "ref": "Q29564107",
+          "at": "2026-12-06T20:19:01.006Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/152448",
+          "at": "2026-12-06T20:18:21.896Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "artist/1065981054 (Billie Eilish)",
+          "at": "2026-12-06T20:18:22.843Z"
+        }
+      }
+    },
     "bobby shmurda - shmoney feat quavo rowdy rebel": {
       "artist": "Bobby Shmurda",
       "title": "Shmoney (feat. Quavo & Rowdy Rebel)",
@@ -5418,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T19:32:32.478Z",
+      "at": "2026-12-06T20:19:06.506Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5519,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T19:32:32.478Z",
+          "at": "2026-12-06T20:19:06.506Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21104,7 +21361,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-06T19:32:35.106Z",
+      "at": "2026-12-06T20:19:09.197Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21185,7 +21442,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T19:32:35.106Z",
+          "at": "2026-12-06T20:19:09.197Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22446,7 +22703,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-06T19:32:37.737Z",
+      "at": "2026-12-06T20:19:11.885Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -22561,7 +22818,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T19:32:37.737Z",
+          "at": "2026-12-06T20:19:11.885Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23417,7 +23674,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-06T19:32:27.220Z",
+      "at": "2026-12-06T20:19:01.124Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -23523,7 +23780,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T19:32:27.220Z",
+          "at": "2026-12-06T20:19:01.124Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -28799,7 +29056,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-06T19:32:29.849Z",
+      "at": "2026-12-06T20:19:03.816Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -28908,7 +29165,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-06T19:32:29.849Z",
+          "at": "2026-12-06T20:19:03.816Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

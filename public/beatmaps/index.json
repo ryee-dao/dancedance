@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T18:53:15.581Z",
+  "generatedAt": "2026-12-06T20:19:15.528Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -140,6 +140,7 @@
     "xgVuEDAKesM",
     "xjiYBGs0TUA",
     "y4zdDXPYo0I",
+    "yaJx0Gj_LCY",
     "yvvamodXZbw",
     "z0GKGpObgPY",
     "zAMOeZijKms",
@@ -3970,6 +3971,35 @@
       ],
       "primaryArtist": "Coldplay",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a3/30/8e/a3308eed-d8b7-e0b3-f09d-5e1b0f4d660a/mzaf_8517946447501075134.plus.aac.p.m4a"
+    },
+    "yaJx0Gj_LCY": {
+      "bpm": 118,
+      "duration": 221,
+      "genre": "Alternative",
+      "genres": [
+        "classic pop",
+        "electropop",
+        "art pop",
+        "alt-pop",
+        "pop",
+        "alternative"
+      ],
+      "genreLevels": [
+        "song",
+        "album",
+        "album",
+        "album",
+        "song",
+        "song"
+      ],
+      "artistGenres": [
+        "electropop",
+        "alt-pop",
+        "indie pop",
+        "dark pop"
+      ],
+      "primaryArtist": "Billie Eilish",
+      "previewTried": "2026-12-06T20:19:15.528Z"
     },
     "yvvamodXZbw": {
       "bpm": 122,
