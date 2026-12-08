@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T02:05:45.830Z",
+  "updatedAt": "2026-12-08T02:07:57.305Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1594,6 +1594,39 @@
       ],
       "primaryArtist": "Lorde",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/b7/f6/6bb7f630-b2f8-89c3-1a10-6d0692f8fe99/mzaf_10895452081851500963.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "rbmdfEQODOw",
+      "title": "The Fate of Ophelia",
+      "artist": "Taylor Swift",
+      "addedAt": "2026-12-08T02:07:33.075Z",
+      "durationSec": 226,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "dance-pop",
+        "synth-pop",
+        "soft rock",
+        "pop",
+        "funk",
+        "soft pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "country",
+        "country pop",
+        "synth-pop"
+      ],
+      "primaryArtist": "Taylor Swift",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/a1/e4/4ba1e412-7882-7c93-b7d5-99db9f001dcc/mzaf_7320860636202995227.plus.aac.p.m4a"
     }
   ]
 }

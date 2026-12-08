@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-08T02:05:45.830Z",
+  "generatedAt": "2026-12-08T02:07:57.305Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -132,6 +132,7 @@
     "qX0cPZT3Lzg",
     "r6ZFvXQBpKk",
     "rV7zBXq5JsY",
+    "rbmdfEQODOw",
     "s8ZXJ5QUYvQ",
     "sKtl7-_6AjE",
     "sLqdRmwY6vc",
@@ -3751,6 +3752,35 @@
       ],
       "primaryArtist": "Nicki Minaj",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3b/3f/76/3b3f761f-3e24-2347-22c5-bfd95d8e831d/mzaf_6412864320832265351.plus.aac.p.m4a"
+    },
+    "rbmdfEQODOw": {
+      "bpm": 124,
+      "duration": 230,
+      "genre": "Pop",
+      "genres": [
+        "dance-pop",
+        "synth-pop",
+        "soft rock",
+        "pop",
+        "funk",
+        "soft pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "country",
+        "country pop",
+        "synth-pop"
+      ],
+      "primaryArtist": "Taylor Swift",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/a1/e4/4ba1e412-7882-7c93-b7d5-99db9f001dcc/mzaf_7320860636202995227.plus.aac.p.m4a"
     },
     "s8ZXJ5QUYvQ": {
       "bpm": 95.1,
