@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-06T20:35:33.546Z",
+  "generatedAt": "2026-12-08T02:05:45.830Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -47,6 +47,7 @@
     "JDHoc9qzC5I",
     "JTBoLANhyVA",
     "LK9rgGmrH7I",
+    "LKhuUC7hjJc",
     "LNq4xox99HY",
     "LhZ5GXCZtEw",
     "MHU6vvsTnbI",
@@ -1393,6 +1394,35 @@
       ],
       "primaryArtist": "21 Savage",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/81/80/15/81801515-e04c-fec6-e4ee-a3b8c1b9d4f8/mzaf_11010840596908136006.plus.aac.p.m4a"
+    },
+    "LKhuUC7hjJc": {
+      "bpm": 111,
+      "duration": 247,
+      "genre": "Alternative",
+      "genres": [
+        "electropop",
+        "indie pop",
+        "synth-pop",
+        "pop",
+        "alternative",
+        "dream pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "dream pop",
+        "art pop",
+        "indie pop",
+        "synth-pop"
+      ],
+      "primaryArtist": "Lorde",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/b7/f6/6bb7f630-b2f8-89c3-1a10-6d0692f8fe99/mzaf_10895452081851500963.plus.aac.p.m4a"
     },
     "LNq4xox99HY": {
       "bpm": 92,

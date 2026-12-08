@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T00:07:55.032Z",
+  "updatedAt": "2026-12-08T02:05:45.830Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-08T00:07:49.627Z",
+      "at": "2026-12-08T02:05:36.815Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T00:07:49.627Z",
+          "at": "2026-12-08T02:05:36.815Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -19943,6 +19943,261 @@
         }
       }
     },
+    "lorde - buzzcut season": {
+      "artist": "Lorde",
+      "title": "Buzzcut Season",
+      "videoIds": [
+        "LKhuUC7hjJc"
+      ],
+      "genres": [
+        "electropop",
+        "indie pop",
+        "synth-pop",
+        "pop",
+        "alternative",
+        "dream pop"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "album",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "dream pop",
+        "art pop",
+        "indie pop",
+        "synth-pop"
+      ],
+      "complete": false,
+      "at": "2026-12-08T02:05:31.342Z",
+      "sources": {
+        "wikipedia": {
+          "status": "found",
+          "genres": [
+            "Electropop"
+          ],
+          "ref": "Buzzcut Season",
+          "links": {
+            "albumArticle": "Pure Heroine",
+            "artistArticle": "Lorde"
+          },
+          "at": "2026-12-08T02:05:24.749Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "found",
+          "genres": [
+            "electropop"
+          ],
+          "ref": "Q16245090",
+          "at": "2026-12-08T02:05:26.948Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "found",
+          "genres": [
+            "indie pop",
+            "pop"
+          ],
+          "counts": [
+            1,
+            1
+          ],
+          "ref": "release-group/2537f834-b40b-4303-90a7-b22ee78ff388",
+          "at": "2026-12-08T02:05:26.400Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "found",
+          "genres": [
+            "Pop"
+          ],
+          "ref": "track/33603392",
+          "at": "2026-12-08T02:05:24.822Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "stored",
+          "at": "2026-12-08T02:05:24.658Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-08T02:05:24.658Z"
+        },
+        "musicbrainz-album": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "synth-pop",
+            "indie pop",
+            "art pop",
+            "dance",
+            "indietronica",
+            "5+ wochen",
+            "electronic",
+            "electropop",
+            "english",
+            "offizielle charts"
+          ],
+          "counts": [
+            11,
+            7,
+            5,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/8e8a1db7-1d43-44d3-9796-fd69f12730cb (Pure Heroine; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "8e8a1db7-1d43-44d3-9796-fd69f12730cb",
+            "album": "Pure Heroine",
+            "discogsMaster": "602071",
+            "wikidata": "Q15042463"
+          },
+          "at": "2026-12-08T02:05:28.036Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "found",
+          "genres": [
+            "Electronica",
+            "dream pop",
+            "electropop"
+          ],
+          "ref": "Pure Heroine",
+          "links": {
+            "wikidata": "Q15042463"
+          },
+          "at": "2026-12-08T02:05:28.169Z"
+        },
+        "wikidata-album": {
+          "status": "found",
+          "genres": [
+            "dream pop",
+            "synth-pop",
+            "indie pop",
+            "hip house",
+            "trip hop",
+            "electronic music",
+            "electropop"
+          ],
+          "ref": "Q15042463",
+          "at": "2026-12-08T02:05:29.208Z"
+        },
+        "discogs-album": {
+          "status": "failed",
+          "at": "2026-12-08T02:05:28.361Z",
+          "reason": "HTTP 401"
+        },
+        "itunes-album": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "collection/1440818584 (Pure Heroine)",
+          "links": {
+            "album": "Pure Heroine"
+          },
+          "at": "2026-12-08T02:05:28.053Z"
+        },
+        "musicbrainz-artist": {
+          "status": "found",
+          "genres": [
+            "pop",
+            "alternative pop",
+            "art pop",
+            "indie pop",
+            "synth-pop",
+            "2010s",
+            "adult alternative pop/rock",
+            "alternative",
+            "alternative rock",
+            "alternative/indie rock",
+            "dance-pop",
+            "dream pop",
+            "electronica",
+            "folk pop",
+            "indie electronic",
+            "indietronica",
+            "singer-songwriter"
+          ],
+          "counts": [
+            9,
+            4,
+            4,
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "artist/8e494408-8620-4c6a-82c2-c2ca4a1e4f12 (Lorde; credited on the song)",
+          "links": {
+            "mbArtist": "8e494408-8620-4c6a-82c2-c2ca4a1e4f12",
+            "wikidata": "Q13476175"
+          },
+          "at": "2026-12-08T02:05:29.398Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "the artist article lists no genre",
+          "ref": "Lorde",
+          "links": {
+            "wikidata": "Q13476175"
+          },
+          "at": "2026-12-08T02:05:30.324Z"
+        },
+        "wikidata-artist": {
+          "status": "found",
+          "genres": [
+            "art pop",
+            "dream pop",
+            "electronica",
+            "indie pop"
+          ],
+          "ref": "Q13476175",
+          "at": "2026-12-08T02:05:31.342Z"
+        },
+        "theaudiodb-artist": {
+          "status": "found",
+          "genres": [
+            "Pop",
+            "Rock/Pop"
+          ],
+          "ref": "artist/122606",
+          "at": "2026-12-08T02:05:27.015Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Alternative"
+          ],
+          "ref": "artist/602767352 (Lorde)",
+          "at": "2026-12-08T02:05:28.053Z"
+        }
+      }
+    },
     "lsd - thunderclouds feat sia diplo labrinth": {
       "artist": "LSD",
       "title": "Thunderclouds (feat. Sia, Diplo & Labrinth)",
@@ -21886,7 +22141,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-08T00:07:52.311Z",
+      "at": "2026-12-08T02:05:39.509Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21967,7 +22222,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T00:07:52.311Z",
+          "at": "2026-12-08T02:05:39.509Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23228,7 +23483,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-08T00:07:54.997Z",
+      "at": "2026-12-08T02:05:42.201Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23343,7 +23598,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T00:07:54.997Z",
+          "at": "2026-12-08T02:05:42.201Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24199,7 +24454,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-08T00:07:44.253Z",
+      "at": "2026-12-08T02:05:31.437Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24305,7 +24560,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T00:07:44.253Z",
+          "at": "2026-12-08T02:05:31.437Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29581,7 +29836,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-08T00:07:46.940Z",
+      "at": "2026-12-08T02:05:34.127Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29690,7 +29945,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T00:07:46.940Z",
+          "at": "2026-12-08T02:05:34.127Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
