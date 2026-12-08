@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T02:07:57.305Z",
+  "updatedAt": "2026-12-08T08:16:58.586Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-08T02:07:48.237Z",
+      "at": "2026-12-08T08:16:53.164Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T02:07:48.237Z",
+          "at": "2026-12-08T08:16:53.164Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22141,7 +22141,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-08T02:07:50.947Z",
+      "at": "2026-12-08T08:16:55.852Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22222,7 +22222,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T02:07:50.947Z",
+          "at": "2026-12-08T08:16:55.852Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23483,7 +23483,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-08T02:07:53.656Z",
+      "at": "2026-12-08T08:16:58.542Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23598,7 +23598,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T02:07:53.656Z",
+          "at": "2026-12-08T08:16:58.542Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24454,7 +24454,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-08T02:07:42.834Z",
+      "at": "2026-12-08T08:16:47.782Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24560,7 +24560,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T02:07:42.834Z",
+          "at": "2026-12-08T08:16:47.782Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29836,7 +29836,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-08T02:07:45.535Z",
+      "at": "2026-12-08T08:16:50.474Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29945,7 +29945,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-08T02:07:45.535Z",
+          "at": "2026-12-08T08:16:50.474Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -31795,6 +31795,7 @@
       "sources": {
         "wikipedia": {
           "status": "found",
+          "at": "2026-12-08T02:07:33.190Z",
           "genres": [
             "Dance-pop",
             "synth-pop",
@@ -31805,21 +31806,21 @@
             "albumArticle": "The Life of a Showgirl",
             "artistArticle": "Taylor Swift"
           },
-          "at": "2026-12-08T02:07:33.190Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-08T02:07:35.558Z",
           "genres": [
             "dance-pop",
             "synth-pop"
           ],
           "ref": "Q136335202",
-          "at": "2026-12-08T02:07:35.558Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-08T02:07:38.066Z",
           "genres": [
             "pop"
           ],
@@ -31827,35 +31828,35 @@
             1
           ],
           "ref": "release-group/7ac47cb3-7776-4f18-8f94-2647c1cd5400",
-          "at": "2026-12-08T02:07:38.066Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-08T02:07:33.383Z",
           "genres": [
             "Pop"
           ],
           "moods": [
             "Energetic"
           ],
-          "ref": "track/36549034",
-          "at": "2026-12-08T02:07:33.383Z"
+          "ref": "track/36549034"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-08T02:07:33.078Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-08T02:07:33.078Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-08T02:07:33.078Z"
+          "at": "2026-12-08T02:07:33.078Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-08T02:07:39.326Z",
           "genres": [
             "pop",
             "english",
@@ -31895,11 +31896,11 @@
             "discogsMaster": "3990556",
             "wikidata": "Q135726298"
           },
-          "at": "2026-12-08T02:07:39.326Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-08T02:07:39.471Z",
           "genres": [
             "Soft pop",
             "soft rock"
@@ -31907,18 +31908,17 @@
           "ref": "The Life of a Showgirl",
           "links": {
             "wikidata": "Q135726298"
-          },
-          "at": "2026-12-08T02:07:39.471Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-08T02:07:40.461Z",
           "genres": [
             "pop music",
             "sunshine pop",
             "soft rock"
           ],
-          "ref": "Q135726298",
-          "at": "2026-12-08T02:07:40.461Z"
+          "ref": "Q135726298"
         },
         "discogs-album": {
           "status": "failed",
@@ -31927,17 +31927,18 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-08T02:07:36.526Z",
           "genres": [
             "Pop"
           ],
           "ref": "collection/6814997249 (The Life of a Showgirl: The Encore)",
           "links": {
             "album": "The Life of a Showgirl: The Encore"
-          },
-          "at": "2026-12-08T02:07:36.526Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-08T02:07:40.955Z",
           "genres": [
             "pop",
             "country",
@@ -31968,86 +31969,49 @@
             "teen pop",
             "americana",
             "dance",
-            "dance-pop",
-            "relic inn",
-            "top 40"
-          ],
-          "counts": [
-            43,
-            28,
-            26,
-            20,
-            17,
-            12,
-            11,
-            11,
-            11,
-            9,
-            7,
-            6,
-            4,
-            4,
-            4,
-            4,
-            3,
-            3,
-            3,
-            3,
-            3,
-            2,
-            2,
-            2,
-            2,
-            2,
-            2,
-            1,
-            1,
-            1,
-            1,
-            1
+            "dance-pop"
           ],
           "ref": "artist/20244d07-534f-4eff-b4d4-930878889970 (Taylor Swift; credited on the song)",
           "links": {
             "mbArtist": "20244d07-534f-4eff-b4d4-930878889970",
             "wikidata": "Q26876",
             "enwiki": "Taylor Swift"
-          },
-          "at": "2026-12-08T02:07:40.955Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-08T02:07:41.779Z",
           "reason": "the artist article lists no genre",
           "ref": "Taylor Swift",
           "links": {
             "wikidata": "Q26876"
-          },
-          "at": "2026-12-08T02:07:41.779Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-08T02:07:42.727Z",
           "genres": [
             "pop music",
             "country music"
           ],
-          "ref": "Q26876",
-          "at": "2026-12-08T02:07:42.727Z"
+          "ref": "Q26876"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-08T02:07:35.585Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/111352",
-          "at": "2026-12-08T02:07:35.585Z"
+          "ref": "artist/111352"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-08T02:07:36.526Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/159260351 (Taylor Swift)",
-          "at": "2026-12-08T02:07:36.526Z"
+          "ref": "artist/159260351 (Taylor Swift)"
         }
       }
     },
