@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T23:01:10.494Z",
+  "updatedAt": "2026-12-08T00:07:55.032Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-07T23:01:05.066Z",
+      "at": "2026-12-08T00:07:49.627Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-07T23:01:05.066Z",
+          "at": "2026-12-08T00:07:49.627Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -21886,7 +21886,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-07T23:01:07.762Z",
+      "at": "2026-12-08T00:07:52.311Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -21967,7 +21967,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-07T23:01:07.762Z",
+          "at": "2026-12-08T00:07:52.311Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23228,7 +23228,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-07T23:01:10.454Z",
+      "at": "2026-12-08T00:07:54.997Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23343,7 +23343,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-07T23:01:10.454Z",
+          "at": "2026-12-08T00:07:54.997Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24199,7 +24199,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-07T23:00:59.492Z",
+      "at": "2026-12-08T00:07:44.253Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24305,7 +24305,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-07T23:00:59.492Z",
+          "at": "2026-12-08T00:07:44.253Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29581,7 +29581,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-07T23:01:02.372Z",
+      "at": "2026-12-08T00:07:46.940Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29690,7 +29690,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-07T23:01:02.372Z",
+          "at": "2026-12-08T00:07:46.940Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
