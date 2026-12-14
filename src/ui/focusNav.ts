@@ -49,6 +49,8 @@ export function initFocusNav(): void {
   // highlight. Uses mousemove (not mouseover) so content scrolling under a
   // still pointer doesn't steal focus from the keyboard.
   document.addEventListener('mousemove', (e) => {
+    // The mouse is in use: the highlight shows only under the pointer (themes.css), until a key is pressed.
+    document.documentElement.dataset.input = 'mouse';
     const scope = top();
     const el = (e.target as Element | null)?.closest?.(FOCUSABLE);
     if (!scope || !(el instanceof HTMLElement) || !scope.root.contains(el)) return;
@@ -192,6 +194,7 @@ let stickyFrom: HTMLElement | null = null;
 let swallowKeyUp: string | null = null;
 
 function onKeyDown(e: KeyboardEvent): void {
+  delete document.documentElement.dataset.input;
   const scope = top();
   if (!scope || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const active = document.activeElement;

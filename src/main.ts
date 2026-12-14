@@ -1,4 +1,5 @@
 import './styles.css';
+import './themes.css';
 import { startApp } from './ui/app';
 
 const root = document.getElementById('app');

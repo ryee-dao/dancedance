@@ -506,17 +506,18 @@ export function createPlay(
   }
 
   function countdownOverlay(n: number, caption?: string): void {
+    const beside = !!caption || !!cam?.running;
     setOverlay(
       'countdown',
       h(
         'div',
-        // After camera scoring's get-ready step it stands over the dancer, clear of the You tile.
-        { class: caption ? 'countdown cam-placed' : 'countdown', 'aria-live': 'assertive' },
+        // While the camera's large You tile is up (after the get-ready step, or "Start now" on it) it stands over the dancer, clear of the tile.
+        { class: beside ? 'countdown cam-placed' : 'countdown', 'aria-live': 'assertive' },
         caption && h('p', { class: 'countdown-caption' }, caption),
         h('span', { class: 'countdown-num' }, String(n)),
       ),
     );
-    if (caption) placeGateCard();
+    if (beside) placeGateCard();
   }
 
   // --- camera scoring ----------------------------------------------------------

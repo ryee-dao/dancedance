@@ -1,0 +1,238 @@
+/*
+ * The arcade look (index.html: <html data-look="arcade">), drawn over
+ * styles.css. Colours, borders and hard (unblurred) shadows only: no layout,
+ * no fonts to load, nothing that moves on its own, so the TV and the remote
+ * behave the same. On the dance screen only colours change: its sizes are
+ * placed by script.
+ *
+ * The app always keeps one thing focused (focusNav.ts). While the mouse is in
+ * use (<html data-input="mouse">) that highlight shows only under the pointer;
+ * the remote and the keyboard always get the ring and the scale. The level
+ * cards are the exception: the remembered level stays lit.
+ */
+
+[data-look] .btn:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  [data-look] .btn:not(.btn-primary):not(.sort-btn):not(.level-btn):hover {
+    background: var(--hover);
+  }
+}
+[data-look] .btn:not(.btn-primary):focus {
+  background: var(--hover);
+}
+[data-look][data-input='mouse'] .btn:not(.level-btn):focus:not(:hover),
+[data-look][data-input='mouse'] .tile:focus:not(:hover) {
+  transform: none;
+}
+[data-look][data-input='mouse'] .btn:not(.btn-primary):not(.level-btn):not(.sort-btn):focus:not(:hover) {
+  background: var(--surface);
+}
+[data-look] .sort-btn:not(.sort-on):focus,
+[data-look] .sort-btn:not(.sort-on):hover {
+  background: var(--surface-2);
+}
+[data-look][data-input='mouse'] .sort-btn:not(.sort-on):focus:not(:hover) {
+  background: transparent;
+  color: var(--muted);
+}
+[data-look][data-input='mouse'] .btn.players-btn.players-on:focus:not(:hover) {
+  background: var(--accent);
+}
+[data-look] .btn.sort-btn.sort-on:focus {
+  background: var(--accent);
+}
+
+/* Levels by colour: Chill, Cardio, Sweaty. */
+[data-look] .level-btn[data-level='chill'] {
+  --lv: var(--lv-chill);
+}
+[data-look] .level-btn[data-level='cardio'] {
+  --lv: var(--lv-cardio);
+}
+[data-look] .level-btn[data-level='sweaty'] {
+  --lv: var(--lv-sweaty);
+}
+[data-look] .btn.level-btn {
+  border-color: var(--lv);
+}
+[data-look] .btn.players-btn.players-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+[data-look] .level-name {
+  color: var(--lv);
+}
+[data-look] .picker-levels .level-btn:focus {
+  background: var(--lv);
+  border-color: var(--lv);
+  color: var(--lv-ink);
+}
+[data-look] .picker-levels .level-btn:focus .level-name {
+  color: var(--lv-ink);
+}
+
+/* Dance screen: the same pieces in the look's colours. */
+[data-look] .play {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, var(--stage-floor) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 50% 0%, var(--stage-top) 0%, transparent 75%),
+    var(--bg);
+}
+[data-look] .sync-chip,
+[data-look] .fs-corner,
+[data-look] .cam-score {
+  background: var(--hud);
+}
+[data-look] .bpm-badge {
+  background: var(--hud);
+}
+
+/* --- Arcade Neon: black cabinet, grid, pink and cyan, square and loud ------ */
+
+[data-look='arcade'] {
+  --bg: #06070c;
+  --bg-2: #0b0d15;
+  --surface: #0f121c;
+  --surface-2: #181d2c;
+  --hover: #232a40;
+  --line: #2a3554;
+  --text: #eef6ff;
+  --muted: #93a4c4;
+  --accent: #ff2e88;
+  --accent-ink: #16000b;
+  --accent-2: #22e6ff;
+  --focus: #fff04a;
+  --radius: 0.3rem;
+  --lv-chill: #3dff9a;
+  --lv-cardio: #ffc83d;
+  --lv-sweaty: #ff4d5e;
+  --lv-ink: #05070c;
+  --stage-floor: #3d0a2b;
+  --stage-top: #06323d;
+  --hud: rgba(6, 7, 12, 0.9);
+}
+[data-look='arcade'] body {
+  background:
+    linear-gradient(rgba(34, 230, 255, 0.09) 1px, transparent 1px) 0 0 / 3rem 3rem,
+    linear-gradient(90deg, rgba(34, 230, 255, 0.09) 1px, transparent 1px) 0 0 / 3rem 3rem,
+    radial-gradient(ellipse 60% 26rem at 50% 0, rgba(255, 46, 136, 0.22), transparent 70%) no-repeat,
+    var(--bg);
+}
+/* TV: a plain ground (the grid would be repainted on every scroll by a weak GPU). */
+.tv[data-look='arcade'] body {
+  background: var(--bg);
+}
+[data-look='arcade'] .brand-name {
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow:
+    0.12rem 0.12rem 0 var(--accent),
+    -0.08rem -0.08rem 0 var(--accent-2);
+}
+[data-look='arcade'] .btn {
+  border-radius: 0.3rem;
+  border-color: var(--accent-2);
+  background: var(--surface);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-look='arcade'] .btn:not(:focus),
+[data-look='arcade'][data-input='mouse'] .btn:focus:not(:hover) {
+  box-shadow: 0.2rem 0.2rem 0 rgba(34, 230, 255, 0.35);
+}
+[data-look='arcade'] .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+[data-look='arcade'] .btn-primary:not(:focus),
+[data-look='arcade'][data-input='mouse'] .btn-primary:focus:not(:hover) {
+  box-shadow: 0.2rem 0.2rem 0 #7a0f40;
+}
+[data-look='arcade'] .btn-quiet {
+  border-color: var(--line);
+}
+[data-look='arcade'] .btn-quiet:not(:focus),
+[data-look='arcade'][data-input='mouse'] .btn-quiet:focus:not(:hover),
+[data-look='arcade'] .sort-btn:not(:focus),
+[data-look='arcade'][data-input='mouse'] .sort-btn:focus:not(:hover) {
+  box-shadow: none;
+}
+[data-look='arcade'] .sort-tabs {
+  border-radius: 0.45rem;
+  border-color: var(--line);
+}
+[data-look='arcade'] .sort-btn {
+  border-color: transparent;
+  background: transparent;
+}
+[data-look='arcade'] .sort-btn.sort-on {
+  background: var(--accent);
+}
+[data-look='arcade'] .shelf-title {
+  border-left-color: var(--accent-2);
+  font-style: italic;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0.1rem 0.1rem 0 var(--accent);
+}
+[data-look='arcade'] .group-title {
+  color: var(--accent-2);
+}
+[data-look='arcade'] .group-title::before {
+  border-radius: 0;
+  background: var(--accent);
+}
+[data-look='arcade'] .tile:not(:focus),
+[data-look='arcade'][data-input='mouse'] .tile:focus:not(:hover) {
+  box-shadow: 0 0 0 2px var(--line);
+}
+[data-look='arcade'] .badge,
+[data-look='arcade'] .bpm-badge {
+  border-radius: 0.2rem;
+}
+[data-look='arcade'] .badge-new {
+  background: var(--accent);
+  color: #fff;
+}
+[data-look='arcade'] .bpm-badge {
+  color: var(--accent-2);
+  font-family: ui-monospace, 'Roboto Mono', Menlo, Consolas, monospace;
+}
+[data-look='arcade'] .picker-card,
+[data-look='arcade'] .panel {
+  border-radius: 0.5rem;
+  border-color: var(--accent-2);
+  background: var(--bg-2);
+  box-shadow: 0.5rem 0.5rem 0 rgba(255, 46, 136, 0.55);
+}
+[data-look='arcade'] .picker-kicker {
+  color: var(--accent-2);
+}
+[data-look='arcade'] .picker-title,
+[data-look='arcade'] .overlay-title,
+[data-look='arcade'] .level-name {
+  font-style: italic;
+  text-transform: uppercase;
+}
+[data-look='arcade'] .level-btn {
+  border-radius: 0.4rem;
+}
+[data-look='arcade'] .btn.level-btn:not(:focus) {
+  box-shadow: 0.25rem 0.25rem 0 var(--lv);
+}
+[data-look='arcade'] .picker-levels .btn.level-btn:focus {
+  box-shadow:
+    0 0 0 0.22rem var(--bg),
+    0 0 0 0.45rem var(--focus);
+}
+[data-look='arcade'] .sync-chip,
+[data-look='arcade'] .cam-score {
+  border-radius: 0.4rem;
+}
+[data-look='arcade'] .sync-chip {
+  border-color: var(--accent-2);
+}
