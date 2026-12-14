@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T18:34:27.610Z",
+  "updatedAt": "2026-12-14T08:00:30.053Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5675,7 +5675,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-13T18:34:22.224Z",
+      "at": "2026-12-14T08:00:27.321Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5776,7 +5776,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-13T18:34:22.224Z",
+          "at": "2026-12-14T08:00:27.321Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -22141,7 +22141,7 @@
         "hardcore hip hop"
       ],
       "complete": false,
-      "at": "2026-12-13T18:34:24.896Z",
+      "at": "2026-12-14T08:00:30.023Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -22222,7 +22222,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-13T18:34:24.896Z",
+          "at": "2026-12-14T08:00:30.023Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24454,7 +24454,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-13T18:34:16.705Z",
+      "at": "2026-12-14T08:00:21.917Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24560,7 +24560,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-13T18:34:16.705Z",
+          "at": "2026-12-14T08:00:21.917Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29836,7 +29836,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-13T18:34:19.532Z",
+      "at": "2026-12-14T08:00:24.619Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29945,7 +29945,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-13T18:34:19.532Z",
+          "at": "2026-12-14T08:00:24.619Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30061,8 +30061,8 @@
         "pop",
         "Latin rock"
       ],
-      "complete": true,
-      "at": "2026-11-14T21:50:00.278Z",
+      "complete": false,
+      "at": "2026-12-14T08:00:20.229Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30188,10 +30188,9 @@
           "ref": "Q732900"
         },
         "discogs-album": {
-          "status": "none",
-          "at": "2026-11-14T07:54:14.592Z",
-          "reason": "the master (Oral Fixation Vol. 2) does not list the song",
-          "ref": "master/47340"
+          "status": "failed",
+          "at": "2026-12-14T08:00:19.218Z",
+          "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "found",
@@ -30229,16 +30228,15 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-14T07:55:03.334Z",
           "reason": "the artist article lists no genre",
           "ref": "Shakira",
           "links": {
             "wikidata": "Q34424"
-          }
+          },
+          "at": "2026-12-14T08:00:19.187Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-14T07:55:09.460Z",
           "genres": [
             "pop music",
             "Latin pop",
@@ -30250,7 +30248,8 @@
             "contemporary R&B",
             "rock music"
           ],
-          "ref": "Q34424"
+          "ref": "Q34424",
+          "at": "2026-12-14T08:00:20.229Z"
         },
         "theaudiodb-artist": {
           "status": "found",
