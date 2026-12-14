@@ -111,10 +111,14 @@ export class PoseTracker {
   private fpsAt = 0;
   onResult: ((r: TrackResult) => void) | null = null;
   /**
-   * Which pose model: 'auto' (core/camera/tierPicker.ts measures this device and picks; the choice is
-   * remembered per device) or a fixed tier. Set before start().
+   * Which pose model: a fixed tier, or 'auto' (core/camera/tierPicker.ts measures this device and picks; the
+   * choice is remembered per device). Always the full model: lite shivers and swaps sides when the player
+   * moves, and a slow device is helped by lighter graphics (core/coach/quality.ts), not a weaker tracker.
+   * Set before start().
    */
-  tierMode: 'auto' | Tier = 'auto';
+  tierMode: 'auto' | Tier = 'full';
+  /** The fixed tier couldn't be loaded (the worker fell back to lite): don't try again this session. */
+  private fixedFailed = false;
   /** A step up to a better model may happen now (the owner says no while a song plays: a new model takes a moment to build). */
   upgradeOk = true;
   /** The model running now. */
@@ -437,7 +441,7 @@ export class PoseTracker {
     p.sample(now, ms, this.frameMs, this.slow);
     const want = this.tierMode === 'auto' ? p.want(now) : this.tierMode;
     if (this.tierMode === 'auto' && p.settled && want === this.tier && store.cameraTier() !== this.tier) store.setCameraTier(this.tier);
-    if (want === this.tier) return;
+    if (want === this.tier || (this.tierMode !== 'auto' && this.fixedFailed)) return;
     const up = tierIndex(want) > tierIndex(this.tier);
     if (up && !this.upgradeOk) return;
     this.startNext(want);
@@ -459,6 +463,7 @@ export class PoseTracker {
       console.warn('Pose model change failed; staying on', this.tier, message);
       this.tierLog.push(`failed ${tier} ${at}`);
       this.picker?.failed(tier, now);
+      this.fixedFailed = true;
     }
     if (this.tierLog.length > 8) this.tierLog.shift();
   }
