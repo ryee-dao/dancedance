@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T05:18:04.009Z",
+  "updatedAt": "2026-12-15T05:47:11.309Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -2220,8 +2220,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-15T05:18:03.786Z"
+          "at": "2026-12-15T05:18:03.786Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -2899,19 +2899,18 @@
         "dark pop"
       ],
       "complete": true,
-      "at": "2026-11-14T22:27:05.496Z",
+      "at": "2026-12-15T05:47:07.002Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "at": "2026-11-14T22:26:58.769Z",
           "reason": "no article about this song (Guitar Songs: not a song article (album: EP); Television: not a song article (no infobox))",
+          "at": "2026-12-15T05:46:08.768Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-11-14T22:26:59.915Z",
-          "reason": "the item has no genre",
-          "ref": "Q113233217,Q115786780",
+          "reason": "no song item by this artist",
+          "at": "2026-12-15T05:47:00.726Z",
           "v": 2
         },
         "musicbrainz": {
@@ -2932,9 +2931,9 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-14T22:26:57.518Z",
           "reason": "the track has no genre",
-          "ref": "track/36682075"
+          "ref": "track/36682075",
+          "at": "2026-12-15T05:46:07.535Z"
         },
         "itunes": {
           "status": "found",
@@ -2946,8 +2945,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-14T22:26:57.299Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-15T05:46:07.408Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -2976,32 +2975,32 @@
         },
         "wikipedia-album": {
           "status": "none",
-          "at": "2026-11-14T22:27:02.965Z",
           "reason": "the album article lists no genre",
           "ref": "Guitar Songs",
           "links": {
             "wikidata": "Q113176130"
-          }
+          },
+          "at": "2026-12-15T05:47:05.009Z"
         },
         "wikidata-album": {
           "status": "none",
-          "at": "2026-11-14T22:27:02.965Z",
           "reason": "the album item has no genre",
-          "ref": "Q113176130"
+          "ref": "Q113176130",
+          "at": "2026-12-15T05:47:05.009Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-14T22:27:02.665Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-15T05:46:07.410Z"
         },
         "itunes-album": {
           "status": "none",
-          "at": "2026-11-14T22:27:00.713Z",
           "reason": "the release is the song's single",
           "ref": "Guitar Songs - Single",
           "links": {
             "album": "Guitar Songs - Single"
-          }
+          },
+          "at": "2026-12-15T05:46:10.931Z"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -3062,22 +3061,22 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-14T22:27:04.631Z",
           "reason": "the artist article lists no genre",
           "ref": "Billie Eilish",
           "links": {
             "wikidata": "Q29564107"
-          }
+          },
+          "at": "2026-12-15T05:47:02.919Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-14T22:27:05.496Z",
           "genres": [
             "electropop",
             "indie pop",
             "alternative pop"
           ],
-          "ref": "Q29564107"
+          "ref": "Q29564107",
+          "at": "2026-12-15T05:47:07.002Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -10062,8 +10061,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-15T05:18:03.793Z"
+          "at": "2026-12-15T05:18:03.793Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -10268,7 +10267,7 @@
         "troubled"
       ],
       "complete": true,
-      "at": "2026-11-14T22:11:57.906Z",
+      "at": "2026-12-15T05:46:07.400Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -10341,18 +10340,17 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-14T22:11:45.859Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-15T05:45:47.764Z"
         },
         "musicbrainz-album": {
           "status": "none",
-          "at": "2026-11-14T22:11:54.504Z",
           "reason": "the recordings are on no album or EP",
+          "at": "2026-12-15T05:46:04.046Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
-          "at": "2026-11-14T22:11:54.592Z",
           "genres": [
             "Nu metal",
             "alternative metal",
@@ -10361,20 +10359,21 @@
           "ref": "Fallen (Evanescence album)",
           "links": {
             "wikidata": "Q155612"
-          }
+          },
+          "at": "2026-12-15T05:46:04.112Z"
         },
         "wikidata-album": {
           "status": "found",
-          "at": "2026-11-14T22:11:55.744Z",
           "genres": [
             "nu metal"
           ],
-          "ref": "Q155612"
+          "ref": "Q155612",
+          "at": "2026-12-15T05:46:07.400Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-14T22:11:54.504Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-15T05:46:04.046Z"
         },
         "itunes-album": {
           "status": "found",
@@ -10426,7 +10425,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-11-14T22:11:56.897Z",
           "genres": [
             "Alternative metal",
             "gothic metal",
@@ -10439,11 +10437,11 @@
           "ref": "Evanescence",
           "links": {
             "wikidata": "Q1777698"
-          }
+          },
+          "at": "2026-12-15T05:46:05.155Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-14T22:11:57.906Z",
           "genres": [
             "alternative metal",
             "alternative rock",
@@ -10452,7 +10450,8 @@
             "industrial rock",
             "symphonic metal"
           ],
-          "ref": "Q1777698"
+          "ref": "Q1777698",
+          "at": "2026-12-15T05:46:06.313Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -10565,8 +10564,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-15T05:18:03.975Z"
+          "at": "2026-12-15T05:18:03.975Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -24454,7 +24453,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-14T08:21:05.642Z",
+      "at": "2026-12-15T05:47:11.281Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24560,7 +24559,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-14T08:21:05.642Z",
+          "at": "2026-12-15T05:47:11.281Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30062,7 +30061,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-15T05:18:03.973Z",
+      "at": "2026-12-15T05:45:47.759Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30133,8 +30132,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-15T05:18:03.800Z"
+          "at": "2026-12-15T05:18:03.800Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -30189,7 +30188,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-15T05:18:03.973Z",
+          "at": "2026-12-15T05:45:47.759Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30631,8 +30630,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-15T05:18:03.790Z"
+          "at": "2026-12-15T05:18:03.790Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -33797,7 +33796,7 @@
         "boisterous"
       ],
       "complete": true,
-      "at": "2026-11-14T22:35:11.120Z",
+      "at": "2026-12-15T05:47:11.170Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -33856,8 +33855,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-14T22:34:44.344Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-15T05:47:07.004Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -33961,16 +33960,15 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-14T22:35:10.096Z",
           "reason": "the artist article lists no genre",
           "ref": "Travis Scott",
           "links": {
             "wikidata": "Q13605596"
-          }
+          },
+          "at": "2026-12-15T05:47:09.119Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-14T22:35:11.120Z",
           "genres": [
             "hip-hop",
             "trap music",
@@ -33987,7 +33985,8 @@
             "psychedelic rock",
             "psychedelic hip-hop"
           ],
-          "ref": "Q13605596"
+          "ref": "Q13605596",
+          "at": "2026-12-15T05:47:11.170Z"
         },
         "theaudiodb-artist": {
           "status": "found",
