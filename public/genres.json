@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T01:38:48.541Z",
+  "updatedAt": "2026-12-16T12:31:02.404Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -15618,19 +15618,19 @@
       "genreLevels": [
         "song"
       ],
-      "complete": true,
-      "at": "2026-11-16T03:16:36.263Z",
+      "complete": false,
+      "at": "2026-12-16T12:30:59.551Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "at": "2026-11-16T03:16:17.799Z",
           "reason": "no article about this song (Chug Jug With You: by another artist)",
+          "at": "2026-12-16T12:30:28.467Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-11-16T03:16:17.832Z",
           "reason": "no song item by this artist",
+          "at": "2026-12-16T12:30:28.997Z",
           "v": 2
         },
         "musicbrainz": {
@@ -15649,8 +15649,8 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-16T03:16:16.761Z",
-          "reason": "no track by this artist with this title"
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-16T12:30:27.443Z"
         },
         "itunes": {
           "status": "found",
@@ -15662,62 +15662,57 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-16T03:16:16.344Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-16T12:30:27.235Z"
         },
         "musicbrainz-album": {
-          "status": "none",
-          "at": "2026-11-16T03:16:34.808Z",
-          "reason": "no recording or album of this song by this artist",
-          "v": 2
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-album": {
-          "status": "none",
-          "at": "2026-11-16T03:16:34.808Z",
-          "reason": "no album (the song is a single, or the album is unknown)"
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-album": {
-          "status": "none",
-          "at": "2026-11-16T03:16:34.808Z",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "discogs-album": {
-          "status": "none",
-          "at": "2026-11-16T03:16:34.808Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "itunes-album": {
           "status": "none",
-          "at": "2026-11-16T03:16:19.737Z",
           "reason": "the release is the song's single",
           "ref": "Chug Jug With You - Single",
           "links": {
             "album": "Chug Jug With You - Single"
-          }
+          },
+          "at": "2026-12-16T12:30:30.893Z"
         },
         "musicbrainz-artist": {
-          "status": "none",
-          "at": "2026-11-16T03:16:36.116Z",
-          "reason": "the artist has no tags",
-          "ref": "artist/ee4e4b7d-cb1c-485b-aa0e-a871909675e0 (LeviathanJPTV; credited on the song)",
-          "links": {
-            "mbArtist": "ee4e4b7d-cb1c-485b-aa0e-a871909675e0"
-          }
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-artist": {
-          "status": "none",
-          "at": "2026-11-16T03:16:36.263Z",
-          "reason": "no article about this artist"
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "wikidata-artist": {
-          "status": "none",
-          "at": "2026-11-16T03:16:36.263Z",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the artist"
+          "status": "failed",
+          "at": "2026-12-16T12:30:59.551Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "theaudiodb-artist": {
           "status": "none",
-          "at": "2026-11-16T03:16:18.994Z",
-          "reason": "no artist of this name"
+          "reason": "no artist of this name",
+          "at": "2026-12-16T12:30:29.659Z"
         },
         "itunes-artist": {
           "status": "found",
@@ -23928,7 +23923,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-16T01:38:40.570Z",
+      "at": "2026-12-16T12:30:27.231Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24061,7 +24056,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-16T01:38:40.570Z",
+          "at": "2026-12-16T12:30:27.231Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24452,7 +24447,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-16T01:38:43.220Z",
+      "at": "2026-12-16T12:30:59.662Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24558,7 +24553,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-16T01:38:43.220Z",
+          "at": "2026-12-16T12:30:59.662Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -29834,7 +29829,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-16T01:38:45.861Z",
+      "at": "2026-12-16T12:31:02.370Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -29943,7 +29938,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-16T01:38:45.861Z",
+          "at": "2026-12-16T12:31:02.370Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30060,7 +30055,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-16T01:38:37.917Z",
+      "at": "2026-12-16T12:30:24.534Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30187,7 +30182,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-16T01:38:37.917Z",
+          "at": "2026-12-16T12:30:24.534Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
