@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-08T02:07:57.305Z",
+  "generatedAt": "2026-12-17T03:33:59.858Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -107,6 +107,7 @@
     "hn6lonvIRsI",
     "hyzGXmPQzEg",
     "iFaKc8Bvk4Y",
+    "iRFGgr4XIos",
     "iSF26HsmeRI",
     "iW3Than5jrs",
     "i_SsnRdgitA",
@@ -3053,6 +3054,35 @@
       ],
       "primaryArtist": "twenty one pilots",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fa/84/82/fa848285-d126-9135-0212-e37e5861b0dd/mzaf_8907703081609999420.plus.aac.p.m4a"
+    },
+    "iRFGgr4XIos": {
+      "bpm": 145.5,
+      "duration": 218,
+      "genre": "Pop",
+      "genres": [
+        "soft rock",
+        "pop rock",
+        "pop",
+        "contemporary pop",
+        "folk rock",
+        "psychedelic rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soft rock",
+        "R&B",
+        "piano rock"
+      ],
+      "primaryArtist": "Elton John",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/1b/7d/6d1b7dad-0ea9-8477-2e57-d4a3679b7e9f/mzaf_16555309321156654440.plus.aac.p.m4a"
     },
     "iSF26HsmeRI": {
       "bpm": 132,

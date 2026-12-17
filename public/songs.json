@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T02:07:57.305Z",
+  "updatedAt": "2026-12-17T03:33:59.858Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1627,6 +1627,39 @@
       ],
       "primaryArtist": "Taylor Swift",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/a1/e4/4ba1e412-7882-7c93-b7d5-99db9f001dcc/mzaf_7320860636202995227.plus.aac.p.m4a"
+    },
+    {
+      "videoId": "iRFGgr4XIos",
+      "title": "Skyline Pigeon",
+      "artist": "Elton John",
+      "addedAt": "2026-12-17T03:32:23.143Z",
+      "durationSec": 217,
+      "hasMap": true,
+      "genre": "Pop",
+      "genres": [
+        "soft rock",
+        "pop rock",
+        "pop",
+        "contemporary pop",
+        "folk rock",
+        "psychedelic rock"
+      ],
+      "genreLevels": [
+        "song",
+        "song",
+        "song",
+        "song",
+        "song",
+        "album"
+      ],
+      "artistGenres": [
+        "pop rock",
+        "soft rock",
+        "R&B",
+        "piano rock"
+      ],
+      "primaryArtist": "Elton John",
+      "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/1b/7d/6d1b7dad-0ea9-8477-2e57-d4a3679b7e9f/mzaf_16555309321156654440.plus.aac.p.m4a"
     }
   ]
 }
