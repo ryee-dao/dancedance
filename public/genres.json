@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T03:33:59.858Z",
+  "updatedAt": "2026-12-17T03:37:33.568Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5674,7 +5674,7 @@
         "pop"
       ],
       "complete": false,
-      "at": "2026-12-17T03:33:56.260Z",
+      "at": "2026-12-17T03:37:29.885Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -5775,7 +5775,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-17T03:33:56.260Z",
+          "at": "2026-12-17T03:37:29.885Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -9982,27 +9982,28 @@
       "sources": {
         "wikipedia": {
           "status": "none",
+          "at": "2026-12-17T03:32:23.307Z",
           "reason": "the article lists no genre",
           "ref": "Skyline Pigeon",
           "links": {
             "albumArticle": "Empty Sky",
             "artistArticle": "Elton John"
           },
-          "at": "2026-12-17T03:32:23.307Z",
           "v": 3
         },
         "wikidata": {
           "status": "found",
+          "at": "2026-12-17T03:32:25.578Z",
           "genres": [
             "soft rock",
             "pop music"
           ],
           "ref": "Q1439845",
-          "at": "2026-12-17T03:32:25.578Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "found",
+          "at": "2026-12-17T03:32:55.918Z",
           "genres": [
             "pop",
             "pop rock",
@@ -10028,32 +10029,32 @@
             1
           ],
           "ref": "recording/a1bca9e2-165b-4580-a3d6-f8d81b4dc3db",
-          "at": "2026-12-17T03:32:55.918Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "found",
+          "at": "2026-12-17T03:32:23.396Z",
           "genres": [
             "Pop"
           ],
-          "ref": "track/32726381",
-          "at": "2026-12-17T03:32:23.396Z"
+          "ref": "track/32726381"
         },
         "itunes": {
           "status": "found",
+          "at": "2026-12-17T03:32:23.146Z",
           "genres": [
             "Pop"
           ],
-          "ref": "stored",
-          "at": "2026-12-17T03:32:23.146Z"
+          "ref": "stored"
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-17T03:32:23.146Z"
+          "at": "2026-12-17T03:32:23.146Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
+          "at": "2026-12-17T03:33:11.793Z",
           "genres": [
             "pop rock",
             "rock",
@@ -10095,27 +10096,26 @@
             "discogsMaster": "84198",
             "wikidata": "Q1753065"
           },
-          "at": "2026-12-17T03:33:11.793Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-17T03:33:12.109Z",
           "genres": [
             "Soft rock"
           ],
           "ref": "Empty Sky",
           "links": {
             "wikidata": "Q1753065"
-          },
-          "at": "2026-12-17T03:33:12.109Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-17T03:33:13.072Z",
           "genres": [
             "psychedelic rock"
           ],
-          "ref": "Q1753065",
-          "at": "2026-12-17T03:33:13.072Z"
+          "ref": "Q1753065"
         },
         "discogs-album": {
           "status": "failed",
@@ -10124,17 +10124,18 @@
         },
         "itunes-album": {
           "status": "found",
+          "at": "2026-12-17T03:32:26.273Z",
           "genres": [
             "Soundtrack"
           ],
           "ref": "collection/1447484410 (The Favourite (Original Motion Picture Soundtrack))",
           "links": {
             "album": "The Favourite (Original Motion Picture Soundtrack)"
-          },
-          "at": "2026-12-17T03:32:26.273Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
+          "at": "2026-12-17T03:33:44.087Z",
           "genres": [
             "pop",
             "pop rock",
@@ -10165,62 +10166,26 @@
             "indie dance",
             "pop music",
             "progressive rock",
-            "psychedelic rock",
-            "r&b",
-            "uk"
-          ],
-          "counts": [
-            18,
-            11,
-            10,
-            10,
-            7,
-            6,
-            5,
-            5,
-            3,
-            3,
-            2,
-            2,
-            2,
-            2,
-            2,
-            2,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1
+            "psychedelic rock"
           ],
           "ref": "artist/b83bc61f-8451-4a5d-8b8e-7e9ed295e822 (Elton John; credited on the song)",
           "links": {
             "mbArtist": "b83bc61f-8451-4a5d-8b8e-7e9ed295e822",
             "wikidata": "Q2808"
-          },
-          "at": "2026-12-17T03:33:44.087Z"
+          }
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-17T03:33:44.686Z",
           "reason": "the artist article lists no genre",
           "ref": "Elton John",
           "links": {
             "wikidata": "Q2808"
-          },
-          "at": "2026-12-17T03:33:44.686Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-17T03:33:45.500Z",
           "genres": [
             "rock music",
             "pop rock",
@@ -10228,25 +10193,24 @@
             "soft rock",
             "rhythm and blues"
           ],
-          "ref": "Q2808",
-          "at": "2026-12-17T03:33:45.500Z"
+          "ref": "Q2808"
         },
         "theaudiodb-artist": {
           "status": "found",
+          "at": "2026-12-17T03:32:25.693Z",
           "genres": [
             "Pop",
             "Rock/Pop"
           ],
-          "ref": "artist/111256",
-          "at": "2026-12-17T03:32:25.693Z"
+          "ref": "artist/111256"
         },
         "itunes-artist": {
           "status": "found",
+          "at": "2026-12-17T03:32:26.273Z",
           "genres": [
             "Pop"
           ],
-          "ref": "artist/54657 (Elton John)",
-          "at": "2026-12-17T03:32:26.273Z"
+          "ref": "artist/54657 (Elton John)"
         }
       }
     },
@@ -23564,6 +23528,120 @@
         }
       }
     },
+    "monsta - holdin on skrillex nero remix": {
+      "artist": "Monsta",
+      "title": "Holdin' On (Skrillex & Nero Remix)",
+      "videoIds": [
+        "Ii98e_zDBuU"
+      ],
+      "genres": [
+        "hip hop"
+      ],
+      "genreLevels": [
+        "song"
+      ],
+      "artistGenres": [
+        "hip hop"
+      ],
+      "complete": true,
+      "at": "2026-12-17T03:36:57.185Z",
+      "sources": {
+        "wikipedia": {
+          "status": "none",
+          "reason": "no article about this song",
+          "at": "2026-12-17T03:36:49.240Z",
+          "v": 3
+        },
+        "wikidata": {
+          "status": "none",
+          "reason": "no item with this title",
+          "at": "2026-12-17T03:36:48.095Z",
+          "v": 2
+        },
+        "musicbrainz": {
+          "status": "none",
+          "reason": "no recording of this song by this artist",
+          "at": "2026-12-17T03:36:55.893Z",
+          "v": 2
+        },
+        "theaudiodb": {
+          "status": "none",
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-17T03:36:48.163Z"
+        },
+        "itunes": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "stored",
+          "at": "2026-12-17T03:36:47.967Z"
+        },
+        "title": {
+          "status": "none",
+          "reason": "the title is not a genre name",
+          "at": "2026-12-17T03:36:47.967Z"
+        },
+        "musicbrainz-album": {
+          "status": "none",
+          "reason": "no recording or album of this song by this artist",
+          "at": "2026-12-17T03:36:55.893Z",
+          "v": 2
+        },
+        "wikipedia-album": {
+          "status": "none",
+          "reason": "no album (the song is a single, or the album is unknown)",
+          "at": "2026-12-17T03:36:55.893Z"
+        },
+        "wikidata-album": {
+          "status": "none",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-17T03:36:55.893Z"
+        },
+        "discogs-album": {
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-17T03:36:55.893Z"
+        },
+        "itunes-album": {
+          "status": "none",
+          "reason": "the release is the song's single",
+          "ref": "I See Monstas - Single",
+          "links": {
+            "album": "I See Monstas - Single"
+          },
+          "at": "2026-12-17T03:36:51.133Z"
+        },
+        "musicbrainz-artist": {
+          "status": "none",
+          "reason": "5 artists of this name; the song confirms none",
+          "at": "2026-12-17T03:36:57.116Z"
+        },
+        "wikipedia-artist": {
+          "status": "none",
+          "reason": "no article about this artist",
+          "at": "2026-12-17T03:36:57.185Z"
+        },
+        "wikidata-artist": {
+          "status": "none",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the artist",
+          "at": "2026-12-17T03:36:57.185Z"
+        },
+        "theaudiodb-artist": {
+          "status": "none",
+          "reason": "no artist of this name",
+          "at": "2026-12-17T03:36:50.354Z"
+        },
+        "itunes-artist": {
+          "status": "found",
+          "genres": [
+            "Hip-Hop/Rap"
+          ],
+          "ref": "artist/1165069583 (Monsta)",
+          "at": "2026-12-17T03:36:51.133Z"
+        }
+      }
+    },
     "nav gunna - turks feat travis scott": {
       "artist": "NAV & Gunna",
       "title": "Turks (feat. Travis Scott)",
@@ -24229,7 +24307,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-17T03:33:48.263Z",
+      "at": "2026-12-17T03:37:21.815Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24362,7 +24440,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-17T03:33:48.263Z",
+          "at": "2026-12-17T03:37:21.815Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24753,7 +24831,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-17T03:33:50.929Z",
+      "at": "2026-12-17T03:37:24.501Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24859,7 +24937,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-17T03:33:50.929Z",
+          "at": "2026-12-17T03:37:24.501Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30135,7 +30213,7 @@
         "europop"
       ],
       "complete": false,
-      "at": "2026-12-17T03:33:53.588Z",
+      "at": "2026-12-17T03:37:27.195Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30244,7 +30322,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-17T03:33:53.588Z",
+          "at": "2026-12-17T03:37:27.195Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30361,7 +30439,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-17T03:33:45.593Z",
+      "at": "2026-12-17T03:37:19.125Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30488,7 +30566,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-17T03:33:45.593Z",
+          "at": "2026-12-17T03:37:19.125Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {

@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-06T20:35:33.546Z",
+  "updatedAt": "2026-12-17T03:37:33.568Z",
   "requests": {
+    "eagles - hotel california live at the los angeles forum 10 20 22 76": {
+      "state": "not-found",
+      "artist": "Eagles",
+      "title": "Hotel California (Live at the Los Angeles Forum, 10/20-22/76)",
+      "durationSec": 409,
+      "message": "Couldn't find a YouTube video of this song: the search results were other songs, other artists or other versions (live, remix, cover and so on).",
+      "attempts": 1,
+      "lastTried": "2026-12-17T03:37:18.972Z"
+    },
     "nguyen đinh vu neko le flechazowu - lieu thuoc cho trai tim slowed": {
       "state": "not-found",
       "artist": "Nguyễn Đình Vũ, Neko Lê & flechazowu",
