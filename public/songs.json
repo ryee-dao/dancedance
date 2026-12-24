@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T03:37:33.568Z",
+  "updatedAt": "2026-12-24T09:33:43.520Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -391,11 +391,15 @@
       "genre": "Rock",
       "genres": [
         "soft rock",
-        "rock"
+        "rock",
+        "country rock",
+        "pop rock"
       ],
       "genreLevels": [
         "song",
-        "song"
+        "song",
+        "album",
+        "album"
       ],
       "artistGenres": [
         "country rock",

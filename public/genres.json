@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T03:24:13.303Z",
+  "updatedAt": "2026-12-24T09:33:43.520Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -9074,11 +9074,15 @@
       ],
       "genres": [
         "soft rock",
-        "rock"
+        "rock",
+        "country rock",
+        "pop rock"
       ],
       "genreLevels": [
         "song",
-        "song"
+        "song",
+        "album",
+        "album"
       ],
       "artistGenres": [
         "country rock",
@@ -9086,8 +9090,8 @@
         "soft rock",
         "pop rock"
       ],
-      "complete": true,
-      "at": "2026-11-24T05:38:46.041Z",
+      "complete": false,
+      "at": "2026-12-24T09:33:43.466Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9146,47 +9150,79 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-24T05:38:26.151Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-24T09:32:49.074Z"
         },
         "musicbrainz-album": {
-          "status": "none",
-          "at": "2026-11-24T05:38:42.549Z",
-          "reason": "the recordings are on no album or EP",
+          "status": "found",
+          "genres": [
+            "country rock",
+            "rock",
+            "classic rock",
+            "soft rock",
+            "pop rock",
+            "album rock",
+            "blues",
+            "classic rock_blues_rock",
+            "country",
+            "electronic",
+            "laurel canyon scene"
+          ],
+          "counts": [
+            13,
+            12,
+            7,
+            5,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ref": "release-group/836f349a-0434-3e8b-a0bc-261f77a9f99c (Hotel California; release of the matched recording)",
+          "links": {
+            "mbReleaseGroup": "836f349a-0434-3e8b-a0bc-261f77a9f99c",
+            "album": "Hotel California",
+            "discogsMaster": "59501",
+            "wikidata": "Q752172"
+          },
+          "at": "2026-12-24T09:33:40.068Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
-          "at": "2026-11-24T05:38:42.668Z",
           "genres": [
             "Rock"
           ],
           "ref": "Hotel California (album)",
           "links": {
             "wikidata": "Q752172"
-          }
+          },
+          "at": "2026-12-24T09:33:41.399Z"
         },
         "wikidata-album": {
           "status": "found",
-          "at": "2026-11-24T05:38:43.847Z",
           "genres": [
             "rock music"
           ],
-          "ref": "Q752172"
+          "ref": "Q752172",
+          "at": "2026-12-24T09:33:43.466Z"
         },
         "discogs-album": {
-          "status": "none",
-          "at": "2026-11-24T05:38:42.550Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "status": "failed",
+          "at": "2026-12-24T09:33:40.162Z",
+          "reason": "HTTP 401"
         },
         "itunes-album": {
           "status": "none",
-          "at": "2026-11-24T05:38:29.454Z",
           "reason": "the release is the song's single",
           "ref": "Hotel California",
           "links": {
             "album": "Hotel California"
-          }
+          },
+          "at": "2026-12-24T09:32:52.453Z"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -9222,7 +9258,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-11-24T05:38:45.058Z",
           "genres": [
             "Rock",
             "country rock",
@@ -9232,16 +9267,17 @@
           "ref": "Eagles (band)",
           "links": {
             "wikidata": "Q189635"
-          }
+          },
+          "at": "2026-12-24T09:33:40.307Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-24T05:38:46.041Z",
           "genres": [
             "country rock",
             "folk rock"
           ],
-          "ref": "Q189635"
+          "ref": "Q189635",
+          "at": "2026-12-24T09:33:42.391Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -11285,7 +11321,7 @@
         "art rock"
       ],
       "complete": true,
-      "at": "2026-11-24T05:43:10.484Z",
+      "at": "2026-12-24T09:33:43.467Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -11353,8 +11389,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-24T05:43:00.963Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-24T09:33:43.467Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -12093,7 +12129,7 @@
         "happy"
       ],
       "complete": true,
-      "at": "2026-11-24T05:06:05.988Z",
+      "at": "2026-12-24T09:32:49.072Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -12159,8 +12195,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-24T05:05:59.185Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-24T09:32:47.788Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -12276,16 +12312,15 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-24T05:06:04.972Z",
           "reason": "the artist article lists no genre",
           "ref": "Harry Styles",
           "links": {
             "wikidata": "Q3626966"
-          }
+          },
+          "at": "2026-12-24T09:32:48.143Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-24T05:06:05.988Z",
           "genres": [
             "soft rock",
             "pop music",
@@ -12293,7 +12328,8 @@
             "Britpop",
             "traditional folk music"
           ],
-          "ref": "Q3626966"
+          "ref": "Q3626966",
+          "at": "2026-12-24T09:32:49.072Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24307,7 +24343,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-24T03:24:05.175Z",
+      "at": "2026-12-24T09:32:47.786Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24440,7 +24476,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-24T03:24:05.175Z",
+          "at": "2026-12-24T09:32:47.786Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30439,7 +30475,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-24T03:24:02.485Z",
+      "at": "2026-12-24T09:32:44.989Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30566,7 +30602,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-24T03:24:02.485Z",
+          "at": "2026-12-24T09:32:44.989Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
