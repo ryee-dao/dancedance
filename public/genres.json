@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T20:44:46.993Z",
+  "updatedAt": "2026-12-27T23:23:08.843Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-27T20:44:20.419Z",
+      "at": "2026-12-27T23:21:30.467Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T20:44:20.419Z",
+          "at": "2026-12-27T23:21:30.467Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -11125,8 +11125,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T20:44:46.965Z"
+          "at": "2026-12-27T20:44:46.965Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -13152,7 +13152,7 @@
         "urban"
       ],
       "complete": true,
-      "at": "2026-11-27T02:24:56.200Z",
+      "at": "2026-12-27T23:23:08.807Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -13193,9 +13193,9 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-27T02:24:15.029Z",
           "reason": "the track has no genre",
-          "ref": "track/36096919"
+          "ref": "track/36096919",
+          "at": "2026-12-27T23:22:01.522Z"
         },
         "itunes": {
           "status": "found",
@@ -13207,41 +13207,41 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T02:24:14.856Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-27T23:22:01.394Z"
         },
         "musicbrainz-album": {
           "status": "none",
-          "at": "2026-11-27T02:24:51.438Z",
           "reason": "the album has no tags",
           "ref": "release-group/8b9b18bf-b41c-49fe-b587-f506953a8d54 (Sweet Action; release of the matched recording)",
           "links": {
             "mbReleaseGroup": "8b9b18bf-b41c-49fe-b587-f506953a8d54",
             "album": "Sweet Action"
           },
+          "at": "2026-12-27T23:23:06.505Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
-          "at": "2026-11-27T02:24:51.528Z",
           "genres": [
             "Hip-hop"
           ],
           "ref": "Sweet Action",
           "links": {
             "wikidata": "Q134589668"
-          }
+          },
+          "at": "2026-12-27T23:23:06.579Z"
         },
         "wikidata-album": {
           "status": "none",
-          "at": "2026-11-27T02:24:51.638Z",
           "reason": "the album item has no genre",
-          "ref": "Q134589668"
+          "ref": "Q134589668",
+          "at": "2026-12-27T23:23:07.750Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-27T02:24:51.438Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-27T23:23:06.505Z"
         },
         "itunes-album": {
           "status": "found",
@@ -13277,7 +13277,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-11-27T02:24:55.183Z",
           "genres": [
             "Southern hip-hop",
             "pop rap"
@@ -13285,16 +13284,17 @@
           "ref": "Jack Harlow",
           "links": {
             "wikidata": "Q59727812"
-          }
+          },
+          "at": "2026-12-27T23:23:07.650Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-27T02:24:56.200Z",
           "genres": [
             "hip-hop",
             "pop rap"
           ],
-          "ref": "Q59727812"
+          "ref": "Q59727812",
+          "at": "2026-12-27T23:23:08.807Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -22118,50 +22118,50 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T20:44:20.420Z"
+          "at": "2026-12-27T20:44:20.420Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
+          "at": "2026-12-27T20:44:44.350Z",
           "reason": "the album has no tags",
           "ref": "release-group/e7804bad-1537-4394-8ad8-d921712156d2 (Dreamchasers; release of the matched recording)",
           "links": {
             "mbReleaseGroup": "e7804bad-1537-4394-8ad8-d921712156d2",
             "album": "Dreamchasers"
           },
-          "at": "2026-12-27T20:44:44.350Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-27T20:44:44.545Z",
           "genres": [
             "Hip-hop"
           ],
           "ref": "Dreamchasers",
           "links": {
             "wikidata": "Q5306547"
-          },
-          "at": "2026-12-27T20:44:44.545Z"
+          }
         },
         "wikidata-album": {
           "status": "none",
+          "at": "2026-12-27T20:44:45.793Z",
           "reason": "the album item has no genre",
-          "ref": "Q5306547",
-          "at": "2026-12-27T20:44:45.793Z"
+          "ref": "Q5306547"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-27T20:44:44.350Z"
+          "at": "2026-12-27T20:44:44.350Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-27T20:44:23.951Z",
           "reason": "the release is the song's single",
           "ref": "House Party (feat. Young Chris) - Single",
           "links": {
             "album": "House Party (feat. Young Chris) - Single"
-          },
-          "at": "2026-12-27T20:44:23.951Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -22192,15 +22192,16 @@
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-27T20:44:45.659Z",
           "reason": "the artist article lists no genre",
           "ref": "Meek Mill",
           "links": {
             "wikidata": "Q1897911"
-          },
-          "at": "2026-12-27T20:44:45.659Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-27T20:44:46.964Z",
           "genres": [
             "East Coast hip-hop",
             "hardcore hip-hop",
@@ -22208,8 +22209,7 @@
             "trap music",
             "hip-hop"
           ],
-          "ref": "Q1897911",
-          "at": "2026-12-27T20:44:46.964Z"
+          "ref": "Q1897911"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24343,7 +24343,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-27T20:44:17.763Z",
+      "at": "2026-12-27T23:21:27.756Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24476,7 +24476,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T20:44:17.763Z",
+          "at": "2026-12-27T23:21:27.756Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27047,14 +27047,14 @@
       "artistGenres": [
         "pop rock",
         "glam rock",
-        "progressive rock",
+        "art rock",
         "hard rock"
       ],
       "moods": [
         "rousing"
       ],
-      "complete": true,
-      "at": "2026-11-27T02:23:40.146Z",
+      "complete": false,
+      "at": "2026-12-27T23:22:01.392Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27125,49 +27125,28 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T02:22:35.535Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-27T23:21:30.469Z"
         },
         "musicbrainz-album": {
-          "status": "none",
-          "at": "2026-11-27T02:23:23.001Z",
-          "reason": "the recordings are on no album or EP",
-          "v": 2
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-album": {
-          "status": "found",
-          "at": "2026-11-27T02:23:23.176Z",
-          "genres": [
-            "Progressive rock",
-            "pop",
-            "heavy metal",
-            "hard rock",
-            "avant-pop",
-            "symphonic rock"
-          ],
-          "ref": "A Night at the Opera (Queen album)",
-          "links": {
-            "wikidata": "Q193477"
-          }
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-album": {
-          "status": "found",
-          "at": "2026-11-27T02:23:24.543Z",
-          "genres": [
-            "rock music",
-            "progressive rock",
-            "pop music",
-            "heavy metal music",
-            "hard rock",
-            "avant-pop",
-            "opera"
-          ],
-          "ref": "Q193477"
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "discogs-album": {
-          "status": "none",
-          "at": "2026-11-27T02:23:23.001Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "itunes-album": {
           "status": "found",
@@ -27222,31 +27201,14 @@
           }
         },
         "wikipedia-artist": {
-          "status": "found",
-          "at": "2026-11-27T02:23:39.158Z",
-          "genres": [
-            "Rock",
-            "pop"
-          ],
-          "ref": "Queen (band)",
-          "links": {
-            "wikidata": "Q15862"
-          }
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-artist": {
-          "status": "found",
-          "at": "2026-11-27T02:23:40.146Z",
-          "genres": [
-            "progressive rock",
-            "glam rock",
-            "hard rock",
-            "rock music",
-            "art rock",
-            "pop rock",
-            "traditional heavy metal",
-            "heavy metal music"
-          ],
-          "ref": "Q15862"
+          "status": "failed",
+          "at": "2026-12-27T23:22:01.392Z",
+          "reason": "needs wikipedia-artist, which failed"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -30475,7 +30437,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-27T20:44:15.097Z",
+      "at": "2026-12-27T23:21:25.057Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30602,7 +30564,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T20:44:15.097Z",
+          "at": "2026-12-27T23:21:25.057Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
