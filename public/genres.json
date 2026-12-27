@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T06:43:02.740Z",
+  "updatedAt": "2026-12-27T09:02:42.289Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -3377,14 +3377,14 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Bobby Shmurda: not a song article (musical artist))",
           "at": "2026-12-27T06:42:10.294Z",
+          "reason": "no article about this song (Bobby Shmurda: not a song article (musical artist))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-27T06:42:08.941Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
@@ -3403,8 +3403,8 @@
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2026-12-27T06:42:08.963Z"
+          "at": "2026-12-27T06:42:08.963Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
@@ -3416,38 +3416,38 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T06:42:08.717Z"
+          "at": "2026-12-27T06:42:08.717Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
-          "reason": "the recordings are on no album or EP",
           "at": "2026-12-27T06:42:24.568Z",
+          "reason": "the recordings are on no album or EP",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no album (the song is a single, or the album is unknown)",
-          "at": "2026-12-27T06:42:24.569Z"
+          "at": "2026-12-27T06:42:24.569Z",
+          "reason": "no album (the song is a single, or the album is unknown)"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2026-12-27T06:42:24.570Z"
+          "at": "2026-12-27T06:42:24.570Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-27T06:42:24.568Z"
+          "at": "2026-12-27T06:42:24.568Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-27T06:42:12.201Z",
           "reason": "the release is the song's single",
           "ref": "Shmoney (feat. Quavo & Rowdy Rebel) - Single",
           "links": {
             "album": "Shmoney (feat. Quavo & Rowdy Rebel) - Single"
-          },
-          "at": "2026-12-27T06:42:12.201Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -3470,6 +3470,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-27T06:42:24.985Z",
           "genres": [
             "East Coast hip-hop",
             "Brooklyn drill"
@@ -3477,11 +3478,11 @@
           "ref": "Bobby Shmurda",
           "links": {
             "wikidata": "Q17501920"
-          },
-          "at": "2026-12-27T06:42:24.985Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-27T06:42:25.958Z",
           "genres": [
             "East Coast hip-hop",
             "Brooklyn drill",
@@ -3491,8 +3492,7 @@
             "drill",
             "contemporary R&B"
           ],
-          "ref": "Q17501920",
-          "at": "2026-12-27T06:42:25.958Z"
+          "ref": "Q17501920"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-27T06:42:08.714Z",
+      "at": "2026-12-27T09:01:39.551Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T06:42:08.714Z",
+          "at": "2026-12-27T09:01:39.551Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20521,13 +20521,11 @@
         "album"
       ],
       "artistGenres": [
-        "psychedelic pop",
-        "electropop",
-        "power pop",
-        "pop"
+        "pop",
+        "electronic"
       ],
-      "complete": true,
-      "at": "2026-11-27T01:56:14.329Z",
+      "complete": false,
+      "at": "2026-12-27T09:02:42.250Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -20565,9 +20563,9 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-27T01:55:57.329Z",
           "reason": "the track has no genre",
-          "ref": "track/35057968"
+          "ref": "track/35057968",
+          "at": "2026-12-27T09:01:52.339Z"
         },
         "itunes": {
           "status": "found",
@@ -20579,8 +20577,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T01:55:56.930Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-27T09:01:52.132Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -20651,39 +20649,19 @@
           }
         },
         "musicbrainz-artist": {
-          "status": "none",
-          "at": "2026-11-27T01:56:12.343Z",
-          "reason": "the artist has no tags",
-          "ref": "artist/8d79b49a-143c-4807-bd44-6c985a4655bf (LSD; credited on the song)",
-          "links": {
-            "mbArtist": "8d79b49a-143c-4807-bd44-6c985a4655bf",
-            "wikidata": "Q52397902"
-          }
+          "status": "failed",
+          "at": "2026-12-27T09:02:42.250Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-artist": {
-          "status": "found",
-          "at": "2026-11-27T01:56:13.279Z",
-          "genres": [
-            "Electronic",
-            "pop",
-            "power pop",
-            "psychedelic"
-          ],
-          "ref": "LSD (group)",
-          "links": {
-            "wikidata": "Q52397902"
-          }
+          "status": "failed",
+          "at": "2026-12-27T09:02:42.250Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "wikidata-artist": {
-          "status": "found",
-          "at": "2026-11-27T01:56:14.329Z",
-          "genres": [
-            "psychedelic pop",
-            "electropop",
-            "trip hop",
-            "pop music"
-          ],
-          "ref": "Q52397902"
+          "status": "failed",
+          "at": "2026-12-27T09:02:42.250Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24343,7 +24321,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-27T06:42:06.084Z",
+      "at": "2026-12-27T09:01:36.859Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24476,7 +24454,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T06:42:06.084Z",
+          "at": "2026-12-27T09:01:36.859Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30475,7 +30453,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-27T06:42:03.454Z",
+      "at": "2026-12-27T09:01:34.167Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30602,7 +30580,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T06:42:03.454Z",
+          "at": "2026-12-27T09:01:34.167Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -31246,7 +31224,7 @@
         "electronic"
       ],
       "complete": true,
-      "at": "2026-11-27T01:54:05.950Z",
+      "at": "2026-12-27T09:01:52.131Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -31287,9 +31265,9 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-27T01:53:42.648Z",
           "reason": "the track has no genre",
-          "ref": "track/35526386"
+          "ref": "track/35526386",
+          "at": "2026-12-27T09:01:39.795Z"
         },
         "itunes": {
           "status": "found",
@@ -31301,38 +31279,38 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T01:53:42.425Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-27T09:01:39.553Z"
         },
         "musicbrainz-album": {
           "status": "none",
-          "at": "2026-11-27T01:54:03.400Z",
           "reason": "the recordings are on no album or EP",
+          "at": "2026-12-27T09:01:50.629Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "at": "2026-11-27T01:54:03.400Z",
-          "reason": "no album (the song is a single, or the album is unknown)"
+          "reason": "no album (the song is a single, or the album is unknown)",
+          "at": "2026-12-27T09:01:50.631Z"
         },
         "wikidata-album": {
           "status": "none",
-          "at": "2026-11-27T01:54:03.400Z",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-27T09:01:50.631Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-27T01:54:03.400Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-27T09:01:50.630Z"
         },
         "itunes-album": {
           "status": "none",
-          "at": "2026-11-27T01:53:45.928Z",
           "reason": "the release is the song's single",
           "ref": "ily (i love you baby) [feat. Emilee] - Single",
           "links": {
             "album": "ily (i love you baby) [feat. Emilee] - Single"
-          }
+          },
+          "at": "2026-12-27T09:01:43.126Z"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -31357,22 +31335,22 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-11-27T01:54:04.990Z",
           "genres": [
             "Electronic"
           ],
           "ref": "Surf Mesa",
           "links": {
             "wikidata": "Q93771412"
-          }
+          },
+          "at": "2026-12-27T09:01:51.217Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-27T01:54:05.950Z",
           "genres": [
             "tropical house"
           ],
-          "ref": "Q93771412"
+          "ref": "Q93771412",
+          "at": "2026-12-27T09:01:52.131Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -33410,9 +33388,9 @@
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-27T06:42:26.133Z",
           "reason": "the track has no genre",
-          "ref": "track/35420144",
-          "at": "2026-12-27T06:42:26.133Z"
+          "ref": "track/35420144"
         },
         "itunes": {
           "status": "found",
@@ -33424,8 +33402,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T06:42:25.959Z"
+          "at": "2026-12-27T06:42:25.959Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -33465,6 +33443,7 @@
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-27T06:42:28.400Z",
           "genres": [
             "Indie rock",
             "new wave",
@@ -33475,17 +33454,16 @@
           "ref": "The New Abnormal",
           "links": {
             "wikidata": "Q85552601"
-          },
-          "at": "2026-12-27T06:42:28.400Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-27T06:43:02.708Z",
           "genres": [
             "indie rock",
             "post-punk"
           ],
-          "ref": "Q85552601",
-          "at": "2026-12-27T06:43:02.708Z"
+          "ref": "Q85552601"
         },
         "discogs-album": {
           "status": "found",
@@ -33501,8 +33479,8 @@
         },
         "itunes-album": {
           "status": "none",
-          "reason": "no matching track",
-          "at": "2026-12-27T06:42:26.270Z"
+          "at": "2026-12-27T06:42:26.270Z",
+          "reason": "no matching track"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -33547,6 +33525,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-27T06:42:27.261Z",
           "genres": [
             "Indie rock",
             "garage rock revival",
@@ -33557,11 +33536,11 @@
           "ref": "The Strokes",
           "links": {
             "wikidata": "Q211583"
-          },
-          "at": "2026-12-27T06:42:27.261Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-27T06:43:00.571Z",
           "genres": [
             "rock music",
             "indie rock",
@@ -33569,8 +33548,7 @@
             "post-punk revival",
             "new wave"
           ],
-          "ref": "Q211583",
-          "at": "2026-12-27T06:43:00.571Z"
+          "ref": "Q211583"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -33583,8 +33561,8 @@
         },
         "itunes-artist": {
           "status": "none",
-          "reason": "no matching track",
-          "at": "2026-12-27T06:42:26.270Z"
+          "at": "2026-12-27T06:42:26.270Z",
+          "reason": "no matching track"
         }
       }
     },
