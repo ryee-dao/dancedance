@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T09:02:42.289Z",
+  "updatedAt": "2026-12-27T19:17:08.653Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -555,8 +555,10 @@
         "album"
       ],
       "artistGenres": [
-        "pop",
-        "electronic"
+        "psychedelic pop",
+        "electropop",
+        "power pop",
+        "pop"
       ],
       "primaryArtist": "LSD",
       "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/47/18/ed47189e-b415-af97-559b-0973cd5306af/mzaf_1552329393553510340.plus.aac.p.m4a"

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T16:19:51.346Z",
+  "updatedAt": "2026-12-27T19:17:08.653Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -26,7 +26,7 @@
         "gangsta rap"
       ],
       "complete": true,
-      "at": "2026-11-27T01:59:25.195Z",
+      "at": "2026-12-27T19:17:08.604Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -44,20 +44,20 @@
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-11-27T01:59:19.525Z",
           "reason": "no song item by this artist",
+          "at": "2026-12-27T19:16:08.931Z",
           "v": 2
         },
         "musicbrainz": {
           "status": "none",
-          "at": "2026-11-27T01:59:20.018Z",
           "reason": "0 single(s) and 2 recording(s) found, none tagged",
+          "at": "2026-12-27T19:17:08.604Z",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-27T01:59:18.485Z",
-          "reason": "no track by this artist with this title"
+          "reason": "no track by this artist with this title",
+          "at": "2026-12-27T19:16:05.736Z"
         },
         "itunes": {
           "status": "found",
@@ -69,8 +69,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T01:59:18.355Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-27T19:16:05.588Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -118,8 +118,8 @@
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-27T01:59:21.263Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-27T19:16:05.590Z"
         },
         "itunes-album": {
           "status": "found",
@@ -159,22 +159,22 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-27T01:59:24.192Z",
           "reason": "the artist article lists no genre",
           "ref": "21 Savage",
           "links": {
             "wikidata": "Q25095399"
-          }
+          },
+          "at": "2026-12-27T19:16:07.955Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-11-27T01:59:25.195Z",
           "genres": [
             "Southern hip-hop",
             "trap music",
             "mumble rap"
           ],
-          "ref": "Q25095399"
+          "ref": "Q25095399",
+          "at": "2026-12-27T19:16:10.035Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-27T16:19:16.370Z",
+      "at": "2026-12-27T19:14:59.695Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T16:19:16.370Z",
+          "at": "2026-12-27T19:14:59.695Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -20521,11 +20521,13 @@
         "album"
       ],
       "artistGenres": [
-        "pop",
-        "electronic"
+        "psychedelic pop",
+        "electropop",
+        "power pop",
+        "pop"
       ],
-      "complete": false,
-      "at": "2026-12-27T16:19:47.541Z",
+      "complete": true,
+      "at": "2026-12-27T19:16:05.586Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -20649,19 +20651,39 @@
           }
         },
         "musicbrainz-artist": {
-          "status": "failed",
-          "at": "2026-12-27T16:19:47.541Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "the artist has no tags",
+          "ref": "artist/8d79b49a-143c-4807-bd44-6c985a4655bf (LSD; credited on the song)",
+          "links": {
+            "mbArtist": "8d79b49a-143c-4807-bd44-6c985a4655bf",
+            "wikidata": "Q52397902"
+          },
+          "at": "2026-12-27T19:16:04.308Z"
         },
         "wikipedia-artist": {
-          "status": "failed",
-          "at": "2026-12-27T16:19:47.541Z",
-          "reason": "needs musicbrainz-artist, which failed"
+          "status": "found",
+          "genres": [
+            "Electronic",
+            "pop",
+            "power pop",
+            "psychedelic"
+          ],
+          "ref": "LSD (group)",
+          "links": {
+            "wikidata": "Q52397902"
+          },
+          "at": "2026-12-27T19:16:04.649Z"
         },
         "wikidata-artist": {
-          "status": "failed",
-          "at": "2026-12-27T16:19:47.541Z",
-          "reason": "needs musicbrainz-artist, which failed"
+          "status": "found",
+          "genres": [
+            "psychedelic pop",
+            "electropop",
+            "trip hop",
+            "pop music"
+          ],
+          "ref": "Q52397902",
+          "at": "2026-12-27T19:16:05.586Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -23144,14 +23166,14 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Ransom 2: not a song article (album: studio))",
           "at": "2026-12-27T16:19:48.956Z",
+          "reason": "no article about this song (Ransom 2: not a song article (album: studio))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-27T16:19:47.764Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
@@ -23168,8 +23190,8 @@
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2026-12-27T16:19:47.848Z"
+          "at": "2026-12-27T16:19:47.848Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
@@ -23181,8 +23203,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T16:19:47.544Z"
+          "at": "2026-12-27T16:19:47.544Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -23202,6 +23224,7 @@
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-27T16:19:50.033Z",
           "genres": [
             "Hip-hop",
             "trap"
@@ -23209,19 +23232,18 @@
           "ref": "Ransom 2",
           "links": {
             "wikidata": "Q27816906"
-          },
-          "at": "2026-12-27T16:19:50.033Z"
+          }
         },
         "wikidata-album": {
           "status": "none",
+          "at": "2026-12-27T16:19:50.173Z",
           "reason": "the album item has no genre",
-          "ref": "Q27816906",
-          "at": "2026-12-27T16:19:50.173Z"
+          "ref": "Q27816906"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-27T16:19:47.549Z"
+          "at": "2026-12-27T16:19:47.549Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
@@ -23255,6 +23277,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-27T16:19:51.087Z",
           "genres": [
             "Hip-hop",
             "R&B",
@@ -23264,19 +23287,18 @@
           "ref": "Mike Will Made It",
           "links": {
             "wikidata": "Q6849262"
-          },
-          "at": "2026-12-27T16:19:51.087Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-27T16:19:51.304Z",
           "genres": [
             "hip-hop",
             "pop music",
             "trap music",
             "contemporary R&B"
           ],
-          "ref": "Q6849262",
-          "at": "2026-12-27T16:19:51.304Z"
+          "ref": "Q6849262"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24321,7 +24343,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-27T16:19:13.683Z",
+      "at": "2026-12-27T19:14:57.004Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24454,7 +24476,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T16:19:13.683Z",
+          "at": "2026-12-27T19:14:57.004Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30453,7 +30475,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-27T16:19:11.002Z",
+      "at": "2026-12-27T19:14:54.326Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30580,7 +30602,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T16:19:11.002Z",
+          "at": "2026-12-27T19:14:54.326Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
