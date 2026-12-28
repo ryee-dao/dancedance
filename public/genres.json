@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T23:23:08.843Z",
+  "updatedAt": "2026-12-28T01:18:05.003Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -4607,24 +4607,24 @@
         "dance"
       ],
       "complete": true,
-      "at": "2026-11-27T02:25:55.388Z",
+      "at": "2026-12-28T01:18:04.973Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "at": "2026-11-27T02:25:29.421Z",
           "reason": "the article lists no genre",
           "ref": "La La Land (Bryce Vine song)",
           "links": {
             "albumArticle": "Carnival (Bryce Vine album)",
             "artistArticle": "Bryce Vine"
           },
+          "at": "2026-12-28T01:17:38.304Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-11-27T02:25:31.789Z",
           "reason": "the item has no genre",
           "ref": "Q65086275",
+          "at": "2026-12-28T01:17:41.662Z",
           "v": 2
         },
         "musicbrainz": {
@@ -4641,9 +4641,9 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-11-27T02:25:29.403Z",
           "reason": "the track has no genre",
-          "ref": "track/36063516"
+          "ref": "track/36063516",
+          "at": "2026-12-28T01:17:38.365Z"
         },
         "itunes": {
           "status": "found",
@@ -4655,34 +4655,34 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-11-27T02:25:29.241Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-28T01:17:38.148Z"
         },
         "musicbrainz-album": {
           "status": "none",
-          "at": "2026-11-27T02:25:39.247Z",
           "reason": "the album has no tags",
           "ref": "release-group/2b6f099b-25b4-439d-beb2-5e83697fdd1b (Carnival; release of the matched recording)",
           "links": {
             "mbReleaseGroup": "2b6f099b-25b4-439d-beb2-5e83697fdd1b",
             "album": "Carnival"
           },
+          "at": "2026-12-28T01:17:54.379Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "at": "2026-11-27T02:25:40.518Z",
-          "reason": "no article about the album Carnival"
+          "reason": "no article about the album Carnival",
+          "at": "2026-12-28T01:18:02.866Z"
         },
         "wikidata-album": {
           "status": "none",
-          "at": "2026-11-27T02:25:40.518Z",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2026-12-28T01:18:02.866Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-11-27T02:25:39.247Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-28T01:17:54.379Z"
         },
         "itunes-album": {
           "status": "found",
@@ -4712,24 +4712,24 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-11-27T02:25:55.388Z",
           "reason": "the artist article lists no genre",
           "ref": "Bryce Vine",
           "links": {
             "wikidata": "Q25324725"
-          }
+          },
+          "at": "2026-12-28T01:18:04.973Z"
         },
         "wikidata-artist": {
           "status": "none",
-          "at": "2026-11-27T02:25:55.388Z",
           "reason": "the artist item has no genre",
-          "ref": "Q25324725"
+          "ref": "Q25324725",
+          "at": "2026-12-28T01:18:04.973Z"
         },
         "theaudiodb-artist": {
           "status": "none",
-          "at": "2026-11-27T02:25:31.648Z",
           "reason": "the artist has no genre",
-          "ref": "artist/174735"
+          "ref": "artist/174735",
+          "at": "2026-12-28T01:17:40.612Z"
         },
         "itunes-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-27T23:21:30.467Z",
+      "at": "2026-12-28T01:17:09.735Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T23:21:30.467Z",
+          "at": "2026-12-28T01:17:09.735Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -13193,9 +13193,9 @@
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-27T23:22:01.522Z",
           "reason": "the track has no genre",
-          "ref": "track/36096919",
-          "at": "2026-12-27T23:22:01.522Z"
+          "ref": "track/36096919"
         },
         "itunes": {
           "status": "found",
@@ -13207,41 +13207,41 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T23:22:01.394Z"
+          "at": "2026-12-27T23:22:01.394Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "none",
+          "at": "2026-12-27T23:23:06.505Z",
           "reason": "the album has no tags",
           "ref": "release-group/8b9b18bf-b41c-49fe-b587-f506953a8d54 (Sweet Action; release of the matched recording)",
           "links": {
             "mbReleaseGroup": "8b9b18bf-b41c-49fe-b587-f506953a8d54",
             "album": "Sweet Action"
           },
-          "at": "2026-12-27T23:23:06.505Z",
           "v": 2
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-27T23:23:06.579Z",
           "genres": [
             "Hip-hop"
           ],
           "ref": "Sweet Action",
           "links": {
             "wikidata": "Q134589668"
-          },
-          "at": "2026-12-27T23:23:06.579Z"
+          }
         },
         "wikidata-album": {
           "status": "none",
+          "at": "2026-12-27T23:23:07.750Z",
           "reason": "the album item has no genre",
-          "ref": "Q134589668",
-          "at": "2026-12-27T23:23:07.750Z"
+          "ref": "Q134589668"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-27T23:23:06.505Z"
+          "at": "2026-12-27T23:23:06.505Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
@@ -13277,6 +13277,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2026-12-27T23:23:07.650Z",
           "genres": [
             "Southern hip-hop",
             "pop rap"
@@ -13284,17 +13285,16 @@
           "ref": "Jack Harlow",
           "links": {
             "wikidata": "Q59727812"
-          },
-          "at": "2026-12-27T23:23:07.650Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-27T23:23:08.807Z",
           "genres": [
             "hip-hop",
             "pop rap"
           ],
-          "ref": "Q59727812",
-          "at": "2026-12-27T23:23:08.807Z"
+          "ref": "Q59727812"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24343,7 +24343,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-27T23:21:27.756Z",
+      "at": "2026-12-28T01:17:07.074Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24476,7 +24476,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T23:21:27.756Z",
+          "at": "2026-12-28T01:17:07.074Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27047,14 +27047,14 @@
       "artistGenres": [
         "pop rock",
         "glam rock",
-        "art rock",
+        "progressive rock",
         "hard rock"
       ],
       "moods": [
         "rousing"
       ],
-      "complete": false,
-      "at": "2026-12-27T23:22:01.392Z",
+      "complete": true,
+      "at": "2026-12-28T01:17:38.146Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -27125,28 +27125,49 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-27T23:21:30.469Z"
+          "at": "2026-12-27T23:21:30.469Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "the recordings are on no album or EP",
+          "at": "2026-12-28T01:17:34.361Z",
+          "v": 2
         },
         "wikipedia-album": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "found",
+          "genres": [
+            "Progressive rock",
+            "pop",
+            "heavy metal",
+            "hard rock",
+            "avant-pop",
+            "symphonic rock"
+          ],
+          "ref": "A Night at the Opera (Queen album)",
+          "links": {
+            "wikidata": "Q193477"
+          },
+          "at": "2026-12-28T01:17:34.544Z"
         },
         "wikidata-album": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "found",
+          "genres": [
+            "rock music",
+            "progressive rock",
+            "pop music",
+            "heavy metal music",
+            "hard rock",
+            "avant-pop",
+            "opera"
+          ],
+          "ref": "Q193477",
+          "at": "2026-12-28T01:17:38.146Z"
         },
         "discogs-album": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-28T01:17:34.361Z"
         },
         "itunes-album": {
           "status": "found",
@@ -27201,14 +27222,31 @@
           }
         },
         "wikipedia-artist": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "found",
+          "genres": [
+            "Rock",
+            "pop"
+          ],
+          "ref": "Queen (band)",
+          "links": {
+            "wikidata": "Q15862"
+          },
+          "at": "2026-12-28T01:17:35.679Z"
         },
         "wikidata-artist": {
-          "status": "failed",
-          "at": "2026-12-27T23:22:01.392Z",
-          "reason": "needs wikipedia-artist, which failed"
+          "status": "found",
+          "genres": [
+            "progressive rock",
+            "glam rock",
+            "hard rock",
+            "rock music",
+            "art rock",
+            "pop rock",
+            "traditional heavy metal",
+            "heavy metal music"
+          ],
+          "ref": "Q15862",
+          "at": "2026-12-28T01:17:37.012Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -30437,7 +30475,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-27T23:21:25.057Z",
+      "at": "2026-12-28T01:17:04.415Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30564,7 +30602,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-27T23:21:25.057Z",
+          "at": "2026-12-28T01:17:04.415Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
