@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T11:12:21.559Z",
+  "updatedAt": "2026-12-31T15:49:58.075Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5467,7 +5467,7 @@
         "alt-pop"
       ],
       "complete": false,
-      "at": "2026-12-31T11:11:48.425Z",
+      "at": "2026-12-31T15:49:25.824Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -5521,9 +5521,9 @@
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-31T11:11:17.616Z",
           "reason": "the track has no genre",
-          "ref": "track/36390924",
-          "at": "2026-12-31T11:11:17.616Z"
+          "ref": "track/36390924"
         },
         "itunes": {
           "status": "found",
@@ -5535,37 +5535,37 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-31T11:11:17.486Z"
+          "at": "2026-12-31T11:11:17.486Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "HTTP 503"
         },
         "wikipedia-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "needs musicbrainz-album, which failed"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "needs musicbrainz-album, which failed"
         },
         "itunes-album": {
           "status": "none",
+          "at": "2026-12-31T11:11:20.852Z",
           "reason": "the release is the song's single",
           "ref": "Good Luck, Babe! - Single",
           "links": {
             "album": "Good Luck, Babe! - Single"
-          },
-          "at": "2026-12-31T11:11:20.852Z"
+          }
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -5612,12 +5612,12 @@
         },
         "wikipedia-artist": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-artist": {
           "status": "failed",
-          "at": "2026-12-31T11:11:48.425Z",
+          "at": "2026-12-31T15:49:25.824Z",
           "reason": "needs wikipedia-artist, which failed"
         },
         "theaudiodb-artist": {
@@ -9081,7 +9081,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-31T11:11:17.484Z",
+      "at": "2026-12-31T15:48:54.344Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9202,7 +9202,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:17.484Z",
+          "at": "2026-12-31T15:48:54.344Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23687,8 +23687,8 @@
         "pop rap",
         "hip hop"
       ],
-      "complete": true,
-      "at": "2026-12-01T01:07:19.596Z",
+      "complete": false,
+      "at": "2026-12-31T15:49:58.031Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23713,16 +23713,15 @@
           "v": 2
         },
         "musicbrainz": {
-          "status": "none",
-          "at": "2026-12-01T01:06:44.484Z",
-          "reason": "1 single(s) and 2 recording(s) found, none tagged",
-          "v": 2
+          "status": "failed",
+          "at": "2026-12-31T15:49:58.031Z",
+          "reason": "HTTP 503"
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-12-01T01:06:42.549Z",
           "reason": "the track has no genre",
-          "ref": "track/35743512"
+          "ref": "track/35743512",
+          "at": "2026-12-31T15:49:26.056Z"
         },
         "itunes": {
           "status": "found",
@@ -23734,8 +23733,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-01T01:06:42.404Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-31T15:49:25.826Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -23758,7 +23757,6 @@
         },
         "wikipedia-album": {
           "status": "found",
-          "at": "2026-12-01T01:07:16.466Z",
           "genres": [
             "Hip hop",
             "trap"
@@ -23766,29 +23764,30 @@
           "ref": "Good Intentions (album)",
           "links": {
             "wikidata": "Q96238947"
-          }
+          },
+          "at": "2026-12-31T15:49:31.149Z"
         },
         "wikidata-album": {
           "status": "found",
-          "at": "2026-12-01T01:07:17.430Z",
           "genres": [
             "hip-hop"
           ],
-          "ref": "Q96238947"
+          "ref": "Q96238947",
+          "at": "2026-12-31T15:49:33.144Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-12-01T01:07:16.304Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2026-12-31T15:49:25.829Z"
         },
         "itunes-album": {
           "status": "none",
-          "at": "2026-12-01T01:06:45.912Z",
           "reason": "the release is the song's single",
           "ref": "Turks (feat. Travis Scott) - Single",
           "links": {
             "album": "Turks (feat. Travis Scott) - Single"
-          }
+          },
+          "at": "2026-12-31T15:49:29.415Z"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -23819,7 +23818,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-12-01T01:07:18.561Z",
           "genres": [
             "Hip-hop",
             "cloud rap",
@@ -23828,18 +23826,19 @@
           "ref": "Nav (rapper)",
           "links": {
             "wikidata": "Q28831246"
-          }
+          },
+          "at": "2026-12-31T15:49:30.029Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-12-01T01:07:19.596Z",
           "genres": [
             "hip-hop",
             "cloud rap",
             "trap music",
             "contemporary R&B"
           ],
-          "ref": "Q28831246"
+          "ref": "Q28831246",
+          "at": "2026-12-31T15:49:32.021Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24332,7 +24331,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-31T11:11:14.794Z",
+      "at": "2026-12-31T15:48:51.715Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24465,7 +24464,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:14.794Z",
+          "at": "2026-12-31T15:48:51.715Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -27277,27 +27276,27 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song",
           "at": "2026-12-31T11:11:49.655Z",
+          "reason": "no article about this song",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2026-12-31T11:11:48.514Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
           "status": "none",
-          "reason": "0 single(s) and 1 recording(s) found, none tagged",
           "at": "2026-12-31T11:12:21.532Z",
+          "reason": "0 single(s) and 1 recording(s) found, none tagged",
           "v": 2
         },
         "theaudiodb": {
           "status": "none",
+          "at": "2026-12-31T11:11:48.532Z",
           "reason": "the track has no genre",
-          "ref": "track/35974001",
-          "at": "2026-12-31T11:11:48.532Z"
+          "ref": "track/35974001"
         },
         "itunes": {
           "status": "found",
@@ -27309,8 +27308,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-31T11:11:48.427Z"
+          "at": "2026-12-31T11:11:48.427Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -27330,18 +27329,18 @@
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no article about the album The Story of Us",
-          "at": "2026-12-31T11:11:50.727Z"
+          "at": "2026-12-31T11:11:50.727Z",
+          "reason": "no article about the album The Story of Us"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2026-12-31T11:11:50.728Z"
+          "at": "2026-12-31T11:11:50.728Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-31T11:11:48.429Z"
+          "at": "2026-12-31T11:11:48.429Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
@@ -27371,24 +27370,24 @@
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-31T11:11:51.780Z",
           "reason": "the artist article lists no genre",
           "ref": "Quinn XCII",
           "links": {
             "wikidata": "Q54009959"
-          },
-          "at": "2026-12-31T11:11:51.780Z"
+          }
         },
         "wikidata-artist": {
           "status": "none",
+          "at": "2026-12-31T11:11:51.780Z",
           "reason": "the artist item has no genre",
-          "ref": "Q54009959",
-          "at": "2026-12-31T11:11:51.780Z"
+          "ref": "Q54009959"
         },
         "theaudiodb-artist": {
           "status": "none",
+          "at": "2026-12-31T11:11:50.728Z",
           "reason": "the artist has no genre",
-          "ref": "artist/172856",
-          "at": "2026-12-31T11:11:50.728Z"
+          "ref": "artist/172856"
         },
         "itunes-artist": {
           "status": "found",
@@ -30464,7 +30463,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-31T11:11:11.925Z",
+      "at": "2026-12-31T15:48:49.083Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30591,7 +30590,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T11:11:11.925Z",
+          "at": "2026-12-31T15:48:49.083Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
