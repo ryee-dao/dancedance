@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2026-12-31T11:12:21.559Z",
+  "generatedAt": "2026-12-31T18:54:07.669Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -323,8 +323,8 @@
         "song"
       ],
       "artistGenres": [
-        "pop rock",
         "synth-pop",
+        "pop rock",
         "dance-pop",
         "alt-pop"
       ],
