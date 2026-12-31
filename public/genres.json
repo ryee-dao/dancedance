@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T02:50:25.860Z",
+  "updatedAt": "2026-12-31T07:29:35.290Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5890,7 +5890,7 @@
         "Britpop"
       ],
       "complete": true,
-      "at": "2026-12-01T01:00:33.859Z",
+      "at": "2026-12-31T07:29:30.659Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -5973,8 +5973,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-01T00:59:41.988Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-31T07:29:30.659Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-31T02:50:00.279Z",
+      "at": "2026-12-31T07:29:30.657Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T02:50:00.279Z",
+          "at": "2026-12-31T07:29:30.657Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -11651,8 +11651,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-31T02:50:04.491Z"
+          "at": "2026-12-31T02:50:04.491Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -11798,15 +11798,16 @@
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-31T02:50:05.977Z",
           "reason": "the artist article lists no genre",
           "ref": "Halsey (singer)",
           "links": {
             "wikidata": "Q18534249"
-          },
-          "at": "2026-12-31T02:50:05.977Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-31T02:50:06.926Z",
           "genres": [
             "pop music",
             "electropop",
@@ -11818,8 +11819,7 @@
             "indie pop",
             "contemporary R&B"
           ],
-          "ref": "Q18534249",
-          "at": "2026-12-31T02:50:06.926Z"
+          "ref": "Q18534249"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -15600,8 +15600,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2026-12-31T02:50:00.280Z"
+          "at": "2026-12-31T02:50:00.280Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -15661,6 +15661,7 @@
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2026-12-31T02:50:02.460Z",
           "genres": [
             "Electropop",
             "synth-pop",
@@ -15669,18 +15670,17 @@
           "ref": "The Fame",
           "links": {
             "wikidata": "Q131182"
-          },
-          "at": "2026-12-31T02:50:02.460Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2026-12-31T02:50:04.489Z",
           "genres": [
             "dance-pop",
             "synth-pop",
             "electropop"
           ],
-          "ref": "Q131182",
-          "at": "2026-12-31T02:50:04.489Z"
+          "ref": "Q131182"
         },
         "discogs-album": {
           "status": "found",
@@ -15697,8 +15697,8 @@
         },
         "itunes-album": {
           "status": "none",
-          "reason": "no matching track",
-          "at": "2026-12-31T02:50:00.654Z"
+          "at": "2026-12-31T02:50:00.654Z",
+          "reason": "no matching track"
         },
         "musicbrainz-artist": {
           "status": "found",
@@ -15757,15 +15757,16 @@
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-31T02:50:01.324Z",
           "reason": "the artist article lists no genre",
           "ref": "Lady Gaga",
           "links": {
             "wikidata": "Q19848"
-          },
-          "at": "2026-12-31T02:50:01.324Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-31T02:50:03.362Z",
           "genres": [
             "electropop",
             "dance-pop",
@@ -15774,8 +15775,7 @@
             "pop music",
             "synth-pop"
           ],
-          "ref": "Q19848",
-          "at": "2026-12-31T02:50:03.362Z"
+          "ref": "Q19848"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -15788,8 +15788,8 @@
         },
         "itunes-artist": {
           "status": "none",
-          "reason": "no matching track",
-          "at": "2026-12-31T02:50:00.654Z"
+          "at": "2026-12-31T02:50:00.654Z",
+          "reason": "no matching track"
         }
       }
     },
@@ -22885,7 +22885,7 @@
         "dance-pop"
       ],
       "complete": true,
-      "at": "2026-12-01T01:02:44.383Z",
+      "at": "2026-12-31T07:29:35.232Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -22908,8 +22908,8 @@
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-12-01T01:01:09.547Z",
           "reason": "no song item by this artist",
+          "at": "2026-12-31T07:29:35.232Z",
           "v": 2
         },
         "musicbrainz": {
@@ -22960,8 +22960,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-01T01:01:06.992Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2026-12-31T07:29:30.661Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -23101,26 +23101,25 @@
         },
         "wikipedia-artist": {
           "status": "none",
-          "at": "2026-12-01T01:02:43.527Z",
           "reason": "the artist article lists no genre",
           "ref": "Michael Jackson",
           "links": {
             "wikidata": "Q2831"
-          }
+          },
+          "at": "2026-12-31T07:29:32.150Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-12-01T01:02:44.383Z",
           "genres": [
             "pop music",
             "contemporary R&B",
             "soul",
             "disco",
             "rock music",
-            "samba",
             "funk"
           ],
-          "ref": "Q2831"
+          "ref": "Q2831",
+          "at": "2026-12-31T07:29:34.160Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -24343,7 +24342,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-31T02:49:57.647Z",
+      "at": "2026-12-31T07:29:27.967Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24476,7 +24475,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T02:49:57.647Z",
+          "at": "2026-12-31T07:29:27.967Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30475,7 +30474,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-31T02:49:55.020Z",
+      "at": "2026-12-31T07:29:25.271Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30602,7 +30601,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T02:49:55.020Z",
+          "at": "2026-12-31T07:29:25.271Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
