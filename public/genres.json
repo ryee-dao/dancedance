@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T18:54:07.669Z",
+  "updatedAt": "2026-12-31T21:37:47.605Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -5540,24 +5540,24 @@
         },
         "musicbrainz-album": {
           "status": "none",
-          "reason": "the recordings are on no album or EP",
           "at": "2026-12-31T18:53:27.305Z",
+          "reason": "the recordings are on no album or EP",
           "v": 2
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no album (the song is a single, or the album is unknown)",
-          "at": "2026-12-31T18:53:27.306Z"
+          "at": "2026-12-31T18:53:27.306Z",
+          "reason": "no album (the song is a single, or the album is unknown)"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2026-12-31T18:53:27.306Z"
+          "at": "2026-12-31T18:53:27.306Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2026-12-31T18:53:27.305Z"
+          "at": "2026-12-31T18:53:27.305Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "none",
@@ -5613,22 +5613,22 @@
         },
         "wikipedia-artist": {
           "status": "none",
+          "at": "2026-12-31T18:53:27.852Z",
           "reason": "the artist article lists no genre",
           "ref": "Chappell Roan",
           "links": {
             "wikidata": "Q110281146"
-          },
-          "at": "2026-12-31T18:53:27.852Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2026-12-31T18:53:28.779Z",
           "genres": [
             "synth-pop",
             "pop music",
             "electronic music"
           ],
-          "ref": "Q110281146",
-          "at": "2026-12-31T18:53:28.779Z"
+          "ref": "Q110281146"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2026-12-31T18:52:39.839Z",
+      "at": "2026-12-31T21:36:43.428Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T18:52:39.839Z",
+          "at": "2026-12-31T21:36:43.428Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -23697,8 +23697,8 @@
         "pop rap",
         "hip hop"
       ],
-      "complete": false,
-      "at": "2026-12-31T18:54:07.632Z",
+      "complete": true,
+      "at": "2026-12-31T21:37:47.517Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -23723,9 +23723,10 @@
           "v": 2
         },
         "musicbrainz": {
-          "status": "failed",
-          "at": "2026-12-31T18:54:07.632Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "1 single(s) and 2 recording(s) found, none tagged",
+          "at": "2026-12-31T21:37:47.517Z",
+          "v": 2
         },
         "theaudiodb": {
           "status": "none",
@@ -24341,7 +24342,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2026-12-31T18:52:37.213Z",
+      "at": "2026-12-31T21:36:40.766Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24474,7 +24475,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T18:52:37.213Z",
+          "at": "2026-12-31T21:36:40.766Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24865,7 +24866,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2026-12-31T00:12:19.733Z",
+      "at": "2026-12-31T21:37:47.568Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24971,7 +24972,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T00:12:19.733Z",
+          "at": "2026-12-31T21:37:47.568Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30473,7 +30474,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2026-12-31T18:52:34.585Z",
+      "at": "2026-12-31T21:36:38.127Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30600,7 +30601,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2026-12-31T18:52:34.585Z",
+          "at": "2026-12-31T21:36:38.127Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
