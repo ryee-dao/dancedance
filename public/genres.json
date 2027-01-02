@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T00:19:42.324Z",
+  "updatedAt": "2027-01-02T06:39:07.802Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -1747,18 +1747,18 @@
         "fun"
       ],
       "complete": true,
-      "at": "2026-12-03T03:17:48.387Z",
+      "at": "2027-01-02T06:38:44.897Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "at": "2026-12-03T03:17:14.530Z",
           "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
+          "at": "2027-01-02T06:38:41.406Z",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-12-03T03:17:14.683Z",
           "reason": "no song item by this artist",
+          "at": "2027-01-02T06:38:42.559Z",
           "v": 2
         },
         "musicbrainz": {
@@ -1802,8 +1802,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-03T03:17:12.361Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2027-01-02T06:38:39.778Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -1827,18 +1827,18 @@
         },
         "wikipedia-album": {
           "status": "none",
-          "at": "2026-12-03T03:17:46.010Z",
-          "reason": "no article about the album Transpose"
+          "reason": "no article about the album Transpose",
+          "at": "2027-01-02T06:38:42.542Z"
         },
         "wikidata-album": {
           "status": "none",
-          "at": "2026-12-03T03:17:46.010Z",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
+          "at": "2027-01-02T06:38:42.543Z"
         },
         "discogs-album": {
           "status": "none",
-          "at": "2026-12-03T03:17:45.948Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2027-01-02T06:38:39.780Z"
         },
         "itunes-album": {
           "status": "found",
@@ -1870,7 +1870,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-12-03T03:17:47.406Z",
           "genres": [
             "Alternative rock",
             "indie rock",
@@ -1880,15 +1879,16 @@
           "ref": "Bad Suns",
           "links": {
             "wikidata": "Q17514497"
-          }
+          },
+          "at": "2027-01-02T06:38:43.874Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-12-03T03:17:48.387Z",
           "genres": [
             "indie rock"
           ],
-          "ref": "Q17514497"
+          "ref": "Q17514497",
+          "at": "2027-01-02T06:38:44.897Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2027-01-02T00:19:37.044Z",
+      "at": "2027-01-02T06:38:39.776Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T00:19:37.044Z",
+          "at": "2027-01-02T06:38:39.776Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24342,7 +24342,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2027-01-02T00:19:34.407Z",
+      "at": "2027-01-02T06:38:37.150Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24475,7 +24475,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T00:19:34.407Z",
+          "at": "2027-01-02T06:38:37.150Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24866,17 +24866,17 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2027-01-02T00:19:39.671Z",
+      "at": "2027-01-02T06:39:07.763Z",
       "sources": {
         "wikipedia": {
           "status": "none",
-          "at": "2026-12-03T03:19:36.481Z",
           "reason": "the article lists no genre",
           "ref": "Night Changes",
           "links": {
             "albumArticle": "Four (One Direction album)",
             "artistArticle": "One Direction"
           },
+          "at": "2027-01-02T06:38:45.031Z",
           "v": 3
         },
         "wikidata": {
@@ -24902,8 +24902,8 @@
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-12-03T03:19:36.611Z",
-          "reason": "no track by this artist with this title"
+          "reason": "no track by this artist with this title",
+          "at": "2027-01-02T06:38:45.148Z"
         },
         "itunes": {
           "status": "found",
@@ -24915,8 +24915,8 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-03T03:19:36.329Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2027-01-02T06:38:44.898Z"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -24952,7 +24952,6 @@
         },
         "wikipedia-album": {
           "status": "found",
-          "at": "2026-12-03T03:19:41.815Z",
           "genres": [
             "Pop",
             "pop rock"
@@ -24960,19 +24959,20 @@
           "ref": "Four (One Direction album)",
           "links": {
             "wikidata": "Q18003476"
-          }
+          },
+          "at": "2027-01-02T06:39:03.603Z"
         },
         "wikidata-album": {
           "status": "found",
-          "at": "2026-12-03T03:19:42.795Z",
           "genres": [
             "pop music"
           ],
-          "ref": "Q18003476"
+          "ref": "Q18003476",
+          "at": "2027-01-02T06:39:07.763Z"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T00:19:39.671Z",
+          "at": "2027-01-02T06:38:44.940Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -25021,7 +25021,6 @@
         },
         "wikipedia-artist": {
           "status": "found",
-          "at": "2026-12-03T03:19:43.956Z",
           "genres": [
             "Pop",
             "pop rock"
@@ -25029,17 +25028,18 @@
           "ref": "One Direction",
           "links": {
             "wikidata": "Q146027"
-          }
+          },
+          "at": "2027-01-02T06:39:01.525Z"
         },
         "wikidata-artist": {
           "status": "found",
-          "at": "2026-12-03T03:19:44.927Z",
           "genres": [
             "dance-pop",
             "teen pop",
             "pop rock"
           ],
-          "ref": "Q146027"
+          "ref": "Q146027",
+          "at": "2027-01-02T06:39:05.637Z"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -30474,7 +30474,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2027-01-02T00:19:31.776Z",
+      "at": "2027-01-02T06:38:34.512Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30601,7 +30601,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T00:19:31.776Z",
+          "at": "2027-01-02T06:38:34.512Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
