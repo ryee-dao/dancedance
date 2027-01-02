@@ -1,6 +1,6 @@
 {
   "analyzerVersion": "1.4.0",
-  "generatedAt": "2027-01-02T07:17:50.759Z",
+  "generatedAt": "2027-01-02T14:39:36.982Z",
   "ids": [
     "-7XnDlYY9qw",
     "-qZxMY7FZf8",
@@ -2945,18 +2945,22 @@
       "genres": [
         "sunshine pop",
         "psychedelic pop",
-        "soft rock",
         "folk rock",
-        "pop"
+        "soft rock",
+        "pop",
+        "pop rock"
       ],
       "genreLevels": [
         "song",
         "song",
         "song",
         "song",
-        "song"
+        "song",
+        "album"
       ],
       "artistGenres": [
+        "folk rock",
+        "sunshine pop",
         "pop"
       ],
       "primaryArtist": "The Mamas & The Papas",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T07:17:50.759Z",
+  "updatedAt": "2027-01-02T14:39:36.982Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2027-01-02T07:17:16.545Z",
+      "at": "2027-01-02T14:38:25.592Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T07:17:16.545Z",
+          "at": "2027-01-02T14:38:25.592Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24342,7 +24342,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2027-01-02T07:17:13.919Z",
+      "at": "2027-01-02T14:38:22.949Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24475,7 +24475,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T07:17:13.919Z",
+          "at": "2027-01-02T14:38:22.949Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24866,7 +24866,7 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2027-01-02T07:17:19.175Z",
+      "at": "2027-01-02T14:38:28.232Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24972,7 +24972,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T07:17:19.175Z",
+          "at": "2027-01-02T14:38:28.232Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -30474,7 +30474,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2027-01-02T07:17:11.289Z",
+      "at": "2027-01-02T14:38:20.294Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30601,7 +30601,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T07:17:11.289Z",
+          "at": "2027-01-02T14:38:20.294Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -33185,22 +33185,26 @@
       "genres": [
         "sunshine pop",
         "psychedelic pop",
-        "soft rock",
         "folk rock",
-        "pop"
+        "soft rock",
+        "pop",
+        "pop rock"
       ],
       "genreLevels": [
         "song",
         "song",
         "song",
         "song",
-        "song"
+        "song",
+        "album"
       ],
       "artistGenres": [
+        "folk rock",
+        "sunshine pop",
         "pop"
       ],
-      "complete": false,
-      "at": "2027-01-02T07:17:50.735Z",
+      "complete": true,
+      "at": "2027-01-02T14:39:36.934Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -33220,19 +33224,20 @@
         },
         "wikidata": {
           "status": "none",
-          "reason": "no item with this title",
           "at": "2027-01-02T07:17:19.415Z",
+          "reason": "no item with this title",
           "v": 2
         },
         "musicbrainz": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "no recording of this song by this artist",
+          "at": "2027-01-02T14:39:03.274Z",
+          "v": 2
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2027-01-02T07:17:19.375Z"
+          "at": "2027-01-02T07:17:19.375Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
@@ -33244,28 +33249,45 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2027-01-02T07:17:19.177Z"
+          "at": "2027-01-02T07:17:19.177Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "no recording or album of this song by this artist",
+          "at": "2027-01-02T14:39:03.274Z",
+          "v": 2
         },
         "wikipedia-album": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "found",
+          "genres": [
+            "Folk rock",
+            "pop rock",
+            "pop",
+            "soul",
+            "sunshine pop"
+          ],
+          "ref": "If You Can Believe Your Eyes and Ears",
+          "links": {
+            "wikidata": "Q1040127"
+          },
+          "at": "2027-01-02T14:39:03.400Z"
         },
         "wikidata-album": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "found",
+          "genres": [
+            "pop rock",
+            "sunshine pop",
+            "folk rock",
+            "psychedelic pop"
+          ],
+          "ref": "Q1040127",
+          "at": "2027-01-02T14:39:04.810Z"
         },
         "discogs-album": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "needs musicbrainz-album, which failed"
+          "status": "none",
+          "reason": "no Discogs master linked from the MusicBrainz album",
+          "at": "2027-01-02T14:39:03.274Z"
         },
         "itunes-album": {
           "status": "found",
@@ -33279,25 +33301,36 @@
           }
         },
         "musicbrainz-artist": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "HTTP 503"
+          "status": "none",
+          "reason": "3 artists of this name; the song confirms none",
+          "at": "2027-01-02T14:39:35.497Z"
         },
         "wikipedia-artist": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "needs musicbrainz-artist, which failed"
+          "status": "found",
+          "genres": [
+            "Folk rock",
+            "sunshine pop"
+          ],
+          "ref": "The Mamas & the Papas",
+          "links": {
+            "wikidata": "Q211277"
+          },
+          "at": "2027-01-02T14:39:35.602Z"
         },
         "wikidata-artist": {
-          "status": "failed",
-          "at": "2027-01-02T07:17:50.735Z",
-          "reason": "needs musicbrainz-artist, which failed"
+          "status": "found",
+          "genres": [
+            "folk rock",
+            "sunshine pop"
+          ],
+          "ref": "Q211277",
+          "at": "2027-01-02T14:39:36.934Z"
         },
         "theaudiodb-artist": {
           "status": "none",
+          "at": "2027-01-02T07:17:21.635Z",
           "reason": "the artist has no genre",
-          "ref": "artist/179759",
-          "at": "2027-01-02T07:17:21.635Z"
+          "ref": "artist/179759"
         },
         "itunes-artist": {
           "status": "found",
