@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T18:54:07.669Z",
+  "updatedAt": "2027-01-02T07:17:50.759Z",
   "songs": [
     {
       "videoId": "_Vj092UgKwQ",
@@ -1156,22 +1156,18 @@
       "genres": [
         "sunshine pop",
         "psychedelic pop",
-        "folk rock",
         "soft rock",
-        "pop",
-        "pop rock"
+        "folk rock",
+        "pop"
       ],
       "genreLevels": [
         "song",
         "song",
         "song",
         "song",
-        "song",
-        "album"
+        "song"
       ],
       "artistGenres": [
-        "folk rock",
-        "sunshine pop",
         "pop"
       ],
       "primaryArtist": "The Mamas & The Papas",

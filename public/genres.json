@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T06:39:07.802Z",
+  "updatedAt": "2027-01-02T07:17:50.759Z",
   "songs": {
     "21 savage offset metro boomin - rap saved me feat quavo": {
       "artist": "21 Savage, Offset & Metro Boomin",
@@ -1751,14 +1751,14 @@
       "sources": {
         "wikipedia": {
           "status": "none",
-          "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
           "at": "2027-01-02T06:38:41.406Z",
+          "reason": "no article about this song (Bad Suns: not a song article (musical artist); Cardiac arrest (disambiguation): disambiguation page; Cardiac arrest: not a song article (medical condition))",
           "v": 3
         },
         "wikidata": {
           "status": "none",
-          "reason": "no song item by this artist",
           "at": "2027-01-02T06:38:42.559Z",
+          "reason": "no song item by this artist",
           "v": 2
         },
         "musicbrainz": {
@@ -1802,8 +1802,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2027-01-02T06:38:39.778Z"
+          "at": "2027-01-02T06:38:39.778Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -1827,18 +1827,18 @@
         },
         "wikipedia-album": {
           "status": "none",
-          "reason": "no article about the album Transpose",
-          "at": "2027-01-02T06:38:42.542Z"
+          "at": "2027-01-02T06:38:42.542Z",
+          "reason": "no article about the album Transpose"
         },
         "wikidata-album": {
           "status": "none",
-          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album",
-          "at": "2027-01-02T06:38:42.543Z"
+          "at": "2027-01-02T06:38:42.543Z",
+          "reason": "no Wikidata item linked from MusicBrainz or Wikipedia for the album"
         },
         "discogs-album": {
           "status": "none",
-          "reason": "no Discogs master linked from the MusicBrainz album",
-          "at": "2027-01-02T06:38:39.780Z"
+          "at": "2027-01-02T06:38:39.780Z",
+          "reason": "no Discogs master linked from the MusicBrainz album"
         },
         "itunes-album": {
           "status": "found",
@@ -1870,6 +1870,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2027-01-02T06:38:43.874Z",
           "genres": [
             "Alternative rock",
             "indie rock",
@@ -1879,16 +1880,15 @@
           "ref": "Bad Suns",
           "links": {
             "wikidata": "Q17514497"
-          },
-          "at": "2027-01-02T06:38:43.874Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2027-01-02T06:38:44.897Z",
           "genres": [
             "indie rock"
           ],
-          "ref": "Q17514497",
-          "at": "2027-01-02T06:38:44.897Z"
+          "ref": "Q17514497"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -9091,7 +9091,7 @@
         "pop rock"
       ],
       "complete": false,
-      "at": "2027-01-02T06:38:39.776Z",
+      "at": "2027-01-02T07:17:16.545Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -9212,7 +9212,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T06:38:39.776Z",
+          "at": "2027-01-02T07:17:16.545Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24342,7 +24342,7 @@
         "progressive metal"
       ],
       "complete": false,
-      "at": "2027-01-02T06:38:37.150Z",
+      "at": "2027-01-02T07:17:13.919Z",
       "sources": {
         "wikipedia": {
           "status": "none",
@@ -24475,7 +24475,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T06:38:37.150Z",
+          "at": "2027-01-02T07:17:13.919Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -24866,17 +24866,17 @@
         "power pop"
       ],
       "complete": false,
-      "at": "2027-01-02T06:39:07.763Z",
+      "at": "2027-01-02T07:17:19.175Z",
       "sources": {
         "wikipedia": {
           "status": "none",
+          "at": "2027-01-02T06:38:45.031Z",
           "reason": "the article lists no genre",
           "ref": "Night Changes",
           "links": {
             "albumArticle": "Four (One Direction album)",
             "artistArticle": "One Direction"
           },
-          "at": "2027-01-02T06:38:45.031Z",
           "v": 3
         },
         "wikidata": {
@@ -24902,8 +24902,8 @@
         },
         "theaudiodb": {
           "status": "none",
-          "reason": "no track by this artist with this title",
-          "at": "2027-01-02T06:38:45.148Z"
+          "at": "2027-01-02T06:38:45.148Z",
+          "reason": "no track by this artist with this title"
         },
         "itunes": {
           "status": "found",
@@ -24915,8 +24915,8 @@
         },
         "title": {
           "status": "none",
-          "reason": "the title is not a genre name",
-          "at": "2027-01-02T06:38:44.898Z"
+          "at": "2027-01-02T06:38:44.898Z",
+          "reason": "the title is not a genre name"
         },
         "musicbrainz-album": {
           "status": "found",
@@ -24952,6 +24952,7 @@
         },
         "wikipedia-album": {
           "status": "found",
+          "at": "2027-01-02T06:39:03.603Z",
           "genres": [
             "Pop",
             "pop rock"
@@ -24959,20 +24960,19 @@
           "ref": "Four (One Direction album)",
           "links": {
             "wikidata": "Q18003476"
-          },
-          "at": "2027-01-02T06:39:03.603Z"
+          }
         },
         "wikidata-album": {
           "status": "found",
+          "at": "2027-01-02T06:39:07.763Z",
           "genres": [
             "pop music"
           ],
-          "ref": "Q18003476",
-          "at": "2027-01-02T06:39:07.763Z"
+          "ref": "Q18003476"
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T06:38:44.940Z",
+          "at": "2027-01-02T07:17:19.175Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -25021,6 +25021,7 @@
         },
         "wikipedia-artist": {
           "status": "found",
+          "at": "2027-01-02T06:39:01.525Z",
           "genres": [
             "Pop",
             "pop rock"
@@ -25028,18 +25029,17 @@
           "ref": "One Direction",
           "links": {
             "wikidata": "Q146027"
-          },
-          "at": "2027-01-02T06:39:01.525Z"
+          }
         },
         "wikidata-artist": {
           "status": "found",
+          "at": "2027-01-02T06:39:05.637Z",
           "genres": [
             "dance-pop",
             "teen pop",
             "pop rock"
           ],
-          "ref": "Q146027",
-          "at": "2027-01-02T06:39:05.637Z"
+          "ref": "Q146027"
         },
         "theaudiodb-artist": {
           "status": "found",
@@ -30474,7 +30474,7 @@
         "Latin rock"
       ],
       "complete": false,
-      "at": "2027-01-02T06:38:34.512Z",
+      "at": "2027-01-02T07:17:11.289Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -30601,7 +30601,7 @@
         },
         "discogs-album": {
           "status": "failed",
-          "at": "2027-01-02T06:38:34.512Z",
+          "at": "2027-01-02T07:17:11.289Z",
           "reason": "HTTP 401"
         },
         "itunes-album": {
@@ -33185,26 +33185,22 @@
       "genres": [
         "sunshine pop",
         "psychedelic pop",
-        "folk rock",
         "soft rock",
-        "pop",
-        "pop rock"
+        "folk rock",
+        "pop"
       ],
       "genreLevels": [
         "song",
         "song",
         "song",
         "song",
-        "song",
-        "album"
+        "song"
       ],
       "artistGenres": [
-        "folk rock",
-        "sunshine pop",
         "pop"
       ],
-      "complete": true,
-      "at": "2026-12-03T03:22:30.311Z",
+      "complete": false,
+      "at": "2027-01-02T07:17:50.735Z",
       "sources": {
         "wikipedia": {
           "status": "found",
@@ -33224,20 +33220,19 @@
         },
         "wikidata": {
           "status": "none",
-          "at": "2026-12-03T03:22:19.559Z",
           "reason": "no item with this title",
+          "at": "2027-01-02T07:17:19.415Z",
           "v": 2
         },
         "musicbrainz": {
-          "status": "none",
-          "at": "2026-12-03T03:22:21.245Z",
-          "reason": "no recording of this song by this artist",
-          "v": 2
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "HTTP 503"
         },
         "theaudiodb": {
           "status": "none",
-          "at": "2026-12-03T03:22:19.646Z",
-          "reason": "no track by this artist with this title"
+          "reason": "no track by this artist with this title",
+          "at": "2027-01-02T07:17:19.375Z"
         },
         "itunes": {
           "status": "found",
@@ -33249,45 +33244,28 @@
         },
         "title": {
           "status": "none",
-          "at": "2026-12-03T03:22:19.339Z",
-          "reason": "the title is not a genre name"
+          "reason": "the title is not a genre name",
+          "at": "2027-01-02T07:17:19.177Z"
         },
         "musicbrainz-album": {
-          "status": "none",
-          "at": "2026-12-03T03:22:21.245Z",
-          "reason": "no recording or album of this song by this artist",
-          "v": 2
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-album": {
-          "status": "found",
-          "at": "2026-12-03T03:22:23.032Z",
-          "genres": [
-            "Folk rock",
-            "pop rock",
-            "pop",
-            "soul",
-            "sunshine pop"
-          ],
-          "ref": "If You Can Believe Your Eyes and Ears",
-          "links": {
-            "wikidata": "Q1040127"
-          }
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "wikidata-album": {
-          "status": "found",
-          "at": "2026-12-03T03:22:24.312Z",
-          "genres": [
-            "pop rock",
-            "sunshine pop",
-            "folk rock",
-            "psychedelic pop"
-          ],
-          "ref": "Q1040127"
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "discogs-album": {
-          "status": "none",
-          "at": "2026-12-03T03:22:21.245Z",
-          "reason": "no Discogs master linked from the MusicBrainz album"
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "needs musicbrainz-album, which failed"
         },
         "itunes-album": {
           "status": "found",
@@ -33301,36 +33279,25 @@
           }
         },
         "musicbrainz-artist": {
-          "status": "none",
-          "at": "2026-12-03T03:22:28.786Z",
-          "reason": "3 artists of this name; the song confirms none"
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "HTTP 503"
         },
         "wikipedia-artist": {
-          "status": "found",
-          "at": "2026-12-03T03:22:28.930Z",
-          "genres": [
-            "Folk rock",
-            "sunshine pop"
-          ],
-          "ref": "The Mamas & the Papas",
-          "links": {
-            "wikidata": "Q211277"
-          }
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "wikidata-artist": {
-          "status": "found",
-          "at": "2026-12-03T03:22:30.311Z",
-          "genres": [
-            "folk rock",
-            "sunshine pop"
-          ],
-          "ref": "Q211277"
+          "status": "failed",
+          "at": "2027-01-02T07:17:50.735Z",
+          "reason": "needs musicbrainz-artist, which failed"
         },
         "theaudiodb-artist": {
           "status": "none",
-          "at": "2026-12-03T03:22:21.918Z",
           "reason": "the artist has no genre",
-          "ref": "artist/179759"
+          "ref": "artist/179759",
+          "at": "2027-01-02T07:17:21.635Z"
         },
         "itunes-artist": {
           "status": "found",
